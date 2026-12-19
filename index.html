@@ -325,7 +325,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 
 <section class="wrap sec filsec" id="filsec" style="border-top:2px solid var(--ink)">
   <div class="fh"><h3 class="big">Le fil.</h3><span id="filcount"></span></div>
-  <button class="filprev" id="filprev" aria-label="Ouvrir le fil"><b>Ouvrir le fil <i>→</i></b></button>
+  <button class="filprev" id="filprev" aria-label="Ouvrir le fil"><b>Ouvrir le fil</b></button>
 </section>
 <style>
 .wall{background:#0d0d0d;color:#f1efe8;padding:44px 0 0}
@@ -420,7 +420,7 @@ function badge(a,n){
       ${row('Prods',`<small>${esc(a.producers)}</small>`)}
       ${row('À savoir',`<div class="about">${esc(a.about)}</div>`)}
     </div>
-    <a class="listen" href="${esc(apple(a))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5.2l12-2.7v12.8a2.5 2.5 0 1 1-2-2.45V7.1l-8 1.8z"/></svg>Écouter sur Apple Music ↗</a>
+    <a class="listen" href="${esc(apple(a))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5.2l12-2.7v12.8a2.5 2.5 0 1 1-2-2.45V7.1l-8 1.8z"/></svg>Écouter sur Apple Music</a>
     <div class="foot"><span class="big">Played.</span><div class="bars">${bars(a.date+a.title)}</div></div>
   </article><div class="glare"></div></div>`;
   const back=`<div class="sleeve back">${holes}<article class="card">
@@ -586,7 +586,7 @@ function roll(){
 }
 function showPick(a,anim){
   $('pick').className='pick'+(anim?' in':'');
-  $('pick').innerHTML=`<div class="k">Ce matin, tu écoutes</div><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span><a href="${esc(amLink(a))}" target="_blank" rel="noopener">Écouter sur Apple Music ↗</a>`;
+  $('pick').innerHTML=`<div class="k">Ce matin, tu écoutes</div><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span><a href="${esc(amLink(a))}" target="_blank" rel="noopener">Écouter sur Apple Music</a>`;
   document.querySelector('.qctl').classList.add('has');
   const r=$('roll');r.classList.remove('spin');r.disabled=false;r.classList.add('sm');$('rl').textContent='Relancer';
 }
