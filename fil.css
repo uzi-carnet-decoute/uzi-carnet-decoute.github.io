@@ -14,7 +14,7 @@
 #filsvg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #filsvg.drag{cursor:grabbing}
 
-.fbar{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;pointer-events:none}
+.fbar{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;pointer-events:none}
 .fbar>*{pointer-events:auto}
 .fbar h3{margin:0;font:900 28px/1 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase;color:#111;flex:none}
 .fsearch{position:relative;flex:1;min-width:0;max-width:340px;margin-left:auto}
@@ -84,3 +84,25 @@
 .fleg.out{opacity:0;pointer-events:none}
 .fam{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;background:#c1121f;color:#fff;font:800 12px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:9px 14px;border-radius:20px;text-decoration:none;box-shadow:0 4px 12px #c1121f44}
 .fam svg{width:14px;height:14px}
+.frow{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fseg{display:flex;border:1.5px solid #111;border-radius:20px;overflow:hidden;background:#fbfaf6}
+.fseg button{border:0;background:none;padding:7px 12px;font:800 12px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#111;cursor:pointer}
+.fseg button[aria-pressed="true"]{background:#111;color:#fbfaf6}
+.frep{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;background:#fbfaf6;border-radius:20px;padding:7px 12px;font:800 12px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#111;cursor:pointer}
+.frep svg{width:14px;height:14px}
+.frep.run{background:#c1121f;border-color:#c1121f;color:#fff}
+.frep.run svg{animation:frs 1s linear infinite}
+@keyframes frs{to{transform:rotate(-360deg)}}
+.fgold{order:3;display:inline-flex;align-items:center;gap:7px;border:1.5px solid #b8860b;background:linear-gradient(135deg,#f7e3a1,#e2b33c 55%,#f5dc8c);color:#4a3405;border-radius:20px;padding:7px 12px;font:800 12px Archivo,sans-serif;letter-spacing:.02em;cursor:pointer;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 10px #d4a01755}
+.fgold i{flex:none;width:8px;height:8px;border-radius:50%;background:#fff6d1;box-shadow:0 0 6px 2px #ffd54a;animation:pl2 1.6s infinite}
+@keyframes pl2{50%{opacity:.35}}
+.fcap{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:3;background:#111;color:#fbfaf6;padding:10px 16px;font:800 15px Archivo,sans-serif;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:80vw;box-shadow:0 8px 20px #0004}
+.fcap.on{opacity:1;transform:translate(-50%,0)}
+.fcap span{display:block;font:400 11px "Courier Prime",monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6b6b;margin-bottom:2px}
+.fs-n.off,.fs-e.off{display:none}
+.fs-e.gd .y{stroke:#d9a21b!important;opacity:1!important;filter:drop-shadow(0 0 3px #ffd24a);animation:gglow 2.2s ease-in-out infinite}
+@keyframes gglow{50%{filter:drop-shadow(0 0 7px #ffcf3a)}}
+.fs-n.gd .pp{stroke:#d9a21b;stroke-width:2.4}
+.fs-n.gd .pn{fill:#e0a915}
+.fs-n.gd .ni{filter:drop-shadow(0 0 8px #f6c94a99)}
+#filsvg.sel .fs-e.gd:not(.on) .y{opacity:.13!important}
