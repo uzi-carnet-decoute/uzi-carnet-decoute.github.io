@@ -82,3 +82,5 @@
 @keyframes fpop{0%{transform:rotate(var(--r)) translateY(-26px) scale(1.5);opacity:0}60%{opacity:1}100%{transform:rotate(var(--r))}}
 .fs-e.draw .y{transition:none}
 .fleg.out{opacity:0;pointer-events:none}
+.fam{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;background:#c1121f;color:#fff;font:800 12px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:9px 14px;border-radius:20px;text-decoration:none;box-shadow:0 4px 12px #c1121f44}
+.fam svg{width:14px;height:14px}
