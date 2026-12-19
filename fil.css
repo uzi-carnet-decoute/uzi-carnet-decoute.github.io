@@ -73,8 +73,8 @@
 .fs-n{transition:opacity .3s}
 #filsvg.sel .fs-n,#filsvg.sel .fs-e{opacity:.13}
 #filsvg.sel .fs-n.on,#filsvg.sel .fs-e.on{opacity:1}
-#filsvg.sel .fs-e.on .y{stroke:#ff1e2d;filter:drop-shadow(0 0 2.5px #ff2a3acc)}
-#filsvg .fs-e.pk .y{stroke:#ff1e2d;filter:drop-shadow(0 0 4px #ff2a3a)}
+#filsvg.sel .fs-e.on .y{stroke:#ff1e2d}
+#filsvg .fs-e.pk .y{stroke:#ff1e2d}
 #filsvg .fs-n.fo .ni{transform:rotate(0deg) scale(1.22)}
 #filsvg .fs-n.nb .ni{transform:rotate(var(--r)) scale(1.06)}
 .fs-n.hid{opacity:0!important}
@@ -100,11 +100,16 @@
 .fcap.on{opacity:1;transform:translate(-50%,0)}
 .fcap span{display:block;font:400 11px "Courier Prime",monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6b6b;margin-bottom:2px}
 .fs-n.off,.fs-e.off{display:none}
-.fs-e.gd .y{stroke:#f2b705!important;opacity:1!important;stroke-width:calc(var(--w,1.2) * var(--sw,1) * 2.3)!important;filter:drop-shadow(0 0 4px #ffd34d) drop-shadow(0 0 1px #8a5a00);animation:gglow 1.8s ease-in-out infinite}
-@keyframes gglow{50%{filter:drop-shadow(0 0 10px #ffd34d) drop-shadow(0 0 1px #8a5a00)}}
+.fs-e .gl{fill:none;stroke-linecap:round;pointer-events:none;display:none}
+#filsvg.sel .fs-e.on .gl,#filsvg .fs-e.pk .gl{display:inline;stroke:#ff3344;opacity:.28;stroke-width:calc(var(--w,1.2) * var(--sw,1) * 4)}
+.fs-e.gd .y{stroke:#f2b705!important;opacity:1!important;stroke-width:calc(var(--w,1.2) * var(--sw,1) * 2.4)!important}
+.fs-e.gd .gl{display:inline;stroke:#ffd34d;opacity:.5;stroke-width:calc(var(--w,1.2) * var(--sw,1) * 7);animation:gpulse 1.8s ease-in-out infinite}
+@keyframes gpulse{50%{opacity:.18}}
+.fs-n .hl{fill:none;stroke:none}
+.fs-n.gd .hl{fill:#ffd34d55;stroke:#ffd34d;stroke-width:5;stroke-opacity:.55;animation:gpulse 1.8s ease-in-out infinite}
 .fs-n.gd .pp{stroke:#e6a800;stroke-width:4;fill:#fff7dc}
 .fs-n.gd .pn{fill:#f2b705}
-.fs-n.gd .ni{transform:rotate(var(--r)) scale(1.12);filter:drop-shadow(0 0 10px #ffcf33) drop-shadow(0 0 22px #ffd34d88)}
+.fs-n.gd .ni{transform:rotate(var(--r)) scale(1.14)}
 #filsvg.sel .fs-n.gd.fo .ni{transform:rotate(0) scale(1.22)}
 .fgold.act{background:#111;color:#ffd34d;border-color:#111}
 #filsvg.sel .fs-e.gd:not(.on) .y{opacity:.13!important}

@@ -81,7 +81,7 @@ function cardSVG(n){
   const w=n.w,h=n.h,ph=w-12,fs=Math.max(9,Math.min(n.main?15:12,(w-10)*1.75/Math.max(4,n.name.length)));
   const nm=n.name.length>16&&!n.main?n.name.slice(0,15)+'…':n.name;
   return`<g class="ni" style="--r:${n.r.toFixed(1)}deg">
-<rect x="${-w/2+3}" y="${-h/2+5}" width="${w}" height="${h}" fill="#0000001c"/>
+<rect class="hl" x="${-w/2-7}" y="${-h/2-7}" width="${w+14}" height="${h+14}" rx="6"/><rect x="${-w/2+3}" y="${-h/2+5}" width="${w}" height="${h}" fill="#0000001c"/>
 <rect class="pp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#fbfaf6" stroke="#0000001f" stroke-width=".8"/>
 <rect x="${-w/2+6}" y="${-h/2+6}" width="${ph}" height="${ph}" fill="${n.ok?'#d9d5ca':'#e4e1d8'}"/>
 <rect x="${-w/2+6.5}" y="${-h/2+6.5}" width="${ph-1}" height="${ph-1}" fill="none" stroke="#00000014"/>
@@ -94,7 +94,7 @@ ${n.main?`<rect x="${-w*.2}" y="${-h/2-8}" width="${w*.4}" height="15" fill="#f3
 function render(svg,g,interactive){
   const ew=e=>{const c=e.p.length;return c>=3?2.6:c===2?1.9:1.25};
   let s=`<g class="cam"><g class="fs-es">`;
-  g.edges.forEach((e,i)=>{s+=`<g class="fs-e${e.ok?'':' p'}${g.gold&&g.gold.e.has(e)?' gd':''}" data-i="${i}">${interactive?`<path class="hit" d="${epath(e)}"/>`:''}<path class="y" d="${epath(e)}" style="--w:${ew(e)}"/>${e.p.length>1?`<path class="y" d="${epath(e,1)}" style="--w:${(ew(e)*.6).toFixed(2)}"/>`:''}</g>`});
+  g.edges.forEach((e,i)=>{s+=`<g class="fs-e${e.ok?'':' p'}${g.gold&&g.gold.e.has(e)?' gd':''}" data-i="${i}">${interactive?`<path class="hit" d="${epath(e)}"/>`:''}<path class="gl" d="${epath(e)}" style="--w:${ew(e)}"/><path class="y" d="${epath(e)}" style="--w:${ew(e)}"/>${e.p.length>1?`<path class="y" d="${epath(e,1)}" style="--w:${(ew(e)*.6).toFixed(2)}"/>`:''}</g>`});
   s+=`</g><g class="fs-ns">`;
   const order=[...g.nodes].map((n,i)=>[n,i]).sort((a,b)=>(a[0].main-b[0].main)||(a[0].deg-b[0].deg));
   order.forEach(([n,i])=>{s+=`<g class="fs-n${g.gold&&g.gold.n.has(n)?' gd':''}" data-i="${i}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})">${cardSVG(n)}</g>`});
@@ -120,7 +120,7 @@ function tween(to,ms=650){cancelAnimationFrame(anim);const from={...cam},t0=perf
 function view(){const r=svg.getBoundingClientRect(),sh=$('fil').classList.contains('sheet')&&innerWidth<760?$('fsheet').offsetHeight:0;const fb=document.querySelector('.fbar');return{w:r.width-56,h:r.height-sh,top:fb?fb.offsetHeight+8:70}}
 function fitTo(x0,y0,x1,y1,ms,maxk=1.6){const v=view();const k=Math.min(maxk,(v.w-40)/(x1-x0),(v.h-v.top-30)/(y1-y0));const cx=(x0+x1)/2,cy=(y0+y1)/2;const to={k,x:v.w/2-cx*k,y:v.top+(v.h-v.top)/2-cy*k};ms===0?(Object.assign(cam,to),apply()):tween(to,ms)}
 function fitAll(ms){const b=G.vn&&G.vn.size<G.nodes.length?bbOf([...G.vn]):G.bb,v=view();const wk=(v.w-30)/(b.x1-b.x0),hk=(v.h-v.top-20)/(b.y1-b.y0);const k=Math.min(hk,wk*(mode==='mine'?1:1.6),1.6);const to={k,x:v.w/2+28-(b.x0+b.x1)/2*k,y:v.top+(v.h-v.top)/2-(b.y0+b.y1)/2*k};ms===0?(Object.assign(cam,to),apply()):tween(to,ms)}
-function fitNodes(list,ms){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;list.forEach(n=>{x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2-10);y1=Math.max(y1,n.y+n.h/2)});fitTo(x0-30,y0-30,x1+30,y1+30,ms,1.4)}
+function fitNodes(list,ms){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;list.forEach(n=>{x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2-10);y1=Math.max(y1,n.y+n.h/2)});fitTo(x0-20,y0-20,x1+20,y1+20,ms,2.2)}
 
 function nEl(i){return svg.querySelector(`.fs-n[data-i="${i}"]`)}
 function eEl(i){return svg.querySelector(`.fs-e[data-i="${i}"]`)}
