@@ -43,7 +43,7 @@ header p{margin:8px 0 0;font-size:14px;line-height:1.35}
 .stats span{font-size:13px;color:var(--mute)}
 .ice{display:inline-block;font:900 15px/1 Archivo,sans-serif;letter-spacing:.18em;padding:5px 6px 4px 9px;border:2px solid #c8281e;color:#c8281e;transform:rotate(-3deg);margin-bottom:10px}
 </style>
-<header><div class="wrap">
+<header><a class="tofil" id="tofil" href="#filsec"><span class="tp"></span>Le fil</a><div class="wrap">
   <div>
     <span class="ice">ICE</span>
     <h1 class="big">Carnet<br>d'écoutes.</h1>
@@ -599,6 +599,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
+<svg id="thread" aria-hidden="true"><path id="thp"/><circle id="thd" r="5"/></svg>
 <script src="fil.js"></script>
 </body>
 </html>

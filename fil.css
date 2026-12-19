@@ -106,3 +106,13 @@
 .fs-n.gd .pn{fill:#e0a915}
 .fs-n.gd .ni{filter:drop-shadow(0 0 8px #f6c94a99)}
 #filsvg.sel .fs-e.gd:not(.on) .y{opacity:.13!important}
+header{position:relative}
+.tofil{position:absolute;top:22px;right:max(18px,calc((100% - 1240px)/2 + 18px));z-index:6;display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 13px;background:#fbfaf6;color:#111;border:1.5px solid #111;border-radius:22px;font:900 14px Archivo,sans-serif;letter-spacing:-.01em;text-transform:uppercase;text-decoration:none;box-shadow:0 4px 0 #111;transform:rotate(2deg);transition:transform .2s,box-shadow .2s}
+.tofil:hover{transform:rotate(0) translateY(-2px);box-shadow:0 6px 0 #111}
+.tofil:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.tp{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a 0 22%,#c1121f 30%);box-shadow:0 1px 2px #0006}
+#thread{position:absolute;left:0;top:0;pointer-events:none;z-index:5;overflow:visible}
+#thp{fill:none;stroke:#c1121f;stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 1.5px 1px #0003)}
+#thd{fill:#c1121f;opacity:0;transition:opacity .3s}
+#thd.on{opacity:1}
+.filprev{z-index:1}

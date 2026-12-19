@@ -266,3 +266,34 @@ function close(){$('fil').classList.remove('on');document.documentElement.style.
 Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/feats.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})),fetch('data/artists.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))])
 .then(([L,P,F,A])=>{for(const k in A)ART[k.toLowerCase().replace(/\s+/g,' ').trim()]=A[k];G=build(L,P,F);if(!G.nodes.length)return;layout(G);today(G);visible(G,'all');preview()});
 })();
+
+/* ---------- fil rouge de l'accueil ---------- */
+(()=>{
+  const svg=document.getElementById('thread'),p=document.getElementById('thp'),dot=document.getElementById('thd'),btn=document.getElementById('tofil'),dest=document.getElementById('filsec');
+  if(!svg||!btn||!dest)return;
+  let L=0,y0=0,y1=0,raf=0;
+  function geom(){
+    const W=document.documentElement.clientWidth,H=document.documentElement.scrollHeight,sy=scrollY;
+    svg.setAttribute('width',W);svg.setAttribute('height',H);svg.style.width=W+'px';svg.style.height=H+'px';
+    const b=btn.getBoundingClientRect(),pr=dest.querySelector('.filprev').getBoundingClientRect();
+    const bx=b.left+14,by=b.top+sy+b.height/2;
+    const mg=(W-1240)/2;const gx=mg>24?W-mg/2:W-9;
+    const ex=pr.right-18,ey=pr.top+sy+16;
+    let d=`M${bx} ${by} C${bx+20} ${by+70} ${gx} ${by+40} ${gx} ${by+150}`;
+    let y=by+150,k=0;const step=520;
+    while(y+step<ey-260){const sway=(k%2?-1:1)*(W<600?5:9);d+=` S${gx+sway} ${y+step*.6} ${gx} ${y+step}`;y+=step;k++}
+    d+=` S${gx} ${ey-120} ${ex} ${ey}`;
+    p.setAttribute('d',d);L=p.getTotalLength();p.style.strokeDasharray=L;y0=by;y1=ey;
+    dot.setAttribute('cx',ex);dot.setAttribute('cy',ey);
+    draw();
+  }
+  function draw(){
+    const lim=scrollY+innerHeight*.85;let t=(lim-y0)/(y1-y0);t=Math.max(.06,Math.min(1,t));
+    p.style.strokeDashoffset=L*(1-t);dot.classList.toggle('on',t>=1);
+  }
+  addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)},{passive:true});
+  let rt;const re=()=>{clearTimeout(rt);rt=setTimeout(geom,120)};
+  addEventListener('resize',re);if('ResizeObserver' in window)new ResizeObserver(re).observe(document.body);
+  addEventListener('load',geom);setTimeout(geom,600);
+  btn.addEventListener('click',e=>{e.preventDefault();dest.scrollIntoView({behavior:'smooth',block:'start'})});
+})();
