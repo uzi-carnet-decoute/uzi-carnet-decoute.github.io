@@ -124,7 +124,7 @@ function fitNodes(list,ms){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;list.forEach(n=>{x0
 
 function nEl(i){return svg.querySelector(`.fs-n[data-i="${i}"]`)}
 function eEl(i){return svg.querySelector(`.fs-e[data-i="${i}"]`)}
-function clear(){sel=null;svg.classList.remove('sel');svg.querySelectorAll('.on,.fo,.nb,.pk').forEach(x=>x.classList.remove('on','fo','nb','pk'));closeSheet()}
+function clear(){sel=null;const fg=$('fgold');fg&&fg.classList.remove('act');svg.classList.remove('sel');svg.querySelectorAll('.on,.fo,.nb,.pk').forEach(x=>x.classList.remove('on','fo','nb','pk'));closeSheet()}
 function selectNode(n,focus=true){
   clear();sel={t:'n',n};const i=NODES().indexOf(n);svg.classList.add('sel');
   const el=nEl(i);el.classList.add('on','fo');el.parentNode.appendChild(el);
@@ -248,14 +248,14 @@ function setMode(m){mode=m;ls.set('filMode',m);visible(G,m);
   $('filstat').textContent=`${G.vn.size} artistes · ${G.ve.size} fils`;}
 function gold(){today(G);
   svg.querySelectorAll('.fs-n').forEach(el=>el.classList.toggle('gd',G.gold.n.has(NODES()[+el.dataset.i])));
-  svg.querySelectorAll('.fs-e').forEach(el=>el.classList.toggle('gd',G.gold.e.has(EDGES()[+el.dataset.i])));
+  svg.querySelectorAll('.fs-e').forEach(el=>el.classList.toggle('gd',G.gold.e.has(EDGES()[+el.dataset.i])));svg.querySelectorAll('.fs-e.gd,.fs-n.gd').forEach(el=>el.parentNode.appendChild(el));
   const c=$('fgold');if(G.gold.al){c.innerHTML=`<i></i>Aujourd'hui · ${esc(G.gold.al.title)}`;c.hidden=false}else c.hidden=true}
 function open(){
   const F=$('fil');
   if(!built){built=true;svg=$('filsvg');render(svg,G,true);camEl=svg.querySelector('.cam');gestures();search();
     $('fx').onclick=close;$('fzin').onclick=()=>zoomBy(1.4);$('fzout').onclick=()=>zoomBy(1/1.4);$('fzfit').onclick=()=>{clear();fitAll(600)};
     document.querySelectorAll('.fseg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.m)return;stopAnim();clear();setMode(b.dataset.m);fitAll(600)});
-    $('frep').onclick=replay;$('fgold').onclick=()=>{clear();const l=[...G.gold.n].filter(n=>G.vn.has(n));if(l.length)fitNodes(l,700)};
+    $('frep').onclick=replay;$('fgold').onclick=()=>{if(sel&&sel.t==='g'){clear();return}clear();sel={t:'g'};svg.classList.add('sel');svg.querySelectorAll('.fs-n.gd,.fs-e.gd').forEach(el=>{el.classList.add('on');el.parentNode.appendChild(el)});$('fgold').classList.add('act');const l=[...G.gold.n].filter(n=>G.vn.has(n));if(l.length)fitNodes(l,700)};
     addEventListener('keydown',e=>{if(e.key==='Escape'&&F.classList.contains('on')&&document.activeElement!==$('fsq')){sel?clear():close()}});
   }
   F.classList.add('on');document.documentElement.style.overflow='hidden';const lg=F.querySelector('.fleg');lg.classList.remove('out');clearTimeout(open.t);open.t=setTimeout(()=>lg.classList.add('out'),6000);

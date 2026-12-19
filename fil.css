@@ -100,11 +100,13 @@
 .fcap.on{opacity:1;transform:translate(-50%,0)}
 .fcap span{display:block;font:400 11px "Courier Prime",monospace;letter-spacing:.1em;text-transform:uppercase;color:#ff6b6b;margin-bottom:2px}
 .fs-n.off,.fs-e.off{display:none}
-.fs-e.gd .y{stroke:#d9a21b!important;opacity:1!important;filter:drop-shadow(0 0 3px #ffd24a);animation:gglow 2.2s ease-in-out infinite}
-@keyframes gglow{50%{filter:drop-shadow(0 0 7px #ffcf3a)}}
-.fs-n.gd .pp{stroke:#d9a21b;stroke-width:2.4}
-.fs-n.gd .pn{fill:#e0a915}
-.fs-n.gd .ni{filter:drop-shadow(0 0 8px #f6c94a99)}
+.fs-e.gd .y{stroke:#f2b705!important;opacity:1!important;stroke-width:calc(var(--w,1.2) * var(--sw,1) * 2.3)!important;filter:drop-shadow(0 0 4px #ffd34d) drop-shadow(0 0 1px #8a5a00);animation:gglow 1.8s ease-in-out infinite}
+@keyframes gglow{50%{filter:drop-shadow(0 0 10px #ffd34d) drop-shadow(0 0 1px #8a5a00)}}
+.fs-n.gd .pp{stroke:#e6a800;stroke-width:4;fill:#fff7dc}
+.fs-n.gd .pn{fill:#f2b705}
+.fs-n.gd .ni{transform:rotate(var(--r)) scale(1.12);filter:drop-shadow(0 0 10px #ffcf33) drop-shadow(0 0 22px #ffd34d88)}
+#filsvg.sel .fs-n.gd.fo .ni{transform:rotate(0) scale(1.22)}
+.fgold.act{background:#111;color:#ffd34d;border-color:#111}
 #filsvg.sel .fs-e.gd:not(.on) .y{opacity:.13!important}
 header{position:relative}
 .tofil{position:absolute;top:22px;right:max(18px,calc((100% - 1240px)/2 + 18px));z-index:6;display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 13px;background:#fbfaf6;color:#111;border:1.5px solid #111;border-radius:22px;font:900 14px Archivo,sans-serif;letter-spacing:-.01em;text-transform:uppercase;text-decoration:none;box-shadow:0 4px 0 #111;transform:rotate(2deg);transition:transform .2s,box-shadow .2s}
