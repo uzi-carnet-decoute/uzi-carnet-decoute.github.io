@@ -537,7 +537,7 @@ function render(){
   if(!Q.length){$('qbody').innerHTML='<div class="qempty">La pile est vide. Envoie des albums à Claude pour la remplir : titre et artiste suffisent, la pochette en plus si tu l\'as.</div>';return}
   $('qbody').innerHTML=`<div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"><i></i></div></div>
   <div class="qctl"><button class="roll" id="roll"><span class="vin"></span><span id="rl">Tirer l'album du jour</span></button><div class="pick" id="pick"></div></div>
-  <details class="pile"><summary>Voir la pile (${Q.length})</summary><div class="pg">${Q.map(a=>`<div title="${esc(a.title)}">${tile(a)}</div>`).join('')}</div></details>`;
+  <details class="pile"><summary>Voir la pile (${Q.length})</summary><div class="pg">${[...Q].sort((p,q)=>(p.artist||'').localeCompare(q.artist||'','fr',{sensitivity:'base'})||(q.year||0)-(p.year||0)).map(a=>`<div title="${esc(a.title)}">${tile(a)}</div>`).join('')}</div></details>`;
   $('roll').onclick=roll;
   const p=getPick(),w=p&&Q.find(a=>a.title===p.title);
   if(w){lay(w,false);showPick(w,false)}else lay(null,false);
