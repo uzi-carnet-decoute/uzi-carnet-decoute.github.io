@@ -123,3 +123,4 @@ header{position:relative}
 #thd{fill:#c1121f;opacity:0;transition:opacity .3s}
 #thd.on{opacity:1}
 .filprev{z-index:1}
+.fs-e.draw .gl{display:none!important}
