@@ -323,50 +323,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 </section>
 
 <style>
-.arts{padding-top:34px}
-.arts .ah{display:flex;justify-content:space-between;align-items:end;gap:10px}
-.arts h3{margin:0}
-.arts .ah span{font:400 13px "Courier Prime",monospace;color:var(--mute)}
-.astrip{display:flex;gap:14px;overflow-x:auto;padding:16px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
-.astrip::-webkit-scrollbar{display:none}
-.av{flex:none;width:72px;background:none;border:0;padding:0;cursor:pointer;text-align:center;scroll-snap-align:start;color:inherit}
-.av .ph{display:block;width:66px;height:66px;margin:0 auto 7px;border-radius:50%;overflow:hidden;background:#0002;box-shadow:0 0 0 2px var(--paper,#e6e4df),0 0 0 3.5px var(--ink);position:relative}
-.av .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.av.zero .ph img{filter:grayscale(1)}
-.av em{display:block;font:800 11px/1.15 Archivo,sans-serif;text-transform:uppercase;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.av small{display:block;font:400 11px "Courier Prime",monospace;color:var(--mute);margin-top:2px}
-#asheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:#0008;opacity:0;transition:opacity .25s}
-#asheet.on{display:flex}
-#asheet.show{opacity:1}
-.acard{position:relative;background:#f4efe4;color:#111;width:min(100%,520px);max-height:86vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .3s cubic-bezier(.2,1.2,.4,1);box-shadow:0 -10px 40px #0005}
-#asheet.show .acard{transform:none}
-@media(min-width:700px){#asheet{align-items:center}.acard{border-radius:14px}}
-.acard .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1.5px solid #1114;background:none;font-size:18px;cursor:pointer;color:#111}
-.ahd{display:flex;gap:14px;align-items:center;padding-right:40px}
-.ahd .ph{flex:none;width:74px;height:74px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #f4efe4,0 0 0 4.5px #111}
-.ahd .ph img{width:100%;height:100%;object-fit:cover}
-.ahd b{display:block;font:900 clamp(24px,7vw,32px)/1 Archivo,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
-.ahd span{display:block;font:400 13px "Courier Prime",monospace;opacity:.7;margin-top:5px}
-.ainf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:18px 0 6px;padding:14px 0;border-top:1.5px dashed #1115;border-bottom:1.5px dashed #1115}
-.ainf div{font:400 12px "Courier Prime",monospace;text-transform:uppercase;letter-spacing:.06em;color:#111a}
-.ainf div b{display:block;font:800 17px Archivo,sans-serif;letter-spacing:-.01em;text-transform:none;color:#111;margin-top:2px}
-.aprog{height:5px;background:#1111;border-radius:3px;overflow:hidden;margin:12px 0 4px}
-.aprog i{display:block;height:100%;background:#c8281e}
-.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-top:14px}
-.agrid figure{margin:0}
-.agrid .cv{position:relative;aspect-ratio:1;background:#1112}
-.agrid .cv img{width:100%;height:100%;object-fit:cover;display:block}
-.agrid .no .cv img{filter:grayscale(1) brightness(.55)}
-.agrid .no .cv{background:#111}
-.agrid .ok .cv::after{content:"✓";position:absolute;right:-5px;top:-6px;width:20px;height:20px;border-radius:50%;background:#c8281e;color:#fff;font:700 12px/20px Archivo,sans-serif;text-align:center;box-shadow:0 2px 5px #0004}
-.agrid figcaption{font:400 11px/1.25 "Courier Prime",monospace;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.agrid .no figcaption{opacity:.5}
-</style>
-<section class="wrap sec arts" id="arts" style="border-top:2px solid var(--ink)">
-  <div class="ah"><h3 class="big">Artistes.</h3><span id="acount"></span></div>
-  <div class="astrip" id="astrip"></div>
-</section>
-<style>
 .wall{background:#0d0d0d;color:#f1efe8;padding:44px 0 0}
 .wall .wrap{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;padding-bottom:20px}
 .wall h3{font-size:clamp(34px,7vw,56px);margin:0}
@@ -382,7 +338,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
   <div class="wrap"><h3 class="big">Le mur.</h3><p id="wcount"></p></div>
   <div class="mosaic" id="mosaic"></div>
 </section>
-<div id="asheet" role="dialog" aria-modal="true" aria-label="Fiche artiste"><div class="acard" id="acard"></div></div>
 <footer><div class="wrap"><span>07:00 — lance un album. 17:00 — envoie la pochette à Claude.</span><span id="upd"></span></div></footer>
 
 <script>
@@ -630,34 +585,6 @@ fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{Q=Array.i
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!rolling&&Q.length){const p=getPick(),w=p&&Q.find(a=>a.title===p.title);lay(w||null)}},250)});
 }
 
-/* ---------- artistes ---------- */
-Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[])]).then(([L,P])=>{
-  const seen=new Set(),all=[];
-  for(const a of L){const k=(a.title||'').toLowerCase();if(seen.has(k))continue;seen.add(k);all.push({...a,ok:true})}
-  for(const a of P){const k=(a.title||'').toLowerCase();if(seen.has(k))continue;seen.add(k);all.push({...a,ok:false})}
-  const by={};
-  for(const a of all)for(const n of String(a.artist||'').split(/\s*(?:&|,|\bfeat\.?)\s*/i).map(x=>x.trim()).filter(Boolean))(by[n]=by[n]||[]).push(a);
-  const R=Object.entries(by).map(([n,v])=>{v.sort((p,q)=>(q.year||0)-(p.year||0));const ok=v.filter(x=>x.ok);const av=(ok.find(x=>x.cover)||v.find(x=>x.cover)||{}).cover;return{n,v,ok,av}}).sort((p,q)=>p.n.localeCompare(q.n,'fr',{sensitivity:'base'}));
-  $('acount').textContent=R.length+' artistes';
-  $('astrip').innerHTML=R.map((r,k)=>`<button class="av${r.ok.length?'':' zero'}" data-k="${k}"><span class="ph">${r.av?`<img src="${esc(r.av)}" alt="" loading="lazy">`:''}</span><em>${esc(r.n)}</em><small>${r.ok.length}/${r.v.length}</small></button>`).join('');
-  const sh=$('asheet'),card=$('acard');
-  function close(){sh.classList.remove('show');document.documentElement.style.overflow='';setTimeout(()=>sh.classList.remove('on'),260)}
-  function open(r){
-    const ys=r.v.map(x=>+x.year).filter(Boolean),orig=(r.ok.find(x=>x.origin&&String(x.artist).startsWith(r.n))||{}).origin;
-    const rated=r.ok.filter(x=>typeof x.rating==='number'),mins=r.ok.reduce((t,x)=>t+(+x.minutes||0),0);
-    const inf=[['Écoutés',`${r.ok.length} / ${r.v.length}`],['Période',ys.length?(Math.min(...ys)===Math.max(...ys)?Math.min(...ys):Math.min(...ys)+' – '+Math.max(...ys)):'—'],['Note moyenne',rated.length?(rated.reduce((t,x)=>t+x.rating,0)/rated.length).toFixed(1).replace('.',',').replace(',0','')+'/10':'—'],['Temps d\'écoute',mins?(mins>=60?Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0'):mins+' min'):'—']];
-    card.innerHTML=`<button class="x" aria-label="Fermer">×</button>
-    <div class="ahd"><div class="ph">${r.av?`<img src="${esc(r.av)}" alt="">`:''}</div><div><b>${esc(r.n)}</b><span>${orig?esc(orig)+' · ':''}${r.v.length} album${r.v.length>1?'s':''} dans ton carnet</span></div></div>
-    <div class="ainf">${inf.map(([k,v])=>`<div>${k}<b>${esc(v)}</b></div>`).join('')}</div>
-    <div class="aprog"><i style="width:${r.ok.length/r.v.length*100}%"></i></div>
-    <div class="agrid">${r.v.map(a=>`<figure class="${a.ok?'ok':'no'}"><div class="cv">${a.cover?`<img src="${esc(a.cover)}" alt="">`:''}</div><figcaption>${esc(a.title)}${a.year?' · '+esc(a.year):''}</figcaption></figure>`).join('')}</div>`;
-    card.querySelector('.x').onclick=close;card.scrollTop=0;
-    sh.classList.add('on');document.documentElement.style.overflow='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('show')));
-  }
-  sh.onclick=e=>{if(e.target===sh)close()};
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&sh.classList.contains('on'))close()});
-  $('astrip').querySelectorAll('.av').forEach(b=>b.onclick=()=>open(R[+b.dataset.k]));
-});
 }
 </script>
 </body>
