@@ -164,17 +164,17 @@ function sheetEdge(e){
 let timers=[];
 function stopAnim(){timers.forEach(clearTimeout);timers=[];
   svg.querySelectorAll('.fs-n.hid').forEach(x=>x.classList.remove('hid'));
-  svg.querySelectorAll('.fs-e.draw').forEach(g=>{g.classList.remove('draw');g.querySelectorAll('.y').forEach(y=>{y.style.strokeDasharray='';y.style.strokeDashoffset='';y.style.transition=''})});
+  svg.querySelectorAll('.fs-e.draw').forEach(g=>{g.classList.remove('draw');const gl=g.querySelector('.gl');if(gl)gl.style.visibility='';g.querySelectorAll('.y').forEach(y=>{y.style.strokeDasharray='';y.style.strokeDashoffset='';y.style.transition=''})});
   $('fcap').classList.remove('on');$('frep').classList.remove('run')}
 function play(seqN,newE,already,step,cap){
   stopAnim();
   const vis=new Set(already);
   seqN.forEach(x=>nEl(NODES().indexOf(x.n)).classList.add('hid'));
   const prep=newE.map(e=>{const k=EDGES().indexOf(e),g=eEl(k);const ys=[...g.querySelectorAll('.y')];
-    ys.forEach(y=>{const L=y.getTotalLength();y.style.transition='none';y.style.strokeDasharray=L;y.style.strokeDashoffset=L});g.classList.add('draw');return{e,k,ys,done:false}});
+    ys.forEach(y=>{const L=y.getTotalLength();y.style.transition='none';y.style.strokeDasharray=L;y.style.strokeDashoffset=L});const gl=g.querySelector('.gl');if(gl)gl.style.visibility='hidden';g.classList.add('draw');return{e,k,ys,gl,done:false}});
   const draw=()=>prep.forEach(p=>{if(p.done||!vis.has(p.e.a)||!vis.has(p.e.b))return;p.done=true;
     timers.push(setTimeout(()=>{p.ys.forEach(y=>{y.style.transition='stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)';y.style.strokeDashoffset=0});
-      timers.push(setTimeout(()=>{p.ys.forEach(y=>{y.style.strokeDasharray='';y.style.strokeDashoffset='';y.style.transition=''});eEl(p.k).classList.remove('draw')},800))},30))});
+      timers.push(setTimeout(()=>{p.ys.forEach(y=>{y.style.strokeDasharray='';y.style.strokeDashoffset='';y.style.transition=''});if(p.gl)p.gl.style.visibility='';eEl(p.k).classList.remove('draw')},800))},30))});
   draw();
   if(cap)$('frep').classList.add('run');
   seqN.forEach((x,k)=>timers.push(setTimeout(()=>{const el=nEl(NODES().indexOf(x.n));el.classList.remove('hid');el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600);vis.add(x.n);draw();
