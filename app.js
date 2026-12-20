@@ -89,4 +89,31 @@ let tt;function toast(a,b){const t=$('toast');t.innerHTML=`${esc(a)}<small>${esc
 $('sendbtn').onclick=open;
 S.addEventListener('click',e=>{if(e.target===S)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.classList.contains('on'))close()});
+
+/* ---------- calendrier : albums du jour ---------- */
+const JO=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let pop=null;
+function closePop(){if(pop){pop.remove();pop=null;document.querySelectorAll('.day.sel').forEach(x=>x.classList.remove('sel'))}}
+document.addEventListener('click',async e=>{
+  const d=e.target.closest('.day[data-d]');
+  if(!d){if(pop&&!e.target.closest('.dpop'))closePop();return}
+  e.stopPropagation();
+  if(pop&&pop.dataset.d===d.dataset.d){closePop();return}
+  closePop();
+  let all=L;if(!all.length){try{all=await fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json());L=all}catch(_){}}
+  const A=all.map((a,k)=>[a,k]).sort((p,q)=>String(q[0].date).localeCompare(String(p[0].date))||q[1]-p[1]).map(x=>x[0]);
+  const day=A.filter(a=>a.date===d.dataset.d).reverse();if(!day.length)return;
+  const dt=new Date(d.dataset.d+'T12:00');
+  pop=document.createElement('div');pop.className='dpop';pop.dataset.d=d.dataset.d;
+  pop.innerHTML=`<div class="dk">${JO[dt.getDay()]} ${dt.getDate()} ${MS[dt.getMonth()]}</div><div class="dn2">${day.length} album${day.length>1?'s':''} écouté${day.length>1?'s':''}</div>`+day.map(a=>`<button class="dr" data-i="${A.indexOf(a)}"><img src="${esc(a.cover)}" alt=""><span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span></button>`).join('');
+  document.body.appendChild(pop);d.classList.add('sel');
+  const r=d.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight,vw=document.documentElement.clientWidth;
+  let x=r.left+r.width/2-w/2;x=Math.max(10,Math.min(vw-w-10,x));
+  const below=r.bottom+10+hh<innerHeight-80;const y=below?r.bottom+10:r.top-10-hh;
+  pop.style.left=x+'px';pop.style.top=(y+scrollY)+'px';pop.classList.add(below?'bl':'ab');
+  pop.style.setProperty('--ax',(r.left+r.width/2-x)+'px');
+  requestAnimationFrame(()=>pop&&pop.classList.add('on'));
+  pop.querySelectorAll('.dr').forEach(b=>b.addEventListener('click',()=>setTimeout(closePop,0)));
+},true);
+addEventListener('resize',closePop);
 })();
