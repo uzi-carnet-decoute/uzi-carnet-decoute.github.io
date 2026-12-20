@@ -137,7 +137,12 @@ function selectEdge(e,focus=true){
   [e.a,e.b].forEach(n=>{const ne=nEl(NODES().indexOf(n));ne.classList.add('on','nb');ne.parentNode.appendChild(ne)});
   sheetEdge(e);if(focus)requestAnimationFrame(()=>fitNodes([e.a,e.b],700));
 }
-function openSheet(html){const s=$('fsheet');s.innerHTML=`<button class="sx" aria-label="Fermer">×</button>`+html;s.scrollTop=0;s.querySelector('.sx').onclick=()=>{clear()};$('fil').classList.add('sheet');requestAnimationFrame(()=>$('fil').style.setProperty('--sh',(innerWidth<760?s.offsetHeight:0)+'px'))}
+function setSh(){const s=$('fsheet');$('fil').style.setProperty('--sh',(innerWidth<760?s.offsetHeight:0)+'px')}
+function openSheet(head,more,label){const s=$('fsheet');s.classList.remove('full');
+  s.innerHTML=`<button class="sx" aria-label="Fermer">×</button>`+head+(more?`<div class="fact">${s._act||''}<button type="button" class="fplus" aria-expanded="false"><span>+</span>${label}</button></div><div class="fmc">${more}</div>`:(s._act?`<div class="fact">${s._act}</div>`:''));s._act='';
+  s.scrollTop=0;s.querySelector('.sx').onclick=()=>{clear()};
+  const pl=s.querySelector('.fplus');if(pl)pl.onclick=()=>{const f=s.classList.toggle('full');pl.setAttribute('aria-expanded',f);pl.querySelector('span').textContent=f?'−':'+';pl.lastChild.textContent=f?'Moins':label;s.scrollTop=0;requestAnimationFrame(setSh)};
+  $('fil').classList.add('sheet');requestAnimationFrame(setSh)}
 function closeSheet(){$('fil').classList.remove('sheet')}
 
 let ART={};
@@ -146,17 +151,17 @@ function sheetNode(n){
   const es=EDGES().filter(e=>(e.a===n||e.b===n)&&G.ve.has(e)).map(e=>({o:e.a===n?e.b:e.a,e})).sort((x,y)=>y.e.p.length-x.e.p.length||x.o.name.localeCompare(y.o.name,'fr'));
   const own=n.albums;const okA=own.filter(a=>a.ok).length;
   const sub=[`${es.length} connexion${es.length>1?'s':''}`];if(own.length)sub.push(`${okA}/${own.length} album${own.length>1?'s':''} écouté${own.length>1?'s':''}`);
-  let h=`<div class="sk">${n.main?'Artiste':'Invité'}</div><h4>${esc(n.name)}</h4><p class="ss">${sub.join(' · ')}</p><a class="fam" id="fam" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V4l7-1.5v8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.3" cy="12.5" r="1.9" fill="currentColor"/><circle cx="11.3" cy="11" r="1.9" fill="currentColor"/></svg>Profil Apple Music</a>`;
-  if(es.length)h+=`<div class="fsec">Relié à</div><div class="fchips">${es.map(x=>`<button data-e="${EDGES().indexOf(x.e)}" class="${x.o.main?'main':''}">${esc(x.o.name)}${x.e.p.length>1?`<b>×${x.e.p.length}</b>`:''}</button>`).join('')}</div>`;
-  if(own.length)h+=`<div class="fsec">Dans ton carnet</div><ul class="fpl">${own.sort((a,b)=>(b.year||0)-(a.year||0)).map(a=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${a.cover?`<img src="${esc(a.cover)}" alt="" loading="lazy">`:''}</div><div><b>${esc(a.title)}</b><small>${esc(a.year||'')}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(a))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
-  openSheet(h);artistLink(n,$('fam'));
+  const h=`<div class="sk">${n.main?'Artiste':'Invité'}</div><h4>${esc(n.name)}</h4><p class="ss">${sub.join(' · ')}</p>`;let m='';
+  $('fsheet')._act=`<a class="fam" id="fam" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V4l7-1.5v8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.3" cy="12.5" r="1.9" fill="currentColor"/><circle cx="11.3" cy="11" r="1.9" fill="currentColor"/></svg>Apple Music</a>`;
+  if(es.length)m+=`<div class="fsec">Relié à</div><div class="fchips">${es.map(x=>`<button data-e="${EDGES().indexOf(x.e)}" class="${x.o.main?'main':''}">${esc(x.o.name)}${x.e.p.length>1?`<b>×${x.e.p.length}</b>`:''}</button>`).join('')}</div>`;
+  if(own.length)m+=`<div class="fsec">Dans ton carnet</div><ul class="fpl">${own.sort((a,b)=>(b.year||0)-(a.year||0)).map(a=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${a.cover?`<img src="${esc(a.cover)}" alt="" loading="lazy">`:''}</div><div><b>${esc(a.title)}</b><small>${esc(a.year||'')}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(a))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
+  openSheet(h,m,es.length?`${es.length} connexion${es.length>1?'s':''}`:'Détails');artistLink(n,$('fam'));
   $('fsheet').querySelectorAll('.fchips button').forEach(b=>b.onclick=()=>selectEdge(EDGES()[+b.dataset.e]));
 }
 function sheetEdge(e){
   const ps=[...e.p].sort((x,y)=>(y.al.year||0)-(x.al.year||0));
-  const h=`<div class="sk">${ps.length} projet${ps.length>1?'s':''} ensemble</div><h4><span data-n="a">${esc(e.a.name)}</span><em>×</em><span data-n="b">${esc(e.b.name)}</span></h4><p class="ss">Touche un nom pour suivre ses fils.</p>
-<ul class="fpl">${ps.map(p=>`<li class="${p.al.ok?'ok':'no'}"><div class="cv">${p.al.cover?`<img src="${esc(p.al.cover)}" alt="" loading="lazy">`:''}</div><div><b>${esc(p.t)}</b><small>${p.k==='album'?'Album':'Son · '+esc(p.al.title)} · ${esc(p.al.year||'')}</small><div class="row">${p.al.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(p.al))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
-  openSheet(h);
+  const h=`<div class="sk">${ps.length} projet${ps.length>1?'s':''} ensemble</div><h4><span data-n="a">${esc(e.a.name)}</span><em>×</em><span data-n="b">${esc(e.b.name)}</span></h4><p class="ss">Touche un nom pour suivre ses fils.</p>`,m=`<ul class="fpl">${ps.map(p=>`<li class="${p.al.ok?'ok':'no'}"><div class="cv">${p.al.cover?`<img src="${esc(p.al.cover)}" alt="" loading="lazy">`:''}</div><div><b>${esc(p.t)}</b><small>${p.k==='album'?'Album':'Son · '+esc(p.al.title)} · ${esc(p.al.year||'')}</small><div class="row">${p.al.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(p.al))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
+  openSheet(h,m,`Voir ${ps.length>1?'les '+ps.length+' projets':'le projet'}`);
   $('fsheet').querySelectorAll('h4 span').forEach(s=>{s.style.cursor='pointer';s.onclick=()=>selectNode(s.dataset.n==='a'?e.a:e.b)});
 }
 
