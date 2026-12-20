@@ -104,3 +104,6 @@ body.tfil .fsheet{padding-bottom:20px}
 .dpop .dr b{display:block;font:900 14px/1.15 Archivo,sans-serif;letter-spacing:-.01em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dpop .dr small{display:block;font:400 16px/1.1 "Shadows Into Light Two",cursive;margin-top:2px}
 .dpop .dr:active{opacity:.6}
+.cal .day.has{display:block;text-align:left;font:inherit;font-size:13px;line-height:normal;color:inherit;padding:4px 6px}
+.cal .day.has span{position:absolute;left:2px;top:4px;line-height:1.4}
+.cal .day.has .ct{position:absolute;right:4px;bottom:4px;top:auto;left:auto;line-height:1.4}
