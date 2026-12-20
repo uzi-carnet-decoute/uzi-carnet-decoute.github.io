@@ -261,10 +261,11 @@ function open(){
   F.classList.add('on');document.documentElement.style.overflow='hidden';const lg=F.querySelector('.fleg');lg.classList.remove('out');clearTimeout(open.t);open.t=setTimeout(()=>lg.classList.add('out'),6000);
   setMode(mode);gold();requestAnimationFrame(()=>{fitAll(0);reveal()});
 }
+let pend=false;window.ICEfil={open:()=>{if(G)open();else pend=true},close:()=>{pend=false;if(built||$('fil').classList.contains('on'))close()}};
 function close(){$('fil').classList.remove('on');document.documentElement.style.overflow='';if(svg){stopAnim();clear()}}
 
 Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/feats.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})),fetch('data/artists.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))])
-.then(([L,P,F,A])=>{for(const k in A)ART[k.toLowerCase().replace(/\s+/g,' ').trim()]=A[k];G=build(L,P,F);if(!G.nodes.length)return;layout(G);today(G);visible(G,'all');preview()});
+.then(([L,P,F,A])=>{for(const k in A)ART[k.toLowerCase().replace(/\s+/g,' ').trim()]=A[k];G=build(L,P,F);if(!G.nodes.length)return;layout(G);today(G);visible(G,'all');preview();if(pend){pend=false;open()}});
 })();
 
 /* ---------- fil rouge de l'accueil ---------- */

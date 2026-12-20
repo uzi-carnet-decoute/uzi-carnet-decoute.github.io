@@ -29,7 +29,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="fil.css?v=1797722563">
+<link rel="stylesheet" href="app.css?v=1797756989">
+<link rel="stylesheet" href="fil.css?v=1797756989">
 </head>
 <body>
 
@@ -44,7 +45,8 @@ header p{margin:8px 0 0;font-size:14px;line-height:1.35}
 .stats span{font-size:13px;color:var(--mute)}
 .ice{display:inline-block;font:900 15px/1 Archivo,sans-serif;letter-spacing:.18em;padding:5px 6px 4px 9px;border:2px solid #c8281e;color:#c8281e;transform:rotate(-3deg);margin-bottom:10px}
 </style>
-<header><a class="tofil" id="tofil" href="#filsec"><span class="tp"></span>Le fil</a><div class="wrap">
+<div class="view on" data-v="today">
+<header><div class="wrap">
   <div>
     <span class="ice">ICE</span>
     <h1 class="big">Carnet<br>d'écoutes.</h1>
@@ -183,6 +185,9 @@ header p{margin:8px 0 0;font-size:14px;line-height:1.35}
 </section>
 </div>
 
+</div>
+<div class="view" data-v="carnet">
+<div class="vhead"><div class="wrap"><div><span class="ice">ICE</span><h1 class="big">Carnet.</h1></div><p id="vcS"></p></div></div>
 <style>
 .band{background:var(--ink);color:var(--bg);padding:40px 0 46px}
 .band h3,.sec h3{font-size:clamp(34px,7vw,56px);margin:0}
@@ -310,24 +315,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 .best img{width:84px;aspect-ratio:1;object-fit:cover;box-shadow:0 4px 10px #0003}
 .best b{display:block;font-size:16px}
 </style>
-<section class="wrap sec" id="recap" style="border-top:2px solid var(--ink)">
-  <h3 class="big">Récap.</h3>
-  <div class="tabs" role="group" aria-label="Période">
-    <button data-p="m" aria-pressed="true">Ce mois</button>
-    <button data-p="y" aria-pressed="false">Cette année</button>
-    <button data-p="a" aria-pressed="false">Depuis le début</button>
-  </div>
-  <div class="tk" id="kpis"></div>
-  <div class="cols">
-    <div class="poster"><p class="pt"><span>Carnet d'écoutes présente</span><span id="pP"></span></p><h4 class="big">Line-up.</h4><div class="lu" id="rA"></div><p class="pb"><span id="pC"></span><span>Entrée libre · Tous les jours dès 07:00</span></p></div>
-    <div style="grid-column:1/-1"><h4>Mieux noté</h4><div id="rB"></div></div>
-  </div>
-</section>
 
-<section class="wrap sec filsec" id="filsec" style="border-top:2px solid var(--ink)">
-  <div class="fh"><h3 class="big">Le fil.</h3><span id="filcount"></span></div>
-  <button class="filprev" id="filprev" aria-label="Ouvrir le fil"><b>Ouvrir le fil</b></button>
-</section>
 <style>
 .wall{background:#0d0d0d;color:#f1efe8;padding:44px 0 0}
 .wall .wrap{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;padding-bottom:20px}
@@ -344,6 +332,23 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
   <div class="wrap"><h3 class="big">Le mur.</h3><p id="wcount"></p></div>
   <div class="mosaic" id="mosaic"></div>
 </section>
+</div>
+<div class="view" data-v="recap">
+<div class="vhead"><div class="wrap"><div><span class="ice">ICE</span><h1 class="big">Récap.</h1></div><p id="vrS"></p></div></div>
+<section class="wrap sec" id="recap" style="border-top:2px solid var(--ink)">
+  <h3 class="big">Récap.</h3>
+  <div class="tabs" role="group" aria-label="Période">
+    <button data-p="m" aria-pressed="true">Ce mois</button>
+    <button data-p="y" aria-pressed="false">Cette année</button>
+    <button data-p="a" aria-pressed="false">Depuis le début</button>
+  </div>
+  <div class="tk" id="kpis"></div>
+  <div class="cols">
+    <div class="poster"><p class="pt"><span>Carnet d'écoutes présente</span><span id="pP"></span></p><h4 class="big">Line-up.</h4><div class="lu" id="rA"></div><p class="pb"><span id="pC"></span><span>Entrée libre · Tous les jours dès 07:00</span></p></div>
+    <div style="grid-column:1/-1"><h4>Mieux noté</h4><div id="rB"></div></div>
+  </div>
+</section>
+</div>
 <div id="fil" role="dialog" aria-label="Le fil"><svg id="filsvg"></svg>
 <div class="fbar"><h3>Le fil.</h3><div class="fsearch"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="#111" stroke-width="1.8"/><path d="M11 11l4 4" stroke="#111" stroke-width="1.8"/></svg><input id="fsq" placeholder="Chercher un artiste" autocomplete="off" aria-label="Chercher un artiste"><div class="fsug" id="fsug"></div></div><button class="fx" id="fx" aria-label="Fermer">×</button>
 <div class="frow"><div class="fseg" role="group" aria-label="Filtre"><button data-m="all" aria-pressed="true">Tout</button><button data-m="mine" aria-pressed="false">Mes écoutes</button></div><button class="fgold" id="fgold" hidden></button><button class="frep" id="frep" aria-label="Rejouer la construction du mur"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 2.2v3h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span></button></div></div>
@@ -351,6 +356,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="fleg"><b id="filstat"></b><i></i>écouté<br><i class="p"></i>dans ta pile</div>
 <div class="fzoom"><button id="fzin" aria-label="Zoomer">+</button><button id="fzout" aria-label="Dézoomer">−</button><button class="fit" id="fzfit" aria-label="Recentrer">⤢</button></div>
 <div class="fsheet" id="fsheet"></div></div>
+<div class="tabbar"><nav aria-label="Navigation">
+<button class="tab" data-t="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5a8.5 8.5 0 0 1 6 2.5"/></svg><span>Aujourd'hui</span></button>
+<button class="tab" data-t="carnet" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1"/><rect x="13.5" y="3.5" width="7" height="8" rx="1"/><rect x="3.5" y="14" width="7" height="6.5" rx="1"/><rect x="13.5" y="14" width="7" height="6.5" rx="1"/></svg><span>Carnet</span></button>
+<button class="send" id="sendbtn" aria-label="Envoyer mon écoute à Claude"><span class="bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z" fill="currentColor" fill-opacity=".18"/></svg></span><span>Envoyer</span></button>
+<button class="tab" data-t="fil" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.4" fill="currentColor"/><circle cx="18" cy="9" r="2.4" fill="currentColor"/><circle cx="10" cy="19" r="2.4" fill="currentColor"/><path d="M6 6c4 3 8 2 12 3M18 9c-2 4-5 7-8 10M6 6c0 5 1 9 4 13"/></svg><span>Le fil</span></button>
+<button class="tab" data-t="recap" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span>Récap</span></button>
+</nav></div>
+<div id="send" role="dialog" aria-modal="true" aria-label="Envoyer à Claude"><div class="sc" id="scard"></div></div>
+<div class="toast" id="toast" role="status"></div>
 <footer><div class="wrap"><span>07:00 — lance un album. 17:00 — envoie la pochette à Claude.</span><span id="upd"></span></div></footer>
 
 <script>
@@ -448,7 +462,7 @@ function show(k,scroll){
   $('pos').textContent=fdate(a.date);
   $('prev').disabled=i>=A.length-1;$('next').disabled=i<=0;
   if(location.hash)history.replaceState(null,'',location.pathname);
-  if(scroll)$('stage').scrollIntoView({behavior:'smooth'});
+  if(scroll){window.ICEtab&&ICEtab('today',1);requestAnimationFrame(()=>$('stage').scrollIntoView({behavior:'smooth'}))}
 }
 
 /* ---------- calendrier ---------- */
@@ -600,7 +614,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
-<svg id="thread" aria-hidden="true"><path id="thp"/><circle id="thd" r="5"/></svg>
-<script src="fil.js?v=1797722563"></script>
+<script src="app.js?v=1797756989"></script>
+<script src="fil.js?v=1797756989"></script>
 </body>
 </html>
