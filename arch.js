@@ -39,12 +39,12 @@ function shelf(){
   const rack=$('rack');if(!rack)return;
   const set=ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=19+h%7,dh=(h>>4)%30;
     return `<button class="sp${a.ok?'':' pile'}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
-  rack.innerHTML=set+set+set;
-  requestAnimationFrame(()=>{const one=rack.scrollWidth/3;loop.one=one;loop.on=one>rack.clientWidth;rack.scrollLeft=loop.on?one:0;
+  rack.innerHTML=set.repeat(7);
+  requestAnimationFrame(()=>{const one=rack.scrollWidth/7;loop.one=one;loop.on=one>rack.clientWidth;rack.scrollLeft=loop.on?one*3:0;
     $('ahint').hidden=!loop.on});
 }
 const loop={one:0,on:false};
-function onScroll(){const r=$('rack');requestAnimationFrame(cursor);if(!loop.on)return;if(r.scrollLeft<loop.one*.35)r.scrollLeft+=loop.one;else if(r.scrollLeft>loop.one*1.65)r.scrollLeft-=loop.one}
+function onScroll(){const r=$('rack');requestAnimationFrame(cursor);if(!loop.on)return;if(r.scrollLeft<loop.one*2)r.scrollLeft+=loop.one*2;else if(r.scrollLeft>loop.one*5)r.scrollLeft-=loop.one*2}
 function pick(btn){
   const k=+btn.dataset.s,a=ALL[k];if(!a||!a.ok)return;
   document.querySelectorAll('.sp.out,.sp.nl,.sp.nr').forEach(x=>x.classList.remove('out','nl','nr'));
@@ -80,7 +80,7 @@ Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catc
   const rack=$('rack');rack.addEventListener('scroll',onScroll,{passive:true});
   rack.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)pick(b)});
   $('acurb').onclick=()=>{if(curEl&&!curEl.classList.contains('pile'))pick(curEl)};
-  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=$('rack');if(!r.offsetParent)return;const one=r.scrollWidth/3;loop.one=one;loop.on=one>r.clientWidth},200)});
-  const fix=()=>{const r=$('rack');if(!r.offsetParent)return;loop.one=r.scrollWidth/3;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;if(loop.on&&r.scrollLeft<loop.one*.35)r.scrollLeft=loop.one;curEl=null;requestAnimationFrame(cursor)};fix();new MutationObserver(()=>requestAnimationFrame(fix)).observe(document.querySelector('.view[data-v=carnet]'),{attributes:true,attributeFilter:['class']});
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=$('rack');if(!r.offsetParent)return;const one=r.scrollWidth/7;loop.one=one;loop.on=one>r.clientWidth},200)});
+  const fix=()=>{const r=$('rack');if(!r.offsetParent)return;loop.one=r.scrollWidth/7;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;if(loop.on&&(r.scrollLeft<loop.one*2||r.scrollLeft>loop.one*5))r.scrollLeft=loop.one*3;curEl=null;requestAnimationFrame(cursor)};fix();new MutationObserver(()=>requestAnimationFrame(fix)).observe(document.querySelector('.view[data-v=carnet]'),{attributes:true,attributeFilter:['class']});
 });
 })();
