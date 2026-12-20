@@ -29,9 +29,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="app.css?v=1797761309">
-<link rel="stylesheet" href="mur.css?v=1797761309">
-<link rel="stylesheet" href="fil.css?v=1797761309">
+<link rel="stylesheet" href="app.css?v=1797762195">
+<link rel="stylesheet" href="arch.css?v=1797762195">
+<link rel="stylesheet" href="mur.css?v=1797762195">
+<link rel="stylesheet" href="fil.css?v=1797762195">
 </head>
 <body>
 
@@ -229,8 +230,11 @@ footer{border-top:2px solid var(--ink);margin-top:30px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:16px;padding-bottom:30px;font-size:13px;color:var(--mute)}
 </style>
 <section class="wrap sec">
-  <h3 class="big">Archives.</h3>
+  <div class="ahd2"><h3 class="big">Archives.</h3><p id="acnt"></p></div>
   <div class="grid" id="grid"></div>
+  <div class="shelf"><span class="fade l"></span><span class="fade r"></span><div class="rack" id="rack" aria-label="Étagère des albums"></div></div>
+  <p class="ahint" id="ahint" hidden>Fais défiler, l'étagère tourne en boucle.</p>
+  <div class="af" id="af" aria-live="polite"></div>
 </section>
 <style>
 .sec{padding-top:44px;padding-bottom:34px}
@@ -617,8 +621,9 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
-<script src="mur.js?v=1797761309"></script>
-<script src="app.js?v=1797761309"></script>
-<script src="fil.js?v=1797761309"></script>
+<script src="arch.js?v=1797762195"></script>
+<script src="mur.js?v=1797762195"></script>
+<script src="app.js?v=1797762195"></script>
+<script src="fil.js?v=1797762195"></script>
 </body>
 </html>
