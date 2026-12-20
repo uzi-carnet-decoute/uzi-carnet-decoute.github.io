@@ -29,10 +29,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="app.css?v=1797771910">
-<link rel="stylesheet" href="arch.css?v=1797771910">
-<link rel="stylesheet" href="mur.css?v=1797771910">
-<link rel="stylesheet" href="fil.css?v=1797771910">
+<link rel="stylesheet" href="app.css?v=1797772805">
+<link rel="stylesheet" href="arch.css?v=1797772805">
+<link rel="stylesheet" href="mur.css?v=1797772805">
+<link rel="stylesheet" href="fil.css?v=1797772805">
 </head>
 <body>
 
@@ -105,6 +105,25 @@ header p{margin:8px 0 0;font-size:14px;line-height:1.35}
 .pg .tile.gen{padding:6px}.pg .tile.gen b{font-size:11px}.pg .tile.gen span{display:none}
 .qempty{text-align:center;margin:22px auto 0;max-width:420px;border:2px dashed var(--line);padding:26px 18px;font-size:14px;color:var(--mute)}
 @keyframes turn{to{transform:rotate(360deg)}}
+.time{margin-top:28px;border-top:2px dashed var(--line);padding-top:22px;text-align:center}
+.time h3{margin:0;font:900 clamp(26px,7vw,38px)/.95 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase}
+.time p.s{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.chips button{min-width:48px;min-height:44px;padding:0 8px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 15px/1 "Courier Prime",monospace;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chips button:active{transform:scale(.95)}
+.fit{margin-top:18px;text-align:left}
+.fit .k{display:block;width:max-content;margin:0 auto 14px;font:700 12px/1 "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid #c8102e;color:#c8102e;padding:6px 9px;transform:rotate(-2deg)}
+.fit a.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:64px}
+.fit a.row:first-of-type{border-top:1px solid var(--line)}
+.fit .row .tile{--t:64px;box-shadow:0 4px 10px #0003}
+.fit .row .tile.gen{padding:5px}.fit .row .tile.gen b{font-size:9px}.fit .row .tile.gen span{display:none}
+.fit .row b{display:block;font:900 17px/1 Archivo,sans-serif;letter-spacing:-.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.fit .row span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.fit .row em{font:700 15px/1 "Courier Prime",monospace;font-style:normal;white-space:nowrap}
+.fit .row em small{display:block;font-size:11px;color:var(--mute);margin-top:4px;text-align:right}
+.fit .more{display:flex;margin:14px auto 0;min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 13px/1 "Courier Prime",monospace;letter-spacing:.05em;text-transform:uppercase;align-items:center;cursor:pointer}
+.fit .none{text-align:center;font-size:14px;color:var(--mute);border:2px dashed var(--line);padding:18px}
 </style>
 <section class="queue" id="queue"><div class="wrap">
   <div class="qhead"><h2 class="big">À écouter.</h2><p id="qcount"></p></div>
@@ -574,8 +593,10 @@ function render(){
   if(!Q.length){$('qbody').innerHTML='<div class="qempty">La pile est vide. Envoie des albums à Claude pour la remplir : titre et artiste suffisent, la pochette en plus si tu l\'as.</div>';return}
   $('qbody').innerHTML=`<div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"><i></i></div></div>
   <div class="qctl"><button class="roll" id="roll"><span class="vin"></span><span id="rl">Tirer l'album du jour</span></button><div class="pick" id="pick"></div></div>
+  <div class="time"><h3>J'ai … minutes</h3><p class="s">Dis combien de temps tu as, je te sors ce qui rentre.</p><div class="chips" id="chips">${[20,30,40,50,60,90].map(m=>`<button type="button" data-m="${m}" aria-pressed="false">${m}</button>`).join('')}</div><div class="fit" id="fit"></div></div>
   <details class="pile"><summary>Voir la pile (${Q.length})</summary><div class="pg">${[...Q].sort((p,q)=>(p.artist||'').localeCompare(q.artist||'','fr',{sensitivity:'base'})||(q.year||0)-(p.year||0)).map(a=>`<div title="${esc(a.title)}">${tile(a)}</div>`).join('')}</div></details>`;
   $('roll').onclick=roll;
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;if(fitM===m){fitP++}else{fitM=m;fitP=0;fitSeed=Math.random()}showFit()});
   const p=getPick(),w=p&&Q.find(a=>a.title===p.title);
   if(w){lay(w,false);showPick(w,false)}else lay(null,false);
 }
@@ -609,6 +630,20 @@ function roll(){
     };
   };
 }
+let fitM=0,fitP=0,fitSeed=0;
+function showFit(){
+  document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===fitM));
+  const m=fitM,withD=Q.filter(a=>a.minutes>0);
+  // candidats : ça tient dans le créneau et ça le remplit au moins à moitié ; les plus proches du créneau d'abord
+  const rnd=a=>{let h=fitSeed*1e9;for(const c of a.title)h=(h*31+c.charCodeAt(0))%1e9;return h/1e9};
+  const c=withD.filter(a=>a.minutes<=m&&a.minutes>=m*.5).sort((a,b)=>Math.round((m-a.minutes)/4)-Math.round((m-b.minutes)/4)||rnd(a)-rnd(b));
+  if(!c.length){
+    const sh=withD.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);
+    $('fit').innerHTML=`<div class="none">Rien dans la pile ne tient en ${m} min.${sh?` Le plus court, c'est <b>${esc(sh.title)}</b> (${sh.minutes} min).`:''}</div>`;return}
+  const per=3,pages=Math.ceil(c.length/per),pg=fitP%pages,list=c.slice(pg*per,pg*per+per);
+  $('fit').innerHTML=`<span class="k">${c.length} album${c.length>1?'s':''} pour ${m} min</span>`+list.map(a=>{const r=m-a.minutes;return `<a class="row" href="${esc(amLink(a))}" target="_blank" rel="noopener">${tile(a)}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span></div><em>${a.minutes} min<small>${r?'reste '+r:'pile poil'}</small></em></a>`}).join('')+(pages>1?`<button type="button" class="more" id="fmore">Autres idées (${pg+1}/${pages})</button>`:'');
+  if(pages>1)$('fmore').onclick=()=>{fitP++;showFit()};
+}
 function showPick(a,anim){
   $('pick').className='pick'+(anim?' in':'');
   $('pick').innerHTML=`<div class="k">Ce matin, tu écoutes</div><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span><a href="${esc(amLink(a))}" target="_blank" rel="noopener">Écouter sur Apple Music</a>`;
@@ -622,9 +657,9 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
-<script src="arch.js?v=1797771910"></script>
-<script src="mur.js?v=1797771910"></script>
-<script src="app.js?v=1797771910"></script>
-<script src="fil.js?v=1797771910"></script>
+<script src="arch.js?v=1797772805"></script>
+<script src="mur.js?v=1797772805"></script>
+<script src="app.js?v=1797772805"></script>
+<script src="fil.js?v=1797772805"></script>
 </body>
 </html>
