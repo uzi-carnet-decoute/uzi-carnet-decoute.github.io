@@ -47,5 +47,9 @@
 {"title": "Jefe", "artist": "Ninho", "year": 2021, "apple": "https://music.apple.com/fr/album/jefe/1597121321", "cover": "covers/q/46.jpg"},
 {"title": "GOAT", "artist": "Ninho & Niska", "year": 2024, "apple": "https://music.apple.com/fr/album/goat/1773820991", "cover": "covers/q/47.jpg"},
 {"title": "M.I.L.S 4", "artist": "Ninho", "year": 2026, "apple": "https://music.apple.com/fr/album/m-i-l-s-4-deluxe-edition/6830737440", "cover": "covers/q/48.jpg"},
-{"title": "NI", "artist": "Ninho", "year": 2023, "cover": "covers/q/49.jpg", "apple": "https://music.apple.com/fr/album/ni/1693872024"}
+{"title": "NI", "artist": "Ninho", "year": 2023, "cover": "covers/q/49.jpg", "apple": "https://music.apple.com/fr/album/ni/1693872024"},
+{"title": "OFF SEASON BABY", "artist": "Baby Neelou", "year": 2025, "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/23/81/23/23812387-bac9-7d82-1a9e-f262dd5ec033/5034644866529.jpg/1000x1000bb.jpg", "apple": "https://music.apple.com/fr/album/off-season-baby/1828667692"},
+{"title": "LA COULEUR DE LA TOILE", "artist": "Baby Neelou", "year": 2025, "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/35/44/7f/35447f0f-7c68-ab8f-fe0f-c38e29ee0e98/5034644705057.jpg/1000x1000bb.jpg", "apple": "https://music.apple.com/fr/album/la-couleur-de-la-toile/1815525860"},
+{"title": "Le Chemin du cœur", "artist": "Baby Neelou", "year": 2024, "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ea/7f/1f/ea7f1fe7-d9ce-f540-69e6-1502e3050984/085365528741.jpg/1000x1000bb.jpg", "apple": "https://music.apple.com/fr/album/le-chemin-du-c%C5%93ur/1744938518"},
+{"title": "Bromance", "artist": "Baby Neelou", "year": 2023, "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/05/21/7b/05217b2c-2219-2ba7-1f5f-8d79b19e46ea/197511723099.jpg/1000x1000bb.jpg", "apple": "https://music.apple.com/fr/album/bromance/1737024902"}
 ]
