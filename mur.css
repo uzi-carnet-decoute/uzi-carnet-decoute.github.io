@@ -1,0 +1,76 @@
+/* ---------- Le mur : mood board ---------- */
+.wall{background:#e9e5dc!important;color:#151515!important;padding:40px 0 0!important;position:relative;overflow:hidden}
+.wall::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 10%,#fffdf7aa,transparent 55%),radial-gradient(ellipse at 80% 90%,#cfc8b955,transparent 60%),repeating-linear-gradient(0deg,#0000000a 0 1px,transparent 1px 4px)}
+.wall .wrap{position:relative;z-index:1}
+.wall p#wcount{opacity:.65}
+#mosaic{display:none!important}
+.mbtools{display:flex;align-items:center;gap:10px}
+.mbrep{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #151515;background:#f7f4ec;border-radius:20px;padding:7px 12px;font:800 12px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#151515;cursor:pointer}
+.mbrep svg{width:14px;height:14px}
+.mbrep.run{background:#c1121f;border-color:#c1121f;color:#fff}
+.mbrep.run svg{animation:mbs 1s linear infinite}
+@keyframes mbs{to{transform:rotate(-360deg)}}
+
+.mb{position:relative;z-index:1;margin:6px auto 0;max-width:1240px}
+.mb>*{position:absolute;transform-origin:50% 50%}
+.mb .it{transform:rotate(var(--r,0deg))}
+.mb [data-i]{cursor:pointer}
+
+/* pochettes */
+.mb .cov{z-index:3;background:#fff;box-shadow:0 1px 1px #0002,0 8px 18px #0000002e,0 18px 34px -10px #0003}
+.mb .cov img{display:block;width:100%;height:100%;object-fit:cover}
+.mb .cov.print{padding:5px}
+.mb .cov.pola{padding:7px 7px 30px}
+.mb .cov.pola em{position:absolute;left:8px;right:8px;bottom:4px;font:400 17px/1.1 "Shadows Into Light Two",cursive;font-style:normal;color:#151515;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb .cov.torn{padding:0;clip-path:polygon(0 2%,6% 0,14% 1.5%,25% 0,38% 1%,52% 0,63% 1.8%,77% .4%,90% 1.6%,100% 0,99% 12%,100% 27%,98.6% 41%,100% 56%,99% 70%,100% 86%,98.8% 100%,84% 98.6%,70% 100%,55% 98.8%,41% 100%,27% 98.5%,12% 100%,0 98.6%,1.2% 85%,0 70%,1% 55%,0 40%,1.4% 25%,0 12%)}
+.mb .cov.bare{padding:0}
+.mb .cov:hover{z-index:9}
+
+/* scotch & punaises */
+.mb .tape{z-index:7;height:22px;background:linear-gradient(90deg,#efe3b9cc,#f6ecc6d9 50%,#eadcafcc);box-shadow:0 1px 2px #0001;clip-path:polygon(2% 10%,8% 0,15% 12%,22% 2%,30% 10%,38% 0,46% 9%,54% 1%,62% 11%,70% 0,78% 10%,86% 2%,94% 11%,100% 4%,98% 90%,92% 100%,85% 88%,77% 99%,69% 90%,61% 100%,53% 89%,45% 99%,37% 90%,29% 100%,21% 88%,13% 98%,6% 89%,0 96%)}
+.mb .tape.dark{background:linear-gradient(90deg,#1d1d1dd9,#2a2a2ae0)}
+.mb .pin{z-index:8;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ff9a9a 0 18%,#d0161f 26%,#8e0b12 100%);box-shadow:2px 4px 4px #0004}
+
+/* post-it */
+.mb .pi{z-index:6;padding:12px 10px;box-shadow:0 1px 1px #0002,4px 10px 14px #00000026;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#151515}
+.mb .pi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,#0000000f)}
+.mb .pi.red{background:#ee3524;color:#1a0806}
+.mb .pi.yel{background:#ffd84d}
+.mb .pi.blu{background:#9fd3ef}
+.mb .pi.ora{background:#ff8a2b}
+.mb .pi b{font:400 clamp(30px,8vw,44px)/1 "Permanent Marker",cursive}
+.mb .pi b small{font-size:.45em}
+.mb .pi span{font:400 15px/1.1 "Shadows Into Light Two",cursive;margin-top:4px}
+
+/* bande « son préféré » */
+.mb .strip{z-index:5;background:#fbf9f3;padding:7px 11px 6px;box-shadow:0 2px 6px #0002;font:700 12px/1.2 "Courier Prime",monospace;color:#151515;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.mb .strip i{font-style:normal;color:#c1121f;margin-right:5px}
+
+/* note manuscrite (ton avis) */
+.mb .memo{z-index:4;background:#fbf9f3;background-image:repeating-linear-gradient(180deg,transparent 0 21px,#8fb7d655 21px 22px);padding:12px 12px 10px 14px;box-shadow:0 2px 8px #0002,0 10px 18px -8px #0003;font:400 17px/22px "Shadows Into Light Two",cursive;color:#1f2b4a;clip-path:polygon(0 0,100% 0,100% 92%,94% 100%,86% 95%,78% 100%,70% 94%,60% 100%,50% 95%,40% 100%,30% 94%,20% 100%,10% 95%,0 100%)}
+.mb .memo::before{content:"“";position:absolute;left:4px;top:-8px;font:400 34px "Permanent Marker",cursive;color:#c1121f}
+
+/* stickers & tampons */
+.mb .stk{z-index:6;font:900 15px/1 Archivo,sans-serif;letter-spacing:-.02em;text-transform:uppercase;padding:8px 11px 7px;border-radius:6px;box-shadow:0 0 0 2.5px #fff,0 4px 10px #0003;white-space:nowrap}
+.mb .stk.rd{border-radius:40px}
+.mb .stp{z-index:6;font:700 11px "Courier Prime",monospace;letter-spacing:.14em;color:#c1121f;border:2px solid #c1121f;padding:3px 6px 2px;text-transform:uppercase;opacity:.85;mix-blend-mode:multiply;white-space:nowrap}
+.mb .ori{z-index:6;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;text-align:center;font:900 9px/1.05 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.02em;box-shadow:0 0 0 2.5px #fff,0 4px 10px #0003;padding:6px;box-sizing:border-box}
+.mb .dot{z-index:1;border-radius:50%}
+.mb .doo{z-index:5;pointer-events:none}
+.mb .doo path,.mb .doo circle,.mb .doo polyline{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+
+.mb .end{z-index:1;font:400 20px "Shadows Into Light Two",cursive;color:#15151599;text-align:center;width:100%;left:0}
+
+/* apparitions */
+.mb .hid{visibility:hidden}
+.mb .in{animation:mbin .55s cubic-bezier(.25,1.5,.45,1) both}
+@keyframes mbin{0%{opacity:0;transform:rotate(calc(var(--r,0deg) - 10deg)) translateY(-30px) scale(1.35)}60%{opacity:1}100%{opacity:1;transform:rotate(var(--r,0deg))}}
+.mb .tape.in{animation:mbtape .4s ease-out both}
+@keyframes mbtape{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1}}
+.mb .dot.in{animation:mbdot .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes mbdot{0%{transform:scale(0)}100%{transform:scale(1)}}
+.mb .stp.in{animation:mbstp .35s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes mbstp{0%{opacity:0;transform:rotate(var(--r)) scale(2.2)}100%{opacity:.85;transform:rotate(var(--r)) scale(1)}}
+.mb .doo.in path,.mb .doo.in circle,.mb .doo.in polyline{stroke-dasharray:300;animation:mbdraw .9s ease-out both}
+@keyframes mbdraw{0%{stroke-dashoffset:300}100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.mb .in,.mb .in *{animation:none!important}}
