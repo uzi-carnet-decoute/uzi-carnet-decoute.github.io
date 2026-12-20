@@ -28,11 +28,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Courier Prime
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#offl{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#111;color:#f3f0ea;font:700 11px/1 "Courier Prime",monospace;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:99px;box-shadow:0 6px 16px #0004;white-space:nowrap}
+.photo .wait{position:absolute;left:10px;bottom:14px;z-index:3;transform:rotate(-7deg);border:3px solid #b07d00;color:#b07d00;background:#fff6d8e6;font:900 15px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px 6px;border-radius:4px;box-shadow:0 2px 6px #0002}
+.photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
+.mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1797773715">
-<link rel="stylesheet" href="arch.css?v=1797773715">
-<link rel="stylesheet" href="mur.css?v=1797773715">
-<link rel="stylesheet" href="fil.css?v=1797773715">
+<link rel="stylesheet" href="app.css?v=1797793485">
+<link rel="stylesheet" href="arch.css?v=1797793485">
+<link rel="stylesheet" href="mur.css?v=1797793485">
+<link rel="stylesheet" href="fil.css?v=1797793485">
 </head>
 <body>
 
@@ -393,6 +397,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="toast" id="toast" role="status"></div>
 <footer><div class="wrap"><span>07:00 — lance un album. 17:00 — envoie la pochette à Claude.</span><span id="upd"></span></div></footer>
 
+<script src="ice.js?v=1797793485"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -453,7 +458,7 @@ function badge(a,n){
     <div class="top"><h2 class="big">Album<br>du jour.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
     <p class="sub">${esc(a.title)}<br>${esc(a.artist)} — ${esc(a.year)}</p>
-    <div class="photo"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.fav?'<div class="fav">★ Album de l\'année</div>':''}<div class="stamp">ÉCOUTÉ<b>${esc(fdate(a.date).replace(/ \d{4}$/,''))}</b></div></div>
+    <div class="photo"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.fav?'<div class="fav">★ Album de l\'année</div>':''}${a.pending?'<div class="wait">En attente<small>Claude complète la fiche</small></div>':''}<div class="stamp">ÉCOUTÉ<b>${esc(fdate(a.date).replace(/ \d{4}$/,''))}</b></div></div>
     <div class="rows">
       ${row('Artiste',esc(a.artist)+(a.origin?` <small>· ${esc(a.origin)}</small>`:''))}
       ${row('Sortie',esc(a.released)+(a.label?` <small>· ${esc(a.label)}</small>`:''))}
@@ -534,7 +539,7 @@ function recap(){
 }
 
 function grid(){
-  $('grid').innerHTML=A.map((a,k)=>`<button class="mini" data-i="${k}"><div class="pc"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}"><em>${esc(a.artist)}</em></div><p><b>${esc(a.title)}</b>${esc(fdate(a.date))}</p></button>`).join('')+`<div class="slot">Demain,<br>07:00.<br>Prochain album ?</div>`;
+  $('grid').innerHTML=A.map((a,k)=>`<button class="mini" data-i="${k}"><div class="pc"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.pending?'<span class="wt">En attente</span>':''}<em>${esc(a.artist)}</em></div><p><b>${esc(a.title)}</b>${esc(fdate(a.date))}</p></button>`).join('')+`<div class="slot">Demain,<br>07:00.<br>Prochain album ?</div>`;
 }
 function wall(){
   const cols=innerWidth>=1000?12:innerWidth>=640?8:6,n=Math.max(cols*3,Math.ceil((A.length+1)/cols)*cols),R=[...A].reverse();
@@ -657,9 +662,9 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
-<script src="arch.js?v=1797773715"></script>
-<script src="mur.js?v=1797773715"></script>
-<script src="app.js?v=1797773715"></script>
-<script src="fil.js?v=1797773715"></script>
+<script src="arch.js?v=1797793485"></script>
+<script src="mur.js?v=1797793485"></script>
+<script src="app.js?v=1797793485"></script>
+<script src="fil.js?v=1797793485"></script>
 </body>
 </html>

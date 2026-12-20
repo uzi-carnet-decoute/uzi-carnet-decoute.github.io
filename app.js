@@ -34,8 +34,17 @@ function msg(){
   if(f)lines.push(`Son préféré : ${f}`);
   if(r)lines.push(`Mon avis : ${r}`);
   if(a.apple)lines.push(`Apple Music : ${a.apple}`);
-  lines.push('',sel&&L.includes(sel)?'Mets à jour sa fiche dans mon carnet.':'Ajoute-le à mon carnet'+(sel&&Q.includes(sel)?' et enlève-le de la pile.':'.'));
+  lines.push('',sel&&L.includes(sel)&&!sel.pending?'Mets à jour sa fiche dans mon carnet.':'Ajoute-le à mon carnet'+(sel&&Q.includes(sel)?' et enlève-le de la pile.':'.'));
   return lines.join('\n');
+}
+function pend(cp){
+  if(!window.ICEpending||(sel&&L.includes(sel)&&!sel.pending))return toast('Fiche envoyée','Elle arrive dans ton carnet dès que je la reçois.');
+  const a=sel||{title:$('zoT').value.trim(),artist:$('zoA').value.trim()};if(!a.title)return;
+  const nn=$('zsNN').checked;
+  ICEpending.add({date:$('zsD').value||dkey(new Date()),title:a.title,artist:a.artist,year:a.year,cover:a.cover,apple:a.apple,minutes:a.minutes,rating:nn?null:+$('zsN').value,fav_track:$('zsF').value.trim(),note:$('zsR').value.trim()});
+  delete draft[(sel&&sel.title)||'_autre'];ls.set('sendDraft',draft);
+  try{sessionStorage.setItem('iceJust',a.title)}catch(e){}
+  toast('Ajouté à ton carnet','En attente, le temps que je complète la fiche.');setTimeout(()=>location.reload(),cp?2200:1400);
 }
 function save(){const k=(sel&&sel.title)||'_autre';draft[k]={n:$('zsN').value,nn:$('zsNN').checked,f:$('zsF').value,r:$('zsR').value,oT:$('zoT').value,oA:$('zoA').value};ls.set('sendDraft',draft);$('zsP').textContent=msg()}
 function setAlb(a){
@@ -77,14 +86,15 @@ async function open(){
   $('zsx').onclick=close;$('zalb').onclick=()=>{const p=$('zpick');p.classList.toggle('on');if(p.classList.contains('on')){list('');$('zpq').value='';$('zpq').focus()}};
   $('zpq').oninput=e=>list(e.target.value);
   ['zsN','zsNN','zsF','zsR','zsD','zoT','zoA'].forEach(id=>$(id).addEventListener('input',()=>{note();save()}));$('zsNN').addEventListener('change',()=>{note();save()});
-  $('zsgo').onclick=async()=>{const t=msg();if(navigator.share){try{await navigator.share({text:t});toast('Fiche envoyée','Elle arrive dans ton carnet dès que je la reçois.');return}catch(e){if(e&&e.name==='AbortError')return}}copy(t,true)};
+  $('zsgo').onclick=async()=>{const t=msg();if(navigator.share){try{await navigator.share({text:t});pend();return}catch(e){if(e&&e.name==='AbortError')return}}copy(t,true).then(ok=>{if(ok)setTimeout(()=>pend(1),1600)})};
   $('zscp').onclick=()=>copy(msg());
   setAlb(todayPick()||Q[0]||null);
   S.classList.add('on');document.documentElement.style.overflow='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>S.classList.add('show')));
 }
 function close(){S.classList.remove('show');document.documentElement.style.overflow=cur==='fil'?'hidden':'';setTimeout(()=>S.classList.remove('on'),280)}
 async function copy(t,fb){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
-  toast(ok?'Message copié':'Copie impossible',ok?'Colle-le dans notre conversation Claude.':'Ouvre l\'aperçu et copie-le à la main.')}
+  toast(ok?'Message copié':'Copie impossible',ok?'Colle-le dans notre conversation Claude.':'Ouvre l\'aperçu et copie-le à la main.');return ok}
+addEventListener('load',()=>{let j=null;try{j=sessionStorage.getItem('iceJust');sessionStorage.removeItem('iceJust')}catch(e){}if(j)setTimeout(()=>toast(j,'En attente dans ton carnet'),600)});
 let tt;function toast(a,b){const t=$('toast');t.innerHTML=`${esc(a)}<small>${esc(b)}</small>`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
 $('sendbtn').onclick=open;
 S.addEventListener('click',e=>{if(e.target===S)close()});
