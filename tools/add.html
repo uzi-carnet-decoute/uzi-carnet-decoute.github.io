@@ -13,7 +13,8 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
   if(!c){F.push(IDS[i])}else{
    R.push({id:IDS[i],t:c.collectionName,a:c.artistName,aid:c.artistId,y:(c.releaseDate||'').slice(0,4),art:c.artworkUrl100,m:Math.round(t.reduce((s,x)=>s+(x.trackTimeMillis||0),0)/60000),n:t.length,
      tr:t.filter(x=>/feat|with |avec /i.test(x.trackName)||x.artistName!==c.artistName).map(x=>[x.trackName,x.artistName])});
-   c.artistName.split(/\s*(?:,|&)\s*/).forEach(n=>names.add(n.trim()));
+   const sp=x=>x.split(/\s*(?:,|&| x )\s*/).forEach(n=>names.add(n.trim()));sp(c.artistName);
+   t.forEach(x=>{sp(x.artistName);const m=x.trackName.match(/[\(\[](?:feat\.?|ft\.?|with|avec)\s+([^\)\]]+)[\)\]]/i);if(m)sp(m[1])});
   }
   document.getElementById('st').textContent=(i+1)+'/'+IDS.length;await sl(1300);
  }
