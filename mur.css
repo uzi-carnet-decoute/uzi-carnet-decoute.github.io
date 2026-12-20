@@ -43,7 +43,7 @@
 .mb .pi span{font:400 15px/1.1 "Shadows Into Light Two",cursive;margin-top:4px}
 
 /* bande « son préféré » */
-.mb .strip{z-index:5;background:#fbf9f3;padding:7px 11px 6px;box-shadow:0 2px 6px #0002;font:700 12px/1.2 "Courier Prime",monospace;color:#151515;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.mb .strip{z-index:7;background:#fbf9f3;padding:7px 11px 6px;box-shadow:0 2px 6px #0002;font:700 12px/1.2 "Courier Prime",monospace;color:#151515;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .mb .strip i{font-style:normal;color:#c1121f;margin-right:5px}
 
 /* note manuscrite (ton avis) */
