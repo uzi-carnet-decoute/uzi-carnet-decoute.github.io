@@ -35,16 +35,21 @@ function assign(list){
 }
 
 let ALL=[],A=[],open=null;
-function shelf(){
-  const rack=$('rack');if(!rack)return;
-  const set=ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=19+h%7,dh=(h>>4)%30;
-    return `<button class="sp${a.ok?'':' pile'}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
-  rack.innerHTML=`<div class="trk" id="trk">${set}${set}${set}</div>`;
-  requestAnimationFrame(measure);
-}
-const loop={one:0,on:false,x:0,v:0,raf:0,moved:false};
-function measure(){const r=$('rack'),t=$('trk');if(!r||!t||!r.offsetParent)return;loop.one=t.scrollWidth/3;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;if(!loop.on)loop.x=0;apply()}
-function apply(){const t=$('trk');if(!t)return;let x=loop.x;if(loop.on){x=((x%loop.one)+loop.one)%loop.one;loop.x=x;t.style.transform=`translate3d(${-(x+loop.one).toFixed(1)}px,0,0)`}else t.style.transform='translate3d(0,0,0)';cursor()}
+/* étagère 3D : boîtiers vus de biais, seuls ceux à l'écran sont dans la page */
+const S=60,thumb=u=>String(u||'').replace(/\/\d+x\d+bb\.(jpg|png)$/,'/400x400bb.$1');
+const loop={one:0,on:false,x:0,v:0,raf:0,moved:false},pool=new Map();
+function box(k){const a=ALL[k];
+  return `<button class="bx${a.ok?'':' pile'}" data-s="${k}" style="--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><span class="cb"><span class="fc">${a.cover?`<img src="${esc(thumb(a.cover))}" alt="" loading="lazy" draggable="false">`:''}</span><span class="sd"><span class="tx"><b>${esc(a.title)}</b> ${esc(a.artist)}</span></span></span></button>`}
+function shelf(){const rack=$('rack');if(!rack)return;rack.classList.add('d3');rack.innerHTML='<div class="trk" id="trk"></div>';pool.clear();requestAnimationFrame(measure)}
+function measure(){const r=$('rack');if(!r||!$('trk')||!r.offsetParent)return;loop.one=ALL.length*S;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;if(!loop.on)loop.x=0;apply()}
+function apply(){const t=$('trk'),r=$('rack');if(!t||!r)return;const N=ALL.length;if(!N)return;
+  if(loop.on)loop.x=((loop.x%loop.one)+loop.one)%loop.one;
+  const W=r.clientWidth,off=loop.on?0:(W-N*S)/2,j0=loop.on?Math.floor(loop.x/S)-3:0,j1=loop.on?j0+Math.ceil(W/S)+7:N-1,keep=new Set();
+  for(let j=j0;j<=j1;j++){keep.add(j);let el=pool.get(j);const k=((j%N)+N)%N;
+    if(!el){t.insertAdjacentHTML('beforeend',box(k));el=t.lastElementChild;pool.set(j,el);if(open===k)el.classList.add('out')}
+    const px=j*S-loop.x+off;el.style.transform=`translate3d(${px.toFixed(1)}px,0,0)`;const L=px+S/2<W/2;if(el._L!==L){el._L=L;el.classList.toggle('L',L)}el.style.zIndex=1000-Math.abs(Math.round((j*S-loop.x+off+S/2-W/2)/S))}
+  for(const [j,el] of pool)if(!keep.has(j)){el.remove();pool.delete(j)}
+  cursor()}
 function glide(){cancelAnimationFrame(loop.raf);const step=()=>{loop.v*=.95;loop.x+=loop.v;apply();if(Math.abs(loop.v)>.25)loop.raf=requestAnimationFrame(step)};loop.raf=requestAnimationFrame(step)}
 function drag(rack){
   let sx=0,sy=0,lx=0,lt=0,dir=null,down=false;
@@ -59,10 +64,10 @@ function drag(rack){
 }
 function pick(btn){
   const k=+btn.dataset.s,a=ALL[k];if(!a||!a.ok)return;
-  document.querySelectorAll('.sp.out,.sp.nl,.sp.nr').forEach(x=>x.classList.remove('out','nl','nr'));
+  document.querySelectorAll('.bx.out').forEach(x=>x.classList.remove('out'));
   const af=$('af');
   if(open===k&&af.classList.contains('on')){close();return}
-  open=k;document.querySelectorAll(`.sp[data-s="${k}"]`).forEach(x=>{x.classList.add('out');const p=x.previousElementSibling,n=x.nextElementSibling;p&&p.classList.add('nl');n&&n.classList.add('nr')});
+  open=k;document.querySelectorAll(`.bx[data-s="${k}"]`).forEach(x=>x.classList.add('out'));
   const i=A.indexOf(a.ref);
   af.classList.remove('on');void af.offsetWidth;
   af.innerHTML=`<button class="x" id="afx" aria-label="Fermer">×</button>
@@ -73,11 +78,11 @@ function pick(btn){
   af.classList.add('on');$('afx').onclick=close;
   setTimeout(()=>{const r=af.getBoundingClientRect();if(r.bottom>innerHeight-80)scrollBy({top:r.bottom-innerHeight+100,behavior:'smooth'})},380);
 }
-function close(){$('af').classList.remove('on');document.querySelectorAll('.sp.out,.sp.nl,.sp.nr').forEach(x=>x.classList.remove('out','nl','nr'));open=null}
-let curEl=null;
-function cursor(){const r=$('rack');if(!r||!r.offsetParent||!$('trk'))return;const mid=r.getBoundingClientRect().left+r.clientWidth/2;let best=null,bd=1e9;
-  for(const b of $('trk').children){const q=b.getBoundingClientRect();const d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b}}
-  if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('pl',!a.ok);bt.dataset.s=best.dataset.s}
+function close(){$('af').classList.remove('on');document.querySelectorAll('.bx.out').forEach(x=>x.classList.remove('out'));open=null}
+let curEl=null,cur=-1;
+function cursor(){const r=$('rack');if(!r||!r.offsetParent||!ALL.length)return;const N=ALL.length,W=r.clientWidth,off=loop.on?0:(W-N*S)/2;
+  const j=Math.round((loop.x+W/2-off-S/2)/S),k=((j%N)+N)%N;curEl=pool.get(j)||null;if(k===cur)return;cur=k;
+  const a=ALL[k];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('pl',!a.ok);bt.dataset.s=k}
 
 Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[])]).then(async([L,P])=>{
   A=L.map((a,k)=>[a,k]).sort((a,b)=>String(b[0].date).localeCompare(String(a[0].date))||b[1]-a[1]).map(x=>x[0]);
@@ -90,8 +95,8 @@ Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catc
   await Promise.all(ALL.map(async a=>{a.pal=await palOf(a.cover)}));assign(ALL);
   shelf();
   const rack=$('rack');drag(rack);
-  rack.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)pick(b)});
-  $('acurb').onclick=()=>{if(curEl&&!curEl.classList.contains('pile'))pick(curEl)};
+  rack.addEventListener('click',e=>{const b=e.target.closest('.bx');if(b)pick(b)});
+  $('acurb').onclick=()=>{const k=+$('acurb').dataset.s;if(ALL[k]&&ALL[k].ok)pick({dataset:{s:k}})};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,200)});
   new MutationObserver(()=>requestAnimationFrame(measure)).observe(document.querySelector('.view[data-v=carnet]'),{attributes:true,attributeFilter:['class']});
 });
