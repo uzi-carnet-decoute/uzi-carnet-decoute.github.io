@@ -34,7 +34,7 @@ function msg(){
   if(f)lines.push(`Son préféré : ${f}`);
   if(r)lines.push(`Mon avis : ${r}`);
   if(a.apple)lines.push(`Apple Music : ${a.apple}`);
-  lines.push('','Ajoute-le à mon carnet'+(sel&&Q.includes(sel)?' et enlève-le de la pile.':'.'));
+  lines.push('',sel&&L.includes(sel)?'Mets à jour sa fiche dans mon carnet.':'Ajoute-le à mon carnet'+(sel&&Q.includes(sel)?' et enlève-le de la pile.':'.'));
   return lines.join('\n');
 }
 function save(){const k=(sel&&sel.title)||'_autre';draft[k]={n:$('zsN').value,nn:$('zsNN').checked,f:$('zsF').value,r:$('zsR').value,oT:$('zoT').value,oA:$('zoA').value};ls.set('sendDraft',draft);$('zsP').textContent=msg()}
@@ -46,14 +46,21 @@ function setAlb(a){
   $('zsN').value=d.n!=null?d.n:7;$('zsNN').checked=!!d.nn;$('zsF').value=d.f||'';$('zsR').value=d.r||'';$('zoT').value=d.oT||'';$('zoA').value=d.oA||'';
   note();$('zsP').textContent=msg();
 }
+const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const byArt=(p,q)=>nq(p.artist).localeCompare(nq(q.artist),'fr')||(q.year||0)-(p.year||0)||nq(p.title).localeCompare(nq(q.title),'fr');
+const findA=t=>Q.find(a=>a.title===t)||L.find(a=>a.title===t);
 function list(q){
-  const t=todayPick(),nq=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const k=nq(q||'');
-  const items=[...(t?[t]:[]),...Q.filter(a=>a!==t)].filter(a=>!k||nq(a.title+' '+a.artist).includes(k));
-  $('zplist').innerHTML=items.map(a=>`<button data-t="${esc(a.title)}" class="${a===t?'td':''}">${a.cover?`<img src="${esc(a.cover)}" alt="">`:'<i></i>'}<span><b>${esc(a.title)}</b><span>${esc(a.artist)}${a===t?' · tiré ce matin':''}</span></span></button>`).join('')+`<button data-o="1"><i></i><span><b>Autre album…</b><span>pas dans la pile</span></span></button>`;
-  $('zplist').querySelectorAll('button').forEach(b=>b.onclick=()=>setAlb(b.dataset.o?null:Q.find(a=>a.title===b.dataset.t)));
+  const t=todayPick(),k=nq(q||''),m=a=>!k||nq(a.title+' '+a.artist).includes(k);
+  const row=(a,tag,cls='')=>`<button data-t="${esc(a.title)}" class="${cls}">${a.cover?`<img src="${esc(a.cover)}" alt="" loading="lazy">`:'<i></i>'}<span><b>${esc(a.title)}</b><span>${esc(a.artist)}${tag}</span></span></button>`;
+  let h='';if(t&&m(t))h+=row(t,' · tiré ce matin','td');
+  h+=[...Q].filter(a=>a!==t&&m(a)).sort(byArt).map(a=>row(a,'')).join('');
+  const ls2=[...L].filter(m).sort(byArt);if(ls2.length)h+=ls2.map(a=>row(a,' · déjà écouté')).join('');
+  $('zplist').innerHTML=h+`<button data-o="1"><i></i><span><b>Autre album…</b><span>pas dans la pile</span></span></button>`;
+  $('zplist').querySelectorAll('button').forEach(b=>b.onclick=()=>setAlb(b.dataset.o?null:findA(b.dataset.t)));
 }
 function note(){$('zsNo').innerHTML=$('zsNN').checked?'—':`${$('zsN').value}<small>/10</small>`;$('zsN').disabled=$('zsNN').checked}
-function open(){
+async function open(){
+  try{const [q,l]=await Promise.all([fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()),fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json())]);Q=q;L=l}catch(e){}
   C.innerHTML=`<button class="x" id="zsx" aria-label="Fermer">×</button>
 <h3>Envoyer<br>à Claude.</h3><p class="zsub">Ta fiche d'écoute, prête à coller dans notre conversation.</p>
 <label class="fl">Album</label><button class="zalb" id="zalb" type="button"></button>
