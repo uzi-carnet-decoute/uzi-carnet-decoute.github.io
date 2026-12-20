@@ -85,7 +85,7 @@ Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catc
   for(const a of L){const t=a.title.toLowerCase();if(seen.has(t))continue;seen.add(t);ALL.push({...a,ok:true,ref:a})}
   for(const a of P){const t=a.title.toLowerCase();if(seen.has(t))continue;seen.add(t);ALL.push({...a,ok:false})}
   const key=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  ALL.sort((p,q)=>key(p.artist).localeCompare(key(q.artist),'fr')||(p.year||0)-(q.year||0)||key(p.title).localeCompare(key(q.title),'fr'));
+  ALL.sort((p,q)=>key(p.artist).localeCompare(key(q.artist),'fr')||(q.year||0)-(p.year||0)||key(p.title).localeCompare(key(q.title),'fr'));
   $('acnt').textContent=`${L.length} écouté${L.length>1?'s':''} · ${P.length} dans la pile`;
   await Promise.all(ALL.map(async a=>{a.pal=await palOf(a.cover)}));assign(ALL);
   shelf();
