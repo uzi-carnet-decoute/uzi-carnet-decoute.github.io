@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>dur</title><p id="st">…</p><pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+const R={},F=[];
+fetch('../data/queue.json?'+Date.now()).then(r=>r.json()).then(async Q=>{
+ for(let i=0;i<Q.length;i++){
+  const id=(Q[i].apple.match(/\/(\d+)(\?|$)/)||[])[1];
+  await new Promise(res=>{const cb='cb'+i,s=document.createElement('script');let done=false;
+   window[cb]=d=>{done=true;const t=(d.results||[]).filter(x=>x.wrapperType==='track'&&x.kind==='song');
+     if(t.length){R[id]=Math.round(t.reduce((a,x)=>a+(x.trackTimeMillis||0),0)/60000)}else F.push(id);res()};
+   s.src=`https://itunes.apple.com/lookup?id=${id}&entity=song&country=fr&limit=200&callback=${cb}`;
+   s.onerror=()=>{F.push(id);res()};document.body.appendChild(s);setTimeout(()=>{if(!done){F.push(id);res()}},8000)});
+  document.getElementById('st').textContent=(i+1)+'/'+Q.length;
+  await new Promise(r=>setTimeout(r,1300));
+ }
+ document.getElementById('st').textContent='FINI '+Object.keys(R).length+' ok, '+F.length+' ratés';
+ document.getElementById('out').textContent=JSON.stringify({R,F});
+});
+</script>
