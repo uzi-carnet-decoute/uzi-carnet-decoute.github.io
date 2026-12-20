@@ -30,7 +30,8 @@
 
 .fzoom{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:6px;transition:transform .35s cubic-bezier(.2,1,.3,1)}
 .fzoom button{width:34px;height:34px;border-radius:50%;border:1.5px solid #111;background:#fbfaf6;color:#111;font:700 17px/1 Archivo,sans-serif;cursor:pointer;box-shadow:0 4px 12px #0002}
-.fzoom button.fit{font-size:13px}
+.fzoom button{display:flex;align-items:center;justify-content:center;padding:0}
+.fzoom button.fit svg{width:16px;height:16px;display:block}
 .fleg{position:absolute;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;font:400 12px "Courier Prime",monospace;color:#111;background:#fbfaf6e6;padding:8px 11px;border:1px solid #0002;line-height:1.7;transition:transform .35s cubic-bezier(.2,1,.3,1),opacity .3s}
 .fleg i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:7px;border-top:2.4px solid #c1121f}
 .fleg i.p{border-top:1.4px solid #c1121f;opacity:.5}
