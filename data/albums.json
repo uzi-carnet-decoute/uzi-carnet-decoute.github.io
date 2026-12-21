@@ -280,5 +280,43 @@
     "note": "Des sons espagnols quoi. L'album est plutôt cool mais j'ai du mal à juger.",
     "fav_track": "",
     "apple": "https://music.apple.com/fr/album/oasis/1470146332"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "LA COULEUR DE LA TOILE",
+    "artist": "Baby Neelou",
+    "year": 2025,
+    "released": "6 juin 2025",
+    "genre": "Rap français",
+    "label": "SBNFL",
+    "duration": "40:10",
+    "minutes": 40,
+    "origin": "À compléter",
+    "producers": "À compléter",
+    "tracklist": [
+      "SOUTHSIDE BABY BOY",
+      "DANS CE MODE",
+      "BLAIR WITCH",
+      "ROCKY & NAST",
+      "LONZO",
+      "ANTI-JEU",
+      "SHAUN WHITE",
+      "EXOTIC",
+      "PAR LE CODE",
+      "L'AUTRE BOUT DE LA RIVE",
+      "HENNESSY",
+      "OK AIGHT",
+      "SPLASH",
+      "SOLO",
+      "LA COULEUR DE LA TOILE",
+      "APPOLO !5"
+    ],
+    "about": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/35/44/7f/35447f0f-7c68-ab8f-fe0f-c38e29ee0e98/5034644705057.jpg/1000x1000bb.jpg",
+    "accent": "#7a8c99",
+    "rating": 9.5,
+    "note": "Meilleur album de Baby Neelou !",
+    "fav_track": "Ok aight",
+    "apple": "https://music.apple.com/fr/album/la-couleur-de-la-toile/1815525860"
   }
 ]
