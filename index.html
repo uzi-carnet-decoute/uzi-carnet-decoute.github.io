@@ -328,7 +328,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 .bar b{text-align:right}
 .none{color:var(--mute);font-size:14px;margin:0}
 .rk{display:flex;flex-direction:column;gap:6px}
-.rk button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;border-radius:10px;font:inherit;text-align:left;cursor:pointer;color:var(--ri)}
+.rk.sl{max-height:668px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.rkh{font-size:12px;color:var(--mute);margin:8px 0 0;text-align:center}
+.rk button{height:62px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;border-radius:10px;font:inherit;text-align:left;cursor:pointer;color:var(--ri)}
 .rk .rn{flex:none;width:24px;text-align:center;font:900 17px/1 Archivo,sans-serif;opacity:.75}
 .rk img{flex:none;width:44px;aspect-ratio:1;object-fit:cover;box-shadow:0 2px 6px #0004}
 .rk .rm{flex:1;min-width:0}
@@ -394,7 +396,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="toast" id="toast" role="status"></div>
 <footer><div class="wrap"><span>07:00 — lance un album. 17:00 — envoie la pochette à Claude.</span><span id="upd"></span></div></footer>
 
-<script src="ice.js?v=1797861984"></script>
+<script src="ice.js?v=1797862178"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -533,7 +535,7 @@ function recap(){
   $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>a.artist.split(/\s*&\s*|\s*,\s*/))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
   const ink=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255;return l>.6?'#111':'#fff'};
   const rk=[...R].sort((p,q)=>q.rating-p.rating);
-  $('rB').innerHTML=rk.length?`<div class="rk">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(a.cover)}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)} · ${a.year}</span><span class="rbt"><i style="width:${Math.max(0,Math.min(100,a.rating*10))}%"></i></span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
+  $('rB').innerHTML=rk.length?`<div class="rk${rk.length>10?' sl':''}">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(a.cover)}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)} · ${a.year}</span><span class="rbt"><i style="width:${Math.max(0,Math.min(100,a.rating*10))}%"></i></span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>${rk.length>10?`<p class="rkh">${rk.length} albums notés · fais défiler</p>`:''}`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
 }
 
 function grid(){
@@ -660,9 +662,9 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
-<script src="arch.js?v=1797861984"></script>
-<script src="mur.js?v=1797861984"></script>
-<script src="app.js?v=1797861984"></script>
-<script src="fil.js?v=1797861984"></script>
+<script src="arch.js?v=1797862178"></script>
+<script src="mur.js?v=1797862178"></script>
+<script src="app.js?v=1797862178"></script>
+<script src="fil.js?v=1797862178"></script>
 </body>
 </html>
