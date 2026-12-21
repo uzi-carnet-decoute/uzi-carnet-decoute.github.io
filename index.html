@@ -33,10 +33,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
 .mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1797846658">
-<link rel="stylesheet" href="arch.css?v=1797846658">
-<link rel="stylesheet" href="mur.css?v=1797846658">
-<link rel="stylesheet" href="fil.css?v=1797846658">
+<link rel="stylesheet" href="app.css?v=1797861984">
+<link rel="stylesheet" href="arch.css?v=1797861984">
+<link rel="stylesheet" href="mur.css?v=1797861984">
+<link rel="stylesheet" href="fil.css?v=1797861984">
 </head>
 <body>
 
@@ -303,20 +303,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 .lu sup{font:700 .32em/1 "Courier Prime",monospace;letter-spacing:0;vertical-align:super;margin-left:3px;opacity:.7}
 .lu .dot{display:inline-block;margin:0 .3em;opacity:.45}
 .lu .rule{display:block;height:2px;background:#151515;margin:12px auto;width:40%}
-.cert{display:flex;align-items:center;gap:clamp(14px,4vw,28px);width:min(100%,560px);aspect-ratio:1.55;margin:6px auto 0;padding:0 clamp(16px,5vw,34px);border:2px solid #b08a2c;cursor:pointer;text-align:left;color:#2a2008;font-family:"Courier Prime",monospace;background:#f7f1e1;box-shadow:inset 0 0 0 5px #f7f1e1,inset 0 0 0 6px #b08a2c,0 14px 28px #0003;transition:transform .3s}
-.cert:hover{transform:scale(1.01)}
-.cert .rec{position:relative;flex:none;width:38%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#ecc85e 0 1.4px,#ad8628 1.4px 2.8px);box-shadow:0 6px 14px #0004}
-.cert .rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#fffb 13%,#fff0 20% 55%,#fff8 61%,#fff0 68%);animation:turn 8s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
-.cert .rec img{position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #8a6a1c}
-.cert .rec i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#f7f1e1;z-index:1}
-.cert .tx{flex:1;min-width:0;display:block}
-.cert .tx>span{display:block}
-.cert .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.cert .g{white-space:nowrap;font:900 clamp(22px,6.2vw,46px)/.95 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase;margin:3px 0 10px;background:linear-gradient(100deg,#7a5a14,#e9c55e 40%,#9c7420 60%,#d9b14a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cert .ti{font:900 clamp(15px,4vw,20px)/1.05 Archivo,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
-.cert .ar{font-size:13px;margin-top:4px}
-.cert .sg{font:clamp(22px,6vw,30px)/1 "Shadows Into Light Two",cursive;color:#1b2a6b;border-top:1px solid #2a2008;width:min(100%,150px);margin-top:10px;padding-top:2px}
 .bins{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 10px;padding:18px 4px 0;min-height:150px}
 .bin{position:relative;background:#cfae7b;background-image:linear-gradient(#ffffff22,#0000 40%),repeating-linear-gradient(90deg,#0000 0 3px,#00000008 3px 4px);color:#1a1208;padding:16px 16px 14px;border-radius:2px;box-shadow:0 6px 12px #0003,inset 0 0 0 1px #0000001a;text-align:center;font-family:"Permanent Marker","Shadows Into Light Two",cursive;line-height:1}
 .bin::before{content:"";position:absolute;left:50%;top:-14px;width:58%;height:16px;transform:translateX(-50%);background:inherit;border-radius:6px 6px 0 0;box-shadow:inset 0 1px 0 #ffffff33}
@@ -340,6 +327,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 .bar:first-of-type i{background:var(--acc)}
 .bar b{text-align:right}
 .none{color:var(--mute);font-size:14px;margin:0}
+.rk{display:flex;flex-direction:column;gap:6px}
+.rk button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border:0;border-radius:10px;font:inherit;text-align:left;cursor:pointer;color:var(--ri)}
+.rk .rn{flex:none;width:24px;text-align:center;font:900 17px/1 Archivo,sans-serif;opacity:.75}
+.rk img{flex:none;width:44px;aspect-ratio:1;object-fit:cover;box-shadow:0 2px 6px #0004}
+.rk .rm{flex:1;min-width:0}
+.rk .rt{display:block;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .ra{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .rbt{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ri) 25%,transparent);margin-top:5px}
+.rk .rbt i{display:block;height:100%;border-radius:2px;background:var(--ri)}
+.rk .rsc{flex:none;min-width:34px;text-align:right;font:900 17px/1 Archivo,sans-serif}
 .best{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
 .best img{width:84px;aspect-ratio:1;object-fit:cover;box-shadow:0 4px 10px #0003}
 .best b{display:block;font-size:16px}
@@ -375,7 +372,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
   <div class="tk" id="kpis"></div>
   <div class="cols">
     <div class="poster"><p class="pt"><span>Carnet d'écoutes présente</span><span id="pP"></span></p><h4 class="big">Line-up.</h4><div class="lu" id="rA"></div><p class="pb"><span id="pC"></span><span>Entrée libre · Tous les jours dès 07:00</span></p></div>
-    <div style="grid-column:1/-1"><h4>Mieux noté</h4><div id="rB"></div></div>
+    <div style="grid-column:1/-1"><h4>Classement</h4><div id="rB"></div></div>
   </div>
 </section>
 </div>
@@ -397,7 +394,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="toast" id="toast" role="status"></div>
 <footer><div class="wrap"><span>07:00 — lance un album. 17:00 — envoie la pochette à Claude.</span><span id="upd"></span></div></footer>
 
-<script src="ice.js?v=1797846658"></script>
+<script src="ice.js?v=1797861984"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -534,8 +531,9 @@ function recap(){
   <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
   <div class="c sm">Merci de votre visite<br>Prochaine écoute : demain 07:00</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
   $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>a.artist.split(/\s*&\s*|\s*,\s*/))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
-  const b=R.sort((p,q)=>q.rating-p.rating)[0];
-  $('rB').innerHTML=b?`<button class="cert" data-i="${A.indexOf(b)}" aria-label="Ouvrir ${esc(b.title)}"><span class="rec"><img src="${esc(b.cover)}" alt=""><i></i></span><span class="tx"><span class="k">Certifié</span><span class="g">Disque d'or</span><span class="ti">${esc(b.title)}</span><span class="ar">${esc(b.artist)} · ${esc(String(b.rating).replace('.',','))}/10</span><span class="sg">Arthur</span></span></button>`:'<p class="none">Donne une note à tes albums pour voir ton favori ici.</p>';
+  const ink=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255;return l>.6?'#111':'#fff'};
+  const rk=[...R].sort((p,q)=>q.rating-p.rating);
+  $('rB').innerHTML=rk.length?`<div class="rk">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(a.cover)}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)} · ${a.year}</span><span class="rbt"><i style="width:${Math.max(0,Math.min(100,a.rating*10))}%"></i></span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
 }
 
 function grid(){
@@ -662,9 +660,9 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ro
 
 }
 </script>
-<script src="arch.js?v=1797846658"></script>
-<script src="mur.js?v=1797846658"></script>
-<script src="app.js?v=1797846658"></script>
-<script src="fil.js?v=1797846658"></script>
+<script src="arch.js?v=1797861984"></script>
+<script src="mur.js?v=1797861984"></script>
+<script src="app.js?v=1797861984"></script>
+<script src="fil.js?v=1797861984"></script>
 </body>
 </html>
