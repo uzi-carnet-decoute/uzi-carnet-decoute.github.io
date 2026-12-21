@@ -59,7 +59,7 @@ function build(){
     if(isR){const z=Math.max(64,Math.min(118,cw*.38));const c=a.rating>=8?'red':a.rating>=5?'yel':R()<.5?'blu':'ora';
       const w=a.rating>=9?'classique':a.rating>=7?'lourd':a.rating>=5?'pas mal':'bof';
       const px=Math.min(x0+cw-z,left+ow-z*.72),py=top+oh-z*.5;
-      L('pi',{x:px,y:py,w:z,h:z,r:sg()*7,i:idx,ord:o++},`<b>${a.rating}<small>/10</small></b><span>${w}</span>`,`it pi ${c}`);bottom=Math.max(bottom,py+z)}
+      L('pi',{x:px,y:py,w:z,h:z,r:sg()*7,i:idx,ord:o++},`<b>${String(a.rating).replace('.',',')}<small>/10</small></b><span>${w}</span>`,`it pi ${c}`);bottom=Math.max(bottom,py+z)}
     if(a.fav_track){const zz=isR?Math.max(64,Math.min(118,cw*.38)):0;const fy=top+oh-12;L('fav',{x:Math.max(x0-2,left-6),y:fy,r:sg()*3,i:idx,ord:o++},`<i>♥</i>${esc(a.fav_track)}`,'it strip',`max-width:${Math.max(110,cw-zz-4).toFixed(0)}px`);bottom=Math.max(bottom,fy+30)}
     if(a.note){let t=a.note.split(/(?<=[.!?])\s/)[0].trim();if(t.length>60)t=t.slice(0,58).replace(/\s\S*$/,'').replace(/[,;:]$/,'')+'…';
       const mw=Math.min(cw*.96,380),cpl=Math.max(10,Math.floor((mw-26)/8.3)),lines=Math.ceil(t.length/cpl),mh=lines*22+24;

@@ -26,11 +26,12 @@ Promise.all([fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch
 const S=$('send'),C=$('scard');
 function todayPick(){const p=ls.get('qpick',null);if(p&&p.date===dkey(new Date()))return Q.find(a=>a.title===p.title)||null;return null}
 function cover(a){return a&&a.cover?`<img src="${esc(a.cover)}" alt="">`:`${esc(((a&&a.title)||'?').trim()[0]||'?')}`}
+const fr=v=>String(v).replace('.',',');
 function msg(){
   const a=sel||{title:$('zoT').value.trim(),artist:$('zoA').value.trim()};
   const d=$('zsD').value?new Date($('zsD').value+'T12:00'):new Date();
   const nn=$('zsNN').checked,n=$('zsN').value,f=$('zsF').value.trim(),r=$('zsR').value.trim();
-  const lines=['ICE · nouvelle écoute',`Album : ${a.title||'?'}${a.artist?' — '+a.artist:''}${a.year?' ('+a.year+')':''}`,`Écouté le : ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`Note : ${nn?'pas noté':n+'/10'}`];
+  const lines=['ICE · nouvelle écoute',`Album : ${a.title||'?'}${a.artist?' — '+a.artist:''}${a.year?' ('+a.year+')':''}`,`Écouté le : ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`Note : ${nn?'pas noté':fr(n)+'/10'}`];
   if(f)lines.push(`Son préféré : ${f}`);
   if(r)lines.push(`Mon avis : ${r}`);
   if(a.apple)lines.push(`Apple Music : ${a.apple}`);
@@ -67,7 +68,7 @@ function list(q){
   $('zplist').innerHTML=h+`<button data-o="1"><i></i><span><b>Autre album…</b><span>pas dans la pile</span></span></button>`;
   $('zplist').querySelectorAll('button').forEach(b=>b.onclick=()=>setAlb(b.dataset.o?null:findA(b.dataset.t)));
 }
-function note(){$('zsNo').innerHTML=$('zsNN').checked?'—':`${$('zsN').value}<small>/10</small>`;$('zsN').disabled=$('zsNN').checked}
+function note(){$('zsNo').innerHTML=$('zsNN').checked?'—':`${fr($('zsN').value)}<small>/10</small>`;$('zsN').disabled=$('zsNN').checked}
 async function open(){
   try{const [q,l]=await Promise.all([fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()),fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json())]);Q=q;L=l}catch(e){}
   C.innerHTML=`<button class="x" id="zsx" aria-label="Fermer">×</button>
@@ -76,7 +77,7 @@ async function open(){
 <div class="zpick" id="zpick"><input id="zpq" type="text" placeholder="Chercher dans la pile" autocomplete="off"><div id="zplist"></div></div>
 <div class="zother" id="zother"><input id="zoT" type="text" placeholder="Titre"><input id="zoA" type="text" placeholder="Artiste"></div>
 <label class="fl" for="zsD">Écouté le</label><input id="zsD" type="date" value="${dkey(new Date())}">
-<label class="fl" for="zsN">Ma note</label><div class="znote"><output id="zsNo"></output><input id="zsN" type="range" min="0" max="10" step="1" value="7" aria-label="Note sur 10"></div>
+<label class="fl" for="zsN">Ma note</label><div class="znote"><output id="zsNo"></output><input id="zsN" type="range" min="0" max="10" step="0.5" value="7" aria-label="Note sur 10"></div>
 <label class="nn"><input id="zsNN" type="checkbox">Je ne note pas cet album</label>
 <label class="fl" for="zsF">Son préféré</label><input id="zsF" type="text" placeholder="Le titre qui t'a marqué">
 <label class="fl" for="zsR">Mon avis</label><textarea id="zsR" placeholder="Ce que t'en as pensé…"></textarea>
