@@ -250,5 +250,35 @@
     "note": "Mairo je t'aime ! T'es beaucoup trop fort, l'album est incroyable, les prods sont folles et les textes miam.",
     "fav_track": "I.think",
     "apple": "https://music.apple.com/fr/album/la-fiev/1794312094"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "OASIS",
+    "artist": "J Balvin & Bad Bunny",
+    "year": 2019,
+    "released": "28 juin 2019",
+    "genre": "Urban latin",
+    "label": "Universal Music Latino",
+    "duration": "31:06",
+    "minutes": 31,
+    "origin": "À compléter",
+    "producers": "À compléter",
+    "tracklist": [
+      "MOJAITA",
+      "YO LE LLEGO",
+      "CUIDAO POR AHÍ",
+      "QUÉ PRETENDES",
+      "LA CANCIÓN",
+      "UN PESO (feat. Marciano Cantero)",
+      "ODIO",
+      "COMO UN BEBÉ (feat. Mr Eazi)"
+    ],
+    "about": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/77/32/74/7732746d-25e5-baae-b921-bad4a07d87b1/19UMGIM55524.rgb.jpg/1000x1000bb.jpg",
+    "accent": "#e8a33d",
+    "rating": null,
+    "note": "Des sons espagnols quoi. L'album est plutôt cool mais j'ai du mal à juger.",
+    "fav_track": "",
+    "apple": "https://music.apple.com/fr/album/oasis/1470146332"
   }
 ]
