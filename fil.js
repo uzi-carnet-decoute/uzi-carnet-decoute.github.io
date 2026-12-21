@@ -49,28 +49,28 @@ function visible(g,mode){
 function bbOf(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;list.forEach(n=>{x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2-10);y1=Math.max(y1,n.y+n.h/2)});return{x0:x0-40,y0:y0-40,x1:x1+40,y1:y1+40}}
 
 function layout(g){
-  const pos=ls.get('filPos2',{}),nodes=g.nodes,n=nodes.length;
+  const pos=ls.get('filPos3',{}),nodes=g.nodes,n=nodes.length;
   let known=0;
   const mains=nodes.filter(x=>x.main);
-  mains.forEach((m,i)=>{const r=rnd(m.id);const a=i/mains.length*Math.PI*2+r()*.4,R=420+r()*260;m.x=Math.cos(a)*R;m.y=Math.sin(a)*R*.8});
+  mains.forEach((m,i)=>{const r=rnd(m.id);const a=i/mains.length*Math.PI*2+r()*.4,R=1000+r()*600;m.x=Math.cos(a)*R;m.y=Math.sin(a)*R*.8});
   for(const x of nodes){
     if(pos[x.id]){x.x=pos[x.id][0];x.y=pos[x.id][1];x.fixed=true;known++;continue}
-    if(!x.main){const e=g.edges.find(e=>(e.a===x&&e.b.main)||(e.b===x&&e.a.main));const m=e?(e.a===x?e.b:e.a):null;const r=rnd(x.id);const a=r()*Math.PI*2,d=170+r()*120;
+    if(!x.main){const e=g.edges.find(e=>(e.a===x&&e.b.main)||(e.b===x&&e.a.main));const m=e?(e.a===x?e.b:e.a):null;const r=rnd(x.id);const a=r()*Math.PI*2,d=300+r()*220;
       x.x=(m&&m.x!=null?m.x:0)+Math.cos(a)*d;x.y=(m&&m.y!=null?m.y:0)+Math.sin(a)*d}
   }
   nodes.forEach(x=>{if(pos[x.id])return;const ne=g.edges.filter(e=>e.a===x||e.b===x).map(e=>e.a===x?e.b:e.a).filter(o=>pos[o.id]);if(ne.length&&x.main){const r=rnd(x.id);x.x=ne[0].x+(r()-.5)*300;x.y=ne[0].y+(r()-.5)*300}});
-  const fresh=known<n*.5,iters=fresh?520:180;
+  const fresh=known<n*.5,iters=fresh?600:180;
   for(let it=0;it<iters;it++){
     const t=1-it/iters,alpha=(fresh?1:.35)*(.08+.92*t);
     for(const x of nodes){x.vx=0;x.vy=0}
     for(let i=0;i<n;i++){const a=nodes[i];for(let j=i+1;j<n;j++){const b=nodes[j];let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2<1){dx=Math.random()-.5;dy=Math.random()-.5;d2=1}
-      const d=Math.sqrt(d2),min=a.rad+b.rad+22;let f=(a.main&&b.main?78000:19000)/d2;if(d<min)f+=(min-d)*.9;
-      if(d>1400)continue;const fx=dx/d*f,fy=dy/d*f;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy}}
-    for(const e of g.edges){const a=e.a,b=e.b;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const L=(a.main&&b.main?360:165)+a.rad*.6+b.rad*.6;const k=(d-L)*(a.main&&b.main?.02:.05);const fx=dx/d*k,fy=dy/d*k;
+      const d=Math.sqrt(d2),min=a.rad+b.rad+70;let f=(a.main&&b.main?420000:150000)/d2;if(d<min)f+=(min-d)*.9;
+      if(d>5000)continue;const fx=dx/d*f,fy=dy/d*f;a.vx-=fx;a.vy-=fy;b.vx+=fx;b.vy+=fy}}
+    for(const e of g.edges){const a=e.a,b=e.b;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const L=(a.main&&b.main?640:300)+a.rad*.6+b.rad*.6;const k=(d-L)*(a.main&&b.main?.02:.05);const fx=dx/d*k,fy=dy/d*k;
       const wa=a.main&&!b.main?.25:1,wb=b.main&&!a.main?.25:1;a.vx+=fx*wa;a.vy+=fy*wa;b.vx-=fx*wb;b.vy-=fy*wb}
-    for(const x of nodes){x.vx-=x.x*.0085;x.vy-=x.y*.0016;const m=x.fixed&&!fresh?.15:1;const v=Math.hypot(x.vx,x.vy),cap=40*alpha+2;const s=v>cap?cap/v:1;x.x+=x.vx*s*alpha*m*2.2;x.y+=x.vy*s*alpha*m*2.2}
+    for(const x of nodes){x.vx-=x.x*.0022;x.vy-=x.y*.0006;const m=x.fixed&&!fresh?.15:1;const v=Math.hypot(x.vx,x.vy),cap=70*alpha+2;const s=v>cap?cap/v:1;x.x+=x.vx*s*alpha*m*2.2;x.y+=x.vy*s*alpha*m*2.2}
   }
-  const p={};nodes.forEach(x=>p[x.id]=[Math.round(x.x),Math.round(x.y)]);ls.set('filPos2',p);
+  const p={};nodes.forEach(x=>p[x.id]=[Math.round(x.x),Math.round(x.y)]);ls.set('filPos3',p);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;nodes.forEach(x=>{x0=Math.min(x0,x.x-x.w/2);x1=Math.max(x1,x.x+x.w/2);y0=Math.min(y0,x.y-x.h/2-10);y1=Math.max(y1,x.y+x.h/2)});
   g.bb={x0:x0-40,y0:y0-40,x1:x1+40,y1:y1+40};
 }
@@ -218,13 +218,13 @@ function gestures(){
     if(P.size===1){start={...pt(e),cx:cam.x,cy:cam.y,t:e.target};moved=false}
     if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:cam.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:cam.x,cy:cam.y};moved=true}});
   svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,pt(e));
-    if(P.size===2&&pinch){const [a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const k=Math.max(.12,Math.min(3.5,pinch.k*d/pinch.d));const wx=(pinch.mx-pinch.cx)/pinch.k,wy=(pinch.my-pinch.cy)/pinch.k;cam.k=k;cam.x=mx-wx*k;cam.y=my-wy*k;apply();return}
+    if(P.size===2&&pinch){const [a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const k=Math.max(.05,Math.min(3.5,pinch.k*d/pinch.d));const wx=(pinch.mx-pinch.cx)/pinch.k,wy=(pinch.my-pinch.cy)/pinch.k;cam.k=k;cam.x=mx-wx*k;cam.y=my-wy*k;apply();return}
     if(P.size===1&&start){const p=pt(e),dx=p.x-start.x,dy=p.y-start.y;if(!moved&&Math.hypot(dx,dy)>7){moved=true;svg.classList.add('drag')}if(moved){cam.x=start.cx+dx;cam.y=start.cy+dy;apply()}}});
   const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pinch=null;
     if(P.size===0){svg.classList.remove('drag');if(!moved&&start)tap(start.t);start=null}
     else if(P.size===1){const [p]=[...P.values()];start={...p,cx:cam.x,cy:cam.y,t:null}}};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-  svg.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);const p=pt(e);const k=Math.max(.12,Math.min(3.5,cam.k*Math.exp(-e.deltaY*.0015)));cam.x=p.x-(p.x-cam.x)*k/cam.k;cam.y=p.y-(p.y-cam.y)*k/cam.k;cam.k=k;apply()},{passive:false});
+  svg.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);const p=pt(e);const k=Math.max(.05,Math.min(3.5,cam.k*Math.exp(-e.deltaY*.0015)));cam.x=p.x-(p.x-cam.x)*k/cam.k;cam.y=p.y-(p.y-cam.y)*k/cam.k;cam.k=k;apply()},{passive:false});
 }
 function tap(t){
   const n=t&&t.closest&&t.closest('.fs-n'),e=t&&t.closest&&t.closest('.fs-e');
@@ -232,7 +232,7 @@ function tap(t){
   if(e){selectEdge(EDGES()[+e.dataset.i]);return}
   if(sel)clear();
 }
-function zoomBy(f){const v=view();const cx=v.w/2,cy=v.h/2;const k=Math.max(.12,Math.min(3.5,cam.k*f));tween({k,x:cx-(cx-cam.x)*k/cam.k,y:cy-(cy-cam.y)*k/cam.k},300)}
+function zoomBy(f){const v=view();const cx=v.w/2,cy=v.h/2;const k=Math.max(.05,Math.min(3.5,cam.k*f));tween({k,x:cx-(cx-cam.x)*k/cam.k,y:cy-(cy-cam.y)*k/cam.k},300)}
 
 function search(){
   const inp=$('fsq'),box=$('fsug');
