@@ -43,7 +43,14 @@ function palette(a){
   const k=a.cover||'';if(PC[k])return PC[k];
   const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255,rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
   const hx=/^#([0-9a-f]{6})$/i.exec(a.accent||''),h=hash(a.title||'')%360;
-  const pack=(dom,acc)=>{const f=Math.min(1,.26/Math.max(lum(dom),.01));const d=dom.map(v=>v*f*.92+6);const la=lum(acc);const up=la<.5?acc.map(v=>v+(255-v)*Math.min(.6,(.5-la)*1.3)):acc;return{dom:rgb(d),acc:rgb(up),raw:rgb(acc)}};
+/* couleurs vives : on garde la teinte de la pochette, jamais sa grisaille ; les rouges prennent le rouge UZI */
+  const RED={dom:'#a50c25',acc:'#ff5a52',raw:'#c8102e'};
+  const hsl=(h,s,l)=>{const f=n=>{const q=(n+h/30)%12;return 255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(q-3,9-q,1)))};return[f(0),f(8),f(4)]};
+  const rl=c=>{const g=c.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*g[0]+.7152*g[1]+.0722*g[2]};
+  const fitL=(h,s,max,from)=>{let l=from;while(l>.1&&rl(hsl(h,s,l))>max)l-=.01;return hsl(h,s,l)};
+  const pack=(dom,acc)=>{const [r,g,b]=acc,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!mx||d/mx<.18)return RED;
+    let h=((mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360;if(h>=342||h<=20)return RED;const or=h<74;if(or)h=20+(h-20)*.16;
+    return{dom:rgb(fitL(h,or?.95:.88,or?.135:.095,.42)),acc:rgb(fitL((h+8)%360,.97,or?.42:.34,.64)),raw:rgb(acc)}};
   const back=()=>{if(hx){const n=parseInt(hx[1],16),c=[n>>16,n>>8&255,n&255];return pack(c,c)}
     const f=(n,l)=>{const q=(n+h/30)%12;return 255*(l-.45*Math.min(l,1-l)*Math.max(-1,Math.min(q-3,9-q,1)))};const c=[f(0,.45),f(8,.45),f(4,.45)];return pack(c,c)};
   return PC[k]=new Promise(res=>{if(!k)return res(back());const im=new Image();im.dataset.ko=1;if(/^https?:/.test(k))im.crossOrigin='anonymous';
@@ -51,7 +58,7 @@ function palette(a){
       for(let i=0;i<d.length;i+=4){t[0]+=d[i];t[1]+=d[i+1];t[2]+=d[i+2];const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),s=mx?(mx-mn)/mx:0;if(s<.3||mx<60)continue;
         const r=d[i],g=d[i+1],b=d[i+2];let hu=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hu=Math.round(((hu*60+360)%360)/24);const o=B[hu]||(B[hu]=[0,0,0,0,0]);o[0]+=r;o[1]+=g;o[2]+=b;o[3]++;o[4]+=s*mx}
       const N=n*n,b=Object.values(B).sort((p,q)=>q[4]-p[4])[0],av=t.map(v=>v/N);
-      const acc=b&&b[3]>N*.02?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[214,208,196];res(pack(b&&b[3]>N*.12?av.map((v,i)=>v*.5+acc[i]*.5):av,acc))}catch(e){res(back())}};
+      const acc=b&&b[3]>N*.02?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[200,200,200];res(pack(b&&b[3]>N*.12?av.map((v,i)=>v*.5+acc[i]*.5):av,acc))}catch(e){res(back())}};
     im.onerror=()=>res(back());im.src=thumb(k,200)});
 }
 
