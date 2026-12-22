@@ -330,7 +330,8 @@ addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.lengt
 /* les titres d'un album : ceux de la fiche, sinon cherchés une fois puis gardés ici */
 async function titles(a){
   if(a.tracklist&&a.tracklist.length)return a.tracklist;
-  const k=nq(a.title)+'|'+nq(a.artist),m=ls.get('uziTitres',{});if(m[k])return m[k];
+  /* la version compte : un autre lien, ce sont d'autres titres */
+  const k=nq(a.title)+'|'+nq(a.artist)+'|'+(appleId(a)||a.dz||''),m=ls.get('uziTitres',{});if(m[k])return m[k];
   const t=(await details(a)).tracklist||[];if(!t.length)throw new Error('vide');
   const n=ls.get('uziTitres',{}),e=Object.entries(n).slice(-250);e.push([k,t]);ls.set('uziTitres',Object.fromEntries(e));return t;
 }
