@@ -237,7 +237,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

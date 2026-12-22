@@ -125,7 +125,7 @@ function door(){
 function build(){
   if(built)return;built=true;zone();epoques();draw();
   door();
-  $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
+  $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exFill').onclick=()=>U.fill();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
   $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nd!=null){dec=null;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',false))}else view=b.dataset.v;draw()};
   $('exM').onchange=e=>{sort=e.target.value;draw()};
   $('exL').onclick=e=>{if(e.target.closest('[data-miss]'))return U.add($('exQ').value.trim());const t=e.target.closest('button[data-t]'),a=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(a)U.artist(a.dataset.a)};

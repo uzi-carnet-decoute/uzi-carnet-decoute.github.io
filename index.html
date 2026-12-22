@@ -52,11 +52,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="arch.css?v=1797950543">
 <link rel="stylesheet" href="mur.css?v=1797947739">
 <link rel="stylesheet" href="fil.css?v=1797947739">
-<link rel="stylesheet" href="uzi.css?v=1797953245">
+<link rel="stylesheet" href="uzi.css?v=1797955883">
 </head>
 <body>
 <!-- en tête de page : l'écran d'arrivée est construit avant que le reste ne s'affiche -->
-<script src="uzi.js?v=1797953245"></script>
+<script src="uzi.js?v=1797955692"></script>
 <script src="cloud.js?v=1797953245"></script>
 
 <div class="view on" data-v="today">
@@ -295,7 +295,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 </div>
 <div class="view" data-v="explore">
 <div class="vh"><div class="wrap"><h1>Fouille.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></div>
-<div class="wrap exs"><button class="b1" id="exAdd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter des albums</button></div>
+<div class="wrap exs"><button class="b1" id="exAdd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter des albums</button><button class="b3" id="exFill" type="button">Remplir ma pile pour moi</button></div>
 <button class="fildoor" id="exFil" type="button" aria-label="Ouvrir le fil"></button>
 <section class="zone" id="exZ"></section>
 <section class="wrap epo" id="exE"></section>
@@ -506,8 +506,9 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 </script>
 <script src="app.js?v=1797951007"></script>
 <script src="bulle.js?v=1797952216"></script>
-<script src="explore.js?v=1797953245"></script>
-<script src="home.js?v=1797953245"></script>
-<script src="moi.js?v=1797953245"></script>
+<script src="explore.js?v=1797955692"></script>
+<script src="home.js?v=1797955692"></script>
+<script src="pile.js?v=1797955883"></script>
+<script src="moi.js?v=1797955692"></script>
 </body>
 </html>

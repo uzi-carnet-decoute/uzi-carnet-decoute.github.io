@@ -63,11 +63,10 @@ UZI.start=()=>{
   if(U.cloud&&!U.cloud.on)return U.cloud.login('new',true);
   const v=U.sheet(`<div class="wel"><p class="uzi">UZI</p><h2>Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Tu tires un album, tu l'écoutes en entier, tu gardes ce qu'il t'a fait. ${U.cloud?'Ton compte est prêt. Choisis comment commencer.':'Pas de compte : ton carnet reste sur ton téléphone.'}</p>
   <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou blaze">
-  <button class="b1 w" id="w1">Commencer avec 20 albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button><button class="lk" id="wV">Visiter d'abord</button></div>`,'full welc');
-  const q=s=>v.querySelector(s),go=async k=>{let p=[];if(k){const d=await U.data,by=new Map();[...d.Q].sort(()=>Math.random()-.5).forEach(a=>{const x=U.nq(a.artist);if(!by.has(x))by.set(x,a)});p=[...by.values()].slice(0,20)}
-    if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return}
+  <button class="b1 w" id="w1">Choisir mes 20 premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button><button class="lk" id="wV">Visiter d'abord</button></div>`,'full welc');
+  const q=s=>v.querySelector(s),go=p=>{if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return 'Quitte la navigation privée et réessaie.'}
     ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.reload('Bienvenue','Tire ton premier album.','today')};
-  q('#w1').onclick=()=>go(1);q('#w0').onclick=()=>go(0);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
+  q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
 };
 UZI.invite=(h,p)=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">${h||"Celui-ci<br>n'est pas à toi."}</h2><p>${p||`Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.`}</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
 

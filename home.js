@@ -18,11 +18,12 @@ function render(){
 /* 1 · choisir */
 function choose(){
   tint(null);
-  if(!Q.length){H.innerHTML=`<h1>Ta pile<br>est vide.</h1><p class="lead">Ajoute les albums que tu veux écouter. Chaque jour, tu en tires un.</p><div class="cta"><button class="b1" id="hAdd">Ajouter un album</button></div>`;$('hAdd').onclick=()=>U.add();return}
+  if(!Q.length){H.innerHTML=`<h1>Ta pile<br>est vide.</h1><p class="lead">Ajoute les albums que tu veux écouter. Chaque jour, tu en tires un.</p><div class="cta"><button class="b1" id="hFill">Propose-moi des albums</button><button class="b2" id="hAdd">J'en ajoute un</button></div>`;$('hAdd').onclick=()=>U.add();$('hFill').onclick=()=>U.fill();return}
   H.innerHTML=`<h1>${NOW()<18?'Quel album<br>aujourd\'hui ?':'Un album<br>ce soir ?'}</h1>
   <div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"></div></div>
   <div class="cta"><button class="b1" id="roll">Tirer un album</button><button class="b2" id="mine">Je choisis</button></div>
-  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.</p>`;
+  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.</p>${Q.length<8?'<button class="lk" id="hFill">Remplir ma pile</button>':''}`;
+  if($('hFill'))$('hFill').onclick=()=>U.fill();
   lay(null);$('roll').onclick=roll;$('mine').onclick=()=>{ICEtab('explore');};
 }
 let target=0;
