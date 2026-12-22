@@ -7,10 +7,11 @@ const app=()=>{const x=ls.get('uziApp','');return NOM[x]?x:U.mode==='origine'?'a
 const mots=(t,n)=>E((String(t).replace(/\s*\(version longue\)$/i,'')+' '+n).replace(/[/\\?#%]+/g,' ').replace(/\s+/g,' ').trim());
 const DZ=ls.get('uziDz',{}),cle=(t,n)=>nq(t)+'|'+nq(n);
 /* d : ce que le bouton sait de l'album (t titre, n artiste, u lien Apple, z numéro Deezer) ou de l'artiste (n, u) */
+/* sur téléphone, l'appli Spotify cherche le dernier morceau de l'adresse : rien ne doit suivre la recherche */
 function lien(d,x){
   const q=d.t?mots(d.t,d.n):mots(d.n,'');
-  if(x==='spotify')return`https://open.spotify.com/search/${q}/${d.t?'albums':'artists'}`;
-  if(x==='deezer'){const z=d.t&&(d.z||DZ[cle(d.t,d.n)]);return z?'https://www.deezer.com/album/'+z:`https://www.deezer.com/search/${q}/${d.t?'album':'artist'}`}
+  if(x==='spotify')return'https://open.spotify.com/search/'+q;
+  if(x==='deezer'){const z=d.t&&(d.z||DZ[cle(d.t,d.n)]);return z?'https://www.deezer.com/album/'+z:'https://www.deezer.com/search/'+q}
   return d.u||'https://music.apple.com/fr/search?term='+q;
 }
 const texte=d=>{const x=app();return d.f||(x?(d.p||'')+NOM[x]:d.v||'Écouter')};
