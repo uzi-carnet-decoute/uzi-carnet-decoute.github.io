@@ -16,7 +16,9 @@ function colle(A){
   S.forEach((p,i)=>{const q=rng(p.a.title);let b=null,bs=-1e9;
     for(let t=0;t<46;t++){const x=r()*(W-p.w*.7)-p.w*.15,y=r()*(H-p.w*.8)-p.w*.1,cx=x+p.w/2,cy=y+p.w/2;let d=1e9;for(const o of P)d=Math.min(d,Math.hypot(cx-o.x-o.w/2,cy-o.y-o.w/2)/((p.w+o.w)/2));
       const s=Math.min(d,1.15)-(P.length?0:Math.hypot(cx-W/2,cy-H*.4)/W);if(s>bs){bs=s;b=[x,y]}}
-    P.push({a:p.a,x:b[0],y:b[1],w:p.w,r:(q()-.5)*15,z:i+1,k:['','bord','dech','bord','scotch'][q()*5|0]})});
+    P.push({a:p.a,x:b[0],y:b[1],w:p.w,r:(q()-.5)*15,z:i+1,k:''})});
+  /* quelques attaches, pas plus : scotch, punaise, trombone, agrafe */
+  const K=['scotch','punaise','scotch b','trombone','scotch','punaise j','agrafe','scotch b'],nb=Math.max(2,Math.round(n*(n<20?.5:n<70?.26:.16)));[...P].sort((x,y)=>U.hash(x.a.title+'k')-U.hash(y.a.title+'k')).slice(0,nb).forEach((p,i)=>p.k=K[i%K.length]);
   return{P,H};
 }
 /* 2 · bloc : emboîté bord à bord, sans aucun trou */

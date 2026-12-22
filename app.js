@@ -15,11 +15,11 @@ function go(t,keep){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.t===(t==='fil'?'explore':t)?'page':'false'));
   cur=t;
   if(t==='carnet')load('arch.js','mur.js').catch(()=>{});
-  if(t==='fil'){document.body.classList.add('tfil');U.toast('Le fil se tisse','Un instant.');setTimeout(()=>load('fil.js').then(()=>{if(cur==='fil')ICEfil.open()}).catch(()=>{U.toast('Le fil n\'a pas pu s\'ouvrir','Vérifie ta connexion.');go(back)}),60)}
+  if(t==='fil'){document.body.classList.add('tfil');setTimeout(()=>load('fil.js').then(()=>{if(cur==='fil')ICEfil.open()}).catch(()=>{U.toast('Le fil n\'a pas pu s\'ouvrir','Vérifie ta connexion.');go(back)}),0)}
   else if(!keep)requestAnimationFrame(()=>scrollTo(0,pos[t]||0));
   U.onTab&&U.onTab(t);
 }
-window.ICEtab=go;
+window.ICEtab=go;U.load=load;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.t));
 $('fx').addEventListener('click',()=>go(back));
 

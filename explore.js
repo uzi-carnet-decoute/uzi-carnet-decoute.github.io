@@ -97,15 +97,9 @@ function epoques(){
   $('exE').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const d=+b.dataset.e;dec=dec===d?null:d;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.e===dec));view='albums';draw();if(dec!=null)$('exM').scrollIntoView({behavior:'smooth',block:'start'})};
 }
 function door(){
-  const key=n=>n.toLowerCase().replace(/\s+/g,' ').trim(),N=new Set(),E=new Map(),W=(l)=>{const u=[...new Set(l.map(key))].sort();u.forEach(x=>N.add(x));for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const k=u[i]+'|'+u[j];E.set(k,(E.get(k)||0)+1)}};
-  all.forEach(a=>{const m=U.names(a.artist);W(m);(F[a.title]||[]).forEach(([t,g])=>W([...m,...g]))});
-  const S=$('exFil');if(!E.size){S.hidden=true;return}
-  const M=new Map(arts.map(x=>[key(x.n),x])),lk=(p,q)=>E.get([p,q].sort().join('|'))||0,deg={};E.forEach((v,k)=>{const [p,q]=k.split('|');if(M.has(p)&&M.has(q)){deg[p]=(deg[p]||0)+1;deg[q]=(deg[q]||0)+1}});
-  const pool=Object.keys(deg).sort((p,q)=>deg[q]-deg[p]),C=pool.slice(0,1);
-  while(C.length<7&&C.length<pool.length){const n=pool.filter(p=>!C.includes(p)).map(p=>[p,C.filter(c=>lk(p,c)).length*3+deg[p]*.1]).sort((x,y)=>y[1]-x[1])[0];C.push(n[0])}
-  const P=[[50,47],[21,30],[79,27],[17,62],[83,60],[37,80],[66,82]],L=[];C.forEach((p,i)=>C.forEach((q,j)=>{if(j>i&&lk(p,q))L.push([P[i],P[j],lk(p,q)])}));
-  S.innerHTML=`<span class="fdt"><b>Le fil.</b><small>${N.size} artistes, ${E.size} connexions. Qui a fait un son avec qui ?</small></span><span class="fdm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${L.map(([a,b,w],i)=>`<path d="M${a} Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+5} ${b}" style="animation-delay:${.15+i*.09}s;stroke-width:${Math.min(4,1.2+w*.5)}px"/>`).join('')}</svg>${C.map((c,i)=>{const x=M.get(c);return `<i style="left:${P[i][0]}%;top:${P[i][1]}%;--r:${(U.hash(c)%13)-6}deg" class="${i?'':'c0'}">${img(x.a.find(heard)||x.a[0],300,'loading="lazy"')}<em>${esc(x.n)}</em></i>`}).join('')}</span><span class="b1">Dérouler le fil</span>`;
-  S.onclick=()=>ICEtab('fil');
+  const S=$('exFil');if(!all.some(a=>(F[a.title]||[]).length||U.names(a.artist).length>1)){S.hidden=true;return}
+  S.innerHTML='<span class="fdt"><b>Le fil.</b><small id="fdN">Qui a fait un son avec qui ?</small></span><canvas id="fdC" aria-hidden="true"></canvas><span class="b1">Dérouler le fil</span>';S.onclick=()=>ICEtab('fil');
+  U.load('fil.js').then(()=>ICEfil.preview($('fdC'))).then(r=>{if(r)$('fdN').textContent=`${r.n} artistes, ${r.e} connexions. Qui a fait un son avec qui ?`}).catch(()=>{});
 }
 function build(){
   if(built)return;built=true;zone();epoques();draw();
