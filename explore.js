@@ -91,7 +91,7 @@ UZI.artist=(n,y0=0)=>{
   /* la courte est dans la pile : on la remplace. Déjà écoutée : on ajoute la longue à côté, la fiche ne bouge pas */
   const short=a=>a.up?mine.find(b=>b.title===a.up&&!heard(b)):null;
   const tog=a=>{if(S.got.has(KA(a)))return S.del(a);const b=short(a);b?S.swap(a,b):S.add(a)};
-  const line=(a,x)=>{const on=S.got.has(KA(a)),b=short(a),sub=a.up?`${plur(a.plus,'son')} en plus${a.mp?`, + ${a.mp} min`:''}`:[a.year,a.n?a.n+' titres':a.ep?'EP':''].filter(Boolean).join(', ')+(a.plus?`<br>Dont ${plur(a.plus,'son')} que tu n'as pas`:'');
+  const line=(a,x)=>{const on=S.got.has(KA(a)),b=short(a),sub=a.up?`${plur(a.plus,'son')} en plus${a.mp?`, + ${a.mp} min`:''}`:[a.year,a.n?a.n+' titres':a.ep?'EP':''].filter(Boolean).join(', ')+(a.plus?`<br>${a.vu?`Dont ${plur(a.plus,'son')} que tu n'as pas`:`Dont ${plur(a.plus,'son')} absent${a.plus>1?'s':''} des autres projets`}`:'');
     return `<div class="ln add"><button type="button" class="mc" data-o="${x}" aria-label="Voir ${esc(a.title)}">${img(a,150,'loading="lazy"')}</button><span><b>${esc(a.title)}</b><small>${sub}</small></span>${b?`<button type="button" class="rpl" data-p="${x}" aria-pressed="${on}">${on?'Remplacé':'Remplacer'}</button>`:`<button type="button" class="pl" data-p="${x}" aria-pressed="${on}" aria-label="${on?'Retirer':'Ajouter'} ${esc(a.title)}">${PM(on)}</button>`}</div>`};
   const rows=()=>{const u=D.filter(a=>a.up).length,R=D.slice(u),l=open||R.length<11?R:R.slice(0,8),vis=U.mode==='visite';
     M.innerHTML=(u?`<h3>Versions plus longues</h3><p class="none">${vis?'Dans ton propre carnet, tu peux prendre la version longue.':'Elles ont des sons que ta version n\'a pas.'}</p>${D.slice(0,u).map(line).join('')}`:'')

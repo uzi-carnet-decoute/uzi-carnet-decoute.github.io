@@ -164,7 +164,7 @@ const Tk=new Map();
 function inside(id){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco3',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');
+const WEEK=6048e5,DK='uziDisco4',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponse déjà connue, ou null */
 function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!has.has(core(a.title)));d.sure=c.s;return d}
@@ -202,6 +202,10 @@ async function missing(name,mine,o={}){
     C.forEach(x=>{if(x.live)return rest.push(x);
       const p=own.filter(y=>y.t.length&&(x.c===core(y.a.title)||(y.t.length>2&&cov(x.i.t,y.s)>=.4))&&cov(y.t,x.s)>=.8).sort((a,b)=>(x.c===core(b.a.title))-(x.c===core(a.a.title))||cov(x.i.t,b.s)-cov(x.i.t,a.s))[0];
       if(!p)return rest.push(x);if(!x.neuf.length)return no(x,'mêmes sons que '+p.a.title);
+      /* pas plus de sons, ou pas plus long : c'est une version ralentie ou une autre orthographe */
+      if(x.i.t.length<=p.t.length||(p.min&&x.i.min-p.min<2))return no(x,'pas plus longue que '+p.a.title);
+      /* une compilation, ou un son de ta version y manque : on ne remplace pas, on propose à côté */
+      if((p.min&&x.i.min>p.min*2.3)||p.t.some(t=>!got(x.s,t)))return rest.push(x);
       const b=ups.get(p.a);x.own=p;x.eq=nq(x.a.title)===nq(p.a.title);
       if(!b||x.neuf.length>b.neuf.length||(x.neuf.length===b.neuf.length&&b.eq&&!x.eq)){if(b)no(b,'version moins complète');ups.set(p.a,x)}else no(x,'version moins complète')});
     /* 2 · les autres, du plus complet au plus court */
@@ -212,8 +216,8 @@ async function missing(name,mine,o={}){
       const n=fresh(x,S);if(cov(x.i.t,S)>=.7&&n.length<2)return no(x,'mêmes sons qu\'un autre projet');
       if(cov(x.i.t,S)>=.6)return plus.push(x);keep.push(x);x.i.t.forEach(t=>S.add(t))});
     /* 3 · surtout des sons connus, mais quelques-uns que tu n'as nulle part */
-    plus.sort((p,q)=>fresh(q,S).length-fresh(p,S).length).forEach(x=>{const n=fresh(x,S);if(n.length<2)return no(x,'mêmes sons que le carnet');x.plus=n.length;keep.push(x);n.forEach(t=>S.add(t))});
-    D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,n:x.i.n,...(x.plus?{plus:x.plus}:{})}))];
+    plus.sort((p,q)=>fresh(q,S).length-fresh(p,S).length).forEach(x=>{const n=fresh(x,S);if(n.length<2)return no(x,'mêmes sons que le carnet');x.plus=n.length;x.vu=cov(x.i.t,seen)>=.6;keep.push(x);n.forEach(t=>S.add(t))});
+    D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,n:x.i.n,...(x.plus?{plus:x.plus,vu:x.vu}:{})}))];
   }
   D.sort((p,q)=>!!q.up-!!p.up||(q.year||0)-(p.year||0));D.sure=!!l.sure;
   if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure};ls.set(DK,M)}
