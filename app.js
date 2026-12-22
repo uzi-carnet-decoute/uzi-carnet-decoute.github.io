@@ -9,6 +9,7 @@ const load=(...f)=>f.reduce((p,x)=>p.then(()=>loaded[x]||(loaded[x]=new Promise(
 let back='explore';
 function go(t,keep){
   if(t===cur){if(t!=='fil')scrollTo({top:0,behavior:'smooth'});return}
+  if(t==='fil'&&U.filOld&&!U.jobs)return U.reload('','','fil');
   pos[cur]=scrollY;
   if(cur==='fil'){document.body.classList.remove('tfil');window.ICEfil&&ICEfil.close()}else back=cur;
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.v===t));
@@ -17,15 +18,17 @@ function go(t,keep){
   if(t==='carnet')load('arch.js','mur.js').catch(()=>{});
   if(t==='fil'){document.body.classList.add('tfil');setTimeout(()=>load('fil.js').then(()=>{if(cur==='fil')ICEfil.open()}).catch(()=>{U.toast('Le fil n\'a pas pu s\'ouvrir','Vérifie ta connexion.');go(back)}),0)}
   else if(!keep)requestAnimationFrame(()=>scrollTo(0,pos[t]||0));
+  if(t==='today'&&U.homeOld)U.homeFresh();
   U.onTab&&U.onTab(t);
 }
+UZI.tab=()=>cur;UZI.place=()=>({cur,pos:{...pos,[cur]:scrollY},ex:U.exState?U.exState():null});
 window.ICEtab=go;U.load=load;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.t));
 $('fx').addEventListener('click',()=>go(back));
 
 let L=[],Q=[];
 U.data.then(d=>{L=d.L;Q=d.Q;$('vcS').textContent=`${L.length} album${L.length>1?'s':''} écouté${L.length>1?'s':''}`});
-addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){if(n.tab)go(n.tab);if(n.artist)U.data.then(()=>setTimeout(()=>U.artist(n.artist),350));setTimeout(()=>U.toast(n.a,n.b),500)}});
+addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){const s=n.at;if(s){Object.assign(pos,s.pos);if(s.ex&&U.exState)U.exState(s.ex)}if(n.tab){pos[n.tab]=0;if(n.tab!==cur)go(n.tab)}else if(s){if(s.cur!==cur)go(s.cur);U.data.then(()=>setTimeout(()=>scrollTo(0,s.pos[s.cur]||0),80))}if(n.artist)U.data.then(()=>setTimeout(()=>U.artist(n.artist),350));if(n.a)setTimeout(()=>U.toast(n.a,n.b),500)}});
 
 /* ---------- noter une écoute ---------- */
 const words=n=>n>=9.5?'Classique':n>=8.5?'Énorme':n>=7?'Lourd':n>=5.5?'Pas mal':n>=4?'Moyen':n>=2?'Bof':'Pas pour moi';

@@ -249,7 +249,8 @@ function markSent(){for(const k of['icePending','uziRe','uziQAdd','uziQDel'])ls.
 
 /* ---------- petits outils d'interface ---------- */
 let tt;function toast(a,b){const t=document.getElementById('toast');if(!t)return;t.innerHTML=`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
-function reload(a,b,tab,artist){try{sessionStorage.setItem('uziNext',JSON.stringify({a,b,tab,artist}))}catch(e){}location.reload()}
+/* tab vide : on revient exactement où on était */
+function reload(a,b,tab,artist){try{sessionStorage.setItem('uziNext',JSON.stringify({a,b,tab,artist,at:UZI.place&&UZI.place()}))}catch(e){}location.reload()}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();return ok}}
 const stack=[];
 function sheet(html,cls=''){

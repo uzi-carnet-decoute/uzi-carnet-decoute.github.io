@@ -92,6 +92,7 @@ UZI.share=async a=>{
   if(can)v.querySelector('#sG').onclick=()=>navigator.share({files:[f]}).catch(()=>{});
 };
 
+UZI.moiFresh=trav;
 U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
 addEventListener('uzicloud',badge);
 if(U.welcome&&(!U.cloud||U.cloud.on))UZI.start(); // sinon cloud.js a déjà ouvert l'écran de connexion
