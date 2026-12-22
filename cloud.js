@@ -145,7 +145,7 @@ function login(first,gate){
 async function leave(){
   if(busy)await busy;if(!me.off){await sync();if(busy)await busy;if(state!=='ok')throw new Error('SYNC')}
   if(!eq(local(),pickB())&&setOf(local())!==setOf(pickB()))throw new Error('RESTE');
-  me=null;clearTimeout(timer);keep();KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode'].forEach(del0);
+  me=null;clearTimeout(timer);keep();KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu'].forEach(del0);
   try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   U.reload('À bientôt','Ton carnet t\'attend dans ton compte.','today');
 }

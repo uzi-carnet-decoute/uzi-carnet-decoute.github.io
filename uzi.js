@@ -136,15 +136,46 @@ async function appleLink(a,upc){
 }
 /* tous les projets d'un artiste. Des homonymes existent (il y a deux SCH) : on prend le plus suivi, sinon celui qui a le plus d'albums */
 /* le titre sans « (Deluxe) », « (Remastered) »… pour reconnaître deux éditions du même album */
-const core=t=>nq(String(t||'').replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]dition|bonus|expanded|version|anniversar|explicit|feat\.|original)[^)\]]*[)\]]/ig,''))||nq(t);
+/* « Pt. 2 », « part. II » et « Partie 2 » sont le même volume */
+const ROM={ii:2,iii:3,iv:4,vi:6,vii:7,viii:8,ix:9},num=s=>s.replace(/\b(?:part|partie|pt)\b/g,'pt').replace(/\bvolume\b/g,'vol').replace(/\b(pt|vol) (i|v|x)\b/g,(m,p,r)=>p+' '+{i:1,v:5,x:10}[r]).replace(/\b(ii|iii|iv|vi|vii|viii|ix)\b/g,r=>ROM[r]);
+const core=t=>num(nq(String(t||'').replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]dition|bonus|expanded|version|anniversar|explicit|feat\.|original)[^)\]]*[)\]]/ig,''))||nq(t));
+const twin=(a,b)=>num(nq(a.title))===num(nq(b.title))&&names(a.artist).some(x=>names(b.artist).some(y=>nq(x)===nq(y)));
 /* known : ses albums déjà dans le carnet ; entre homonymes, ils disent lequel est le bon */
 async function disco(name,found=[],known=[]){
   try{const d=await jsonp(`${DZ}search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
       O=await Promise.all(H.map(x=>jsonp(`${DZ}artist/${x.id}/albums?limit=100&output=jsonp`).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];
-    if(best){const{x,l}=best,r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));if(r.length)return r}}catch(e){}
+    if(best){const{x,l}=best,r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));if(r.length){r.sure=best.k>0;return r}}}catch(e){}
   const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
   const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
   return L.sort((p,q)=>q.length-p.length)[0]||[];
+}
+/* ---------- ce qui manque d'un artiste ----------
+   On retire ce qui est déjà dans le carnet : même titre, ou mêmes sons sous un autre titre. Résultat gardé une semaine. */
+const Tk=new Map(),son=t=>nq(String(t||'').replace(/\s*[([](?:feat|ft|avec|with)\.?\s[^)\]]*[)\]]/ig,''));
+let gate=Promise.resolve();
+const calm=()=>{const g=gate;gate=g.then(()=>new Promise(r=>setTimeout(r,115)));return g};
+function sons(id){if(!Tk.has(id)){const p=calm().then(()=>jsonp(`${DZ}album/${id}/tracks?limit=200&output=jsonp`)).then(d=>{if(d.error)throw new Error('deezer');return[...new Set((d.data||[]).map(x=>son(x.title)).filter(Boolean))]});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
+const WEEK=6048e5,memo=()=>ls.get('uziDisco',{});
+/* réponse déjà connue, ou null */
+function known(name,mine){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>!has.has(core(a.title)));d.sure=c.s;return d}
+async function missing(name,mine){
+  const old=known(name,mine);if(old)return old;
+  const l=await disco(name,mine,mine);if(!l.length&&mine.length)throw new Error('réseau');
+  const has=new Set(mine.map(a=>core(a.title))),m=new Map();
+  l.forEach(a=>{const c=core(a.title),o=m.get(c);if(!has.has(c)&&(!o||a.title.length<o.title.length))m.set(c,a)});
+  let D=[...m.values()],ok=true;
+  if(D.length&&D[0].dz){
+    const own=mine.length?await Promise.all(mine.map(a=>{const x=l.find(b=>core(b.title)===core(a.title));return(x?sons(x.dz):a.tracklist&&a.tracklist.length?Promise.resolve(a.tracklist.map(son)):titles(a).then(t=>t.map(son))).catch(()=>[])})):[],U=new Set(own.flat());
+    const T=new Map(await Promise.all(D.map(a=>sons(a.dz).catch(()=>{ok=false;return[]}).then(t=>[a,t]))));
+    const cov=(t,s)=>t.filter(x=>s.has(x)).length/t.length;
+    D=D.filter(a=>{const t=T.get(a);if(!t.length)return true;const c=cov(t,U),s=new Set(t);return!(c>=.6||(c>=.4&&own.some(o=>o.length>2&&cov(o,s)>=.8)))});
+    /* deux projets avec les mêmes sons : on garde le plus complet */
+    const by=[...D].sort((p,q)=>T.get(q).length-T.get(p).length),keep=[];
+    by.forEach(a=>{const t=T.get(a);if(!t.length||!keep.some(k=>cov(t,new Set(T.get(k)))>=.8))keep.push(a)});D=keep;
+  }
+  D.sort((p,q)=>(q.year||0)-(p.year||0));D.sure=!!l.sure;
+  if(ok){const M=memo();M[nq(name)]={t:Date.now(),o:[...has],d:D,s:D.sure};ls.set('uziDisco',M)}
+  return D;
 }
 const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
 const findable=a=>!!(a.dz||appleId(a)||(a.title&&a.artist));
@@ -241,7 +272,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
