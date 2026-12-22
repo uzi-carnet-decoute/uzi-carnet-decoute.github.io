@@ -1,25 +1,26 @@
-/* UZI · l'ampoule : six cartes pour comprendre l'appli et l'installer */
+/* UZI · l'ampoule : sept cartes pour comprendre l'appli et l'installer */
 (()=>{
 const U=UZI,{ls}=U,ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),AND=/Android/.test(ua),APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
 const I={share:'<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M7 11H5.5v9.5h13V11H17"/></svg>',dots:'<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg>'};
 const C=[
  ['Un album<br>par jour.','Pas de playlist, pas de zapping. Tu écoutes un album en entier et tu gardes une trace de ce qu\'il t\'a fait.',1],
- ['Tire<br>ton album.','Touche « Tirer un album » : UZI choisit dans ta pile. Envie de décider ? « Je choisis ». Ta pile se remplit dans Fouille, à la main ou avec « Remplir ma pile pour moi ».',2],
- ['Entre dans<br>ta bulle.','Touche « Entrer dans ma bulle », puis lance l\'album dans Apple Music. Le cercle avance avec toi, et tu notes tes impressions à chaud.',3],
- ['Note ce que<br>ça t\'a fait.','Une note, ton son préféré, quelques mots. Un album écouté ailleurs ? Le bouton rouge « Noter » est toujours là.',4],
- ['Garde<br>ta trace.','Carnet : ton calendrier, tes archives, ton mur. Fouille : tes artistes et le fil qui les relie. Moi : ton chemin et ton relevé.',5]];
+ ['Tire<br>ton album.','Touche « Tirer un album » : ça défile, ça s\'arrête, et UZI a choisi pour toi dans ta pile. C\'est ton album du jour.',2],
+ ['Remplis<br>ta pile.','Dans Fouille, touche « Ajouter des albums », cherche un artiste, puis touche les + que tu veux. Pas d\'idée ? « Remplir ma pile pour moi » t\'en propose 10 ou 20 selon tes envies.',3],
+ ['Entre dans<br>ta bulle.','Touche « Entrer dans ma bulle », puis lance l\'album dans Apple Music. Le cercle avance avec toi, et tu notes tes impressions à chaud.',4],
+ ['Note ce que<br>ça t\'a fait.','Une note, ton son préféré, quelques mots. Un album écouté ailleurs ? Le bouton rouge « Noter » est toujours là.',5],
+ ['Garde<br>ta trace.','Carnet : ton calendrier, tes archives, ton mur. Fouille : tes artistes et le fil qui les relie. Moi : ton chemin et ton relevé.',6]];
 const steps=k=>k==='ios'?[`Ouvre cette page dans <b>Safari</b>.`,`Touche <b>Partager</b> ${I.share} en bas de l'écran. Tu ne le vois pas ? Il est derrière les trois points.`,`Descends et touche <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.`]:[`Ouvre cette page dans <b>Chrome</b>.`,`Touche les <b>trois points</b> ${I.dots} en haut à droite.`,`Touche <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>, puis confirme.`];
 UZI.guide=(at=0)=>{
   ls.set('uziGuide',1);bulbs();let k=AND?'and':'ios',i=0;
-  const v=U.sheet(`<div class="gd"><div class="gh"><span class="uzi">UZI</span><button class="lk" type="button" data-x>Fermer</button></div><div class="gt" tabindex="0" aria-label="Le guide, 6 cartes">${C.map(([h,p,n])=>`<section class="gc"><img src="guide/${n}.webp" alt="" ${n>2?'loading="lazy"':''} width="585" height="720"><h2>${h}</h2><p>${p}</p></section>`).join('')}<section class="gc in"><h2>Mets UZI sur<br>ton téléphone.</h2><p>${APP?'C\'est déjà fait ici. Pour un autre téléphone :':'Une icône sur ton écran d\'accueil, et UZI s\'ouvre en plein écran comme une appli.'}</p><div class="gs" role="group" aria-label="Ton téléphone"><button type="button" data-k="ios">iPhone</button><button type="button" data-k="and">Android</button></div><ol id="gO"></ol><button type="button" class="b1" id="gI" hidden>Installer UZI</button><p class="gn">À la première ouverture depuis l'icône, reconnecte-toi avec « J'ai déjà un compte » si on te le demande.</p></section></div><div class="gf"><div class="gp" aria-hidden="true">${'<i></i>'.repeat(6)}</div><button type="button" class="b1" id="gN">Suivant</button></div></div>`,'full guide');
+  const v=U.sheet(`<div class="gd"><div class="gh"><span class="uzi">UZI</span><button class="lk" type="button" data-x>Fermer</button></div><div class="gt" tabindex="0" aria-label="Le guide, 7 cartes">${C.map(([h,p,n])=>`<section class="gc"><img src="guide/${n}.webp?v=1797958038" alt="" ${n>2?'loading="lazy"':''} width="585" height="720"><h2>${h}</h2><p>${p}</p></section>`).join('')}<section class="gc in"><h2>Mets UZI sur<br>ton téléphone.</h2><p>${APP?'C\'est déjà fait ici. Pour un autre téléphone :':'Une icône sur ton écran d\'accueil, et UZI s\'ouvre en plein écran comme une appli.'}</p><div class="gs" role="group" aria-label="Ton téléphone"><button type="button" data-k="ios">iPhone</button><button type="button" data-k="and">Android</button></div><ol id="gO"></ol><button type="button" class="b1" id="gI" hidden>Installer UZI</button><p class="gn">À la première ouverture depuis l'icône, reconnecte-toi avec « J'ai déjà un compte » si on te le demande.</p></section></div><div class="gf"><div class="gp" aria-hidden="true">${'<i></i>'.repeat(7)}</div><button type="button" class="b1" id="gN">Suivant</button></div></div>`,'full guide');
   const q=s=>v.querySelector(s),T=q('.gt'),P=[...q('.gp').children],S=[...T.children];
   const os=()=>{q('#gO').innerHTML=steps(k).map(x=>`<li><span>${x}</span></li>`).join('');q('.gs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));q('#gI').hidden=!(ask&&k==='and')};
-  const set=n=>{i=n;P.forEach((p,x)=>p.classList.toggle('on',x===n));q('#gN').textContent=n===5?'C\'est parti':'Suivant';S.forEach((s,x)=>{s.inert=x!==n})};
+  const set=n=>{i=n;P.forEach((p,x)=>p.classList.toggle('on',x===n));q('#gN').textContent=n===6?'C\'est parti':'Suivant';S.forEach((s,x)=>{s.inert=x!==n})};
   const go=(n,b)=>T.scrollTo({left:n*T.clientWidth,behavior:b||(matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});
-  T.onscroll=()=>{const n=Math.max(0,Math.min(5,Math.round(T.scrollLeft/T.clientWidth)));if(n!==i)set(n)};
-  T.onkeydown=e=>{if(e.key==='ArrowRight')go(Math.min(5,i+1));if(e.key==='ArrowLeft')go(Math.max(0,i-1))};
-  q('#gN').onclick=()=>i===5?v.close():go(i+1);q('.gs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){k=b.dataset.k;os()}};
+  T.onscroll=()=>{const n=Math.max(0,Math.min(6,Math.round(T.scrollLeft/T.clientWidth)));if(n!==i)set(n)};
+  T.onkeydown=e=>{if(e.key==='ArrowRight')go(Math.min(6,i+1));if(e.key==='ArrowLeft')go(Math.max(0,i-1))};
+  q('#gN').onclick=()=>i===6?v.close():go(i+1);q('.gs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){k=b.dataset.k;os()}};
   q('#gI').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice.catch(()=>{});ask=null;os()};
   os();set(at);if(at)requestAnimationFrame(()=>go(at,'auto'));
 };

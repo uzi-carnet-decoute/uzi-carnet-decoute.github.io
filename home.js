@@ -21,10 +21,10 @@ function choose(){
   if(!Q.length){H.innerHTML=`<h1>Ta pile<br>est vide.</h1><p class="lead">Ajoute les albums que tu veux écouter. Chaque jour, tu en tires un.</p><div class="cta"><button class="b1" id="hFill">Propose-moi des albums</button><button class="b2" id="hAdd">J'en ajoute un</button></div>`;$('hAdd').onclick=()=>U.add();$('hFill').onclick=()=>U.fill();return}
   H.innerHTML=`<h1>${NOW()<18?'Quel album<br>aujourd\'hui ?':'Un album<br>ce soir ?'}</h1>
   <div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"></div></div>
-  <div class="cta"><button class="b1" id="roll">Tirer un album</button><button class="b2" id="mine">Je choisis</button></div>
+  <div class="cta"><button class="b1" id="roll">Tirer un album</button></div>
   <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.</p>${Q.length<8?'<button class="lk" id="hFill">Remplir ma pile</button>':''}`;
   if($('hFill'))$('hFill').onclick=()=>U.fill();
-  lay(null);$('roll').onclick=roll;$('mine').onclick=()=>{ICEtab('explore');};
+  lay(null);$('roll').onclick=roll;
 }
 let target=0;
 function lay(win){
@@ -40,7 +40,7 @@ function roll(){
   // pendant que ça tourne, on prépare la grande pochette et ses couleurs : à l'arrêt, plus rien à attendre
   const big=new Image();big.dataset.ko=1;big.src=w.cover?U.thumb(w.cover,1000):U.gen(w);if(big.decode)big.decode().catch(()=>{});U.palette(w);
   const t=$('track'),tile=t.children[target],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('roll').disabled=$('mine').disabled=true;$('roll').textContent='Ça tourne…';
+  $('roll').disabled=true;$('roll').textContent='Ça tourne…';
   const fin=()=>{const r=tile.getBoundingClientRect(),i=tile.querySelector('img');U.setPick(w);rolling=false;again=true;chosen(w,rm?null:{r,src:i.currentSrc||i.src})};
   if(rm||!t.animate)return fin();
   t.animate([{transform:`translateX(${off(1)}px)`},{transform:`translateX(${off(target)}px)`}],{duration:4200,easing:'cubic-bezier(.13,.6,.25,1)',fill:'forwards'}).onfinish=fin;
