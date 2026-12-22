@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Outil UZI</title><meta name="robots" content="noindex"><pre id="o">…</pre><script>
+let jn=0;const J=u=>new Promise((ok,ko)=>{const n='cb'+(++jn),s=document.createElement('script');const t=setTimeout(()=>{s.remove();ko('delai')},9000);window[n]=d=>{clearTimeout(t);s.remove();ok(d)};s.onerror=()=>{clearTimeout(t);s.remove();ko('reseau')};s.src=u+'&callback='+n;document.head.appendChild(s)});
+const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\$/g,'s').replace(/[^\p{L}\p{N}]/gu,''),Z=ms=>new Promise(r=>setTimeout(r,ms)),DZ='https://api.deezer.com/';
+const bare=t=>nq(String(t).replace(/\s*[([].*?(remaster|deluxe|edition|édition|version|anniversary|expanded|bonus|reissue|feat).*?[)\]]/ig,''));
+window.R=[];window.ST='';
+async function dz(q){for(let k=0;k<3;k++){const d=await J(DZ+'search/album?limit=25&output=jsonp&q='+encodeURIComponent(q)).catch(()=>({error:1}));if(!d.error)return d.data||[];await Z(1500)}return[]}
+async function one(i,x){const[a,t]=x,A=nq(a),T=nq(t);const pick=l=>{const c=l.filter(r=>r.nb_tracks>3&&(nq(r.artist.name)===A||nq(r.artist.name).includes(A)||A.includes(nq(r.artist.name)))&&(bare(r.title)===T||nq(r.title).startsWith(T)||T.startsWith(bare(r.title))&&bare(r.title).length>3));
+  return c.sort((p,q)=>((nq(q.title)===T)-(nq(p.title)===T))||((bare(q.title)===T)-(bare(p.title)===T))||((nq(q.artist.name)===A)-(nq(p.artist.name)===A)))[0]};
+  let r=pick(await dz(a+' '+t))||pick(await dz(t));if(!r){R[i]=0;return}
+  const c=await J(DZ+'album/'+r.id+'?output=jsonp').catch(()=>({}));R[i]={dz:r.id,t:r.title,a:r.artist.name,aid:r.artist.id,cov:r.cover_xl,m:Math.round((c.duration||0)/60),n:r.nb_tracks,y:+String(c.release_date).slice(0,4)||0,upc:c.upc||'',fans:c.fans||0,rt:c.record_type}}
+async function run(){const L=await fetch('cat.json').then(r=>r.json());window.L=L;let i=0,d=0;await Promise.all([0,1,2,3].map(async()=>{while(i<L.length){const k=i++;await one(k,L[k]).catch(e=>R[k]=0);d++;document.getElementById('o').textContent=ST='deezer '+d+'/'+L.length+' manquants '+R.filter(x=>x===0).length;await Z(250)}}));ST='FINI '+ST}
+run();
+</script>
