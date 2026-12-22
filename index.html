@@ -33,11 +33,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
 .mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1797940180">
-<link rel="stylesheet" href="arch.css?v=1797940180">
-<link rel="stylesheet" href="mur.css?v=1797940180">
-<link rel="stylesheet" href="fil.css?v=1797940180">
-<link rel="stylesheet" href="uzi.css?v=1797940180">
+<link rel="stylesheet" href="app.css?v=1797941878">
+<link rel="stylesheet" href="arch.css?v=1797941878">
+<link rel="stylesheet" href="mur.css?v=1797941878">
+<link rel="stylesheet" href="fil.css?v=1797941878">
+<link rel="stylesheet" href="uzi.css?v=1797941878">
 </head>
 <body>
 
@@ -270,17 +270,17 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 .mosaic .ghost{aspect-ratio:1;border:1px solid #ffffff12;display:grid;place-items:center;font-size:12px;color:#ffffff30}
 </style>
 <section class="wall" id="wall">
-  <div class="wrap"><div><h3 class="big">Le mur.</h3><p id="mbcount"></p><p id="wcount" hidden></p></div><button class="mbrep" id="mbrep" aria-label="Rejouer le collage du mur"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 2.2v3h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span></button></div>
-  <div class="mosaic" id="mosaic"></div>
-  <div class="mb" id="mb"></div>
+  <div class="wrap wtop"><h3 class="big">Le mur.</h3><button class="mbrep" id="mbrep" type="button">Rejouer</button></div>
+  <div class="wrap wopt"><div class="wseg" id="wStyle" role="group" aria-label="Style du mur"></div><div class="wden"><span>Aperçu avec</span><div class="wseg s" id="wDen" role="group" aria-label="Nombre d'albums"></div></div></div>
+  <div class="mb" id="mb"></div><p class="wrap wnote" id="mbcount"></p><p id="wcount" hidden></p><div id="mosaic" hidden></div>
 </section>
 </div>
 <div class="view" data-v="explore">
 <div class="vh"><div class="wrap"><h1>Fouille.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></div>
 <div class="wrap exs"><input id="exQ" type="search" placeholder="Dans ta pile et ton carnet" aria-label="Chercher dans ta pile et ton carnet" autocomplete="off"><button class="b1" id="exAdd">Ajouter</button></div>
+<button class="fildoor" id="exFil" type="button" aria-label="Ouvrir le fil"></button>
 <section class="zone" id="exZ"></section>
 <section class="wrap epo" id="exE"></section>
-<div class="wrap"><button class="fildoor" id="exFil"><svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M20 30Q90 80 150 40T300 70M150 40Q170 90 230 100M20 30Q50 90 90 100M230 100L300 70M90 100Q160 110 230 100"/><g><rect x="6" y="14" width="28" height="34"/><rect x="134" y="22" width="32" height="38"/><rect x="286" y="54" width="28" height="34"/><rect x="216" y="82" width="28" height="34"/><rect x="77" y="82" width="26" height="32"/></g></svg><span><b>Le fil</b>Qui a fait un son avec qui, sur un seul mur.</span></button></div>
 <section class="wrap"><div class="exm" id="exM"></div><p class="exc" id="exC" aria-live="polite"></p><div class="gr" id="exL"></div><button class="b2 ink w" id="exP" hidden>Voir la suite</button></section>
 </div>
 <div class="view" data-v="recap">
@@ -311,7 +311,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="toast" id="toast" role="status"></div>
 <span id="upd" hidden></span>
 
-<script src="uzi.js?v=1797940180"></script>
+<script src="uzi.js?v=1797941878"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -508,10 +508,10 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 
 }
 </script>
-<script src="app.js?v=1797940180"></script>
-<script src="bulle.js?v=1797940180"></script>
-<script src="explore.js?v=1797940180"></script>
-<script src="home.js?v=1797940180"></script>
-<script src="moi.js?v=1797940180"></script>
+<script src="app.js?v=1797941878"></script>
+<script src="bulle.js?v=1797941878"></script>
+<script src="explore.js?v=1797941878"></script>
+<script src="home.js?v=1797941878"></script>
+<script src="moi.js?v=1797941878"></script>
 </body>
 </html>

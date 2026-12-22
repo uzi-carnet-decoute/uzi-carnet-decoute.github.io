@@ -21,6 +21,6 @@ self.addEventListener('fetch',e=>{
   if(same&&u.pathname.includes('/data/')){e.respondWith(netFirst(req,new Request(u.pathname)));return}
   if(same&&/\.(js|css|png|jpg|jpeg|webp|svg|webmanifest)$/.test(u.pathname)){e.respondWith(cacheFirst(req,V));return}
   // pochettes en CORS : la même copie sert à l'affichage et à la lecture des couleurs
-  if(/mzstatic\.com$/.test(u.hostname)){const cr=new Request(req.url,{mode:'cors',credentials:'omit'});e.respondWith(cacheFirst(cr,IMG,900).catch(()=>fetch(req)).catch(()=>Response.error()));return}
+  if(/(mzstatic\.com|dzcdn\.net)$/.test(u.hostname)){const cr=new Request(req.url,{mode:'cors',credentials:'omit'});e.respondWith(cacheFirst(cr,IMG,900).catch(()=>fetch(req)).catch(()=>Response.error()));return}
   if(/mzstatic\.com$/.test(u.hostname)||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(cacheFirst(req,IMG,600).catch(()=>Response.error()));return}
 });

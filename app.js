@@ -53,7 +53,7 @@ UZI.note=(a,o={})=>{
   v.addEventListener('input',()=>{draw();if(!o.edit)keep()});draw();
   q('#nT').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tr[+b.dataset.k];q('#nF').value=q('#nF').value===t?'':t;draw();if(!o.edit)keep()};
   // on complète la fiche tout seul quand l'album a un lien Apple
-  const dp=!old&&U.appleId(a)?U.details(a).then(r=>{det=r;if(!tr.length&&r.tracklist.length){tr=r.tracklist;if(v.isConnected)draw()}}).catch(()=>{}):null;
+  const dp=!old&&U.findable(a)?U.details(a).then(r=>{det=r;if(!tr.length&&r.tracklist.length){tr=r.tracklist;if(v.isConnected)draw()}}).catch(()=>{}):null;
   q('#nS').onclick=async()=>{
     const p={date:q('#nD').value||dkey(),rating:q('#nN').checked?null:+q('#nR').value,fav_track:q('#nF').value.trim(),note:q('#nA').value.trim()};
     if(p.date>dkey()){q('#nE').textContent='Cette date est dans le futur. Choisis aujourd\'hui ou avant.';return}
@@ -87,7 +87,7 @@ UZI.finder=(inp,box,pick,{Q:q0=[],L:l0=[],webOnly}={})=>{
   const run=()=>{const v=inp.value.trim(),k=nq(v),me=++n;clearTimeout(t);
     const lo=webOnly||!k?[]:loc.filter(x=>nq(x.a.title+' '+x.a.artist).includes(k)).slice(0,8);R=lo;
     if(k.length<2){box.innerHTML='';return}draw('<p class="none">Recherche…</p>');
-    t=setTimeout(()=>U.search(v).then(r=>{if(me!==n)return;R=[...lo,...r.filter(a=>!lo.some(x=>U.same(x.a,a))).map(a=>{const f=loc.find(x=>U.same(x.a,a));return f||{a,s:''}})];draw(R.length?'':'<p class="none">Aucun album à ce nom.</p>')}).catch(()=>{if(me===n)draw('<p class="none">La recherche en ligne ne répond pas ici. Tu peux écrire l\'album à la main.</p>')}),420)};
+    t=setTimeout(()=>U.search(v).then(r=>{if(me!==n)return;R=[...lo,...r.filter(a=>!lo.some(x=>U.same(x.a,a))).map(a=>{const f=loc.find(x=>U.same(x.a,a));return f||{a,s:''}})];draw(R.length?'':'<p class="none">Aucun album à ce nom.</p>')}).catch(()=>{if(me===n)draw('<p class="none">'+(/github\.io$/.test(location.hostname)?'La recherche ne répond pas. Vérifie ta connexion, ou écris l\'album à la main.':'Le panneau à côté du chat ne peut pas chercher en ligne. <a href="https://uzi-carnet-decoute.github.io/" target="_blank" rel="noopener">Ouvre UZI sur le site</a>, ou écris l\'album à la main.')+'</p>')}),420)};
   inp.oninput=run;
   box.onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('form'))return;if(b.dataset.k!=null)return pick(R[+b.dataset.k].a);
     n++;clearTimeout(t);box.innerHTML=`<form class="man"><label class="fl" for="mT">Titre</label><input id="mT" type="text" required value="${esc(inp.value.trim())}"><label class="fl" for="mA">Artiste</label><input id="mA" type="text" required><button class="b1 w">Continuer</button></form>`;

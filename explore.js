@@ -49,14 +49,14 @@ UZI.artist=n=>{
 /* ---------- ajouter un album ---------- */
 UZI.add=()=>{
   if(U.mode==='visite')return U.invite();let n=0;
-  const v=U.sheet(`<div class="nt0">${X()}<h2 class="hh">Remplis<br>ta pile.</h2><input id="aQ" type="search" placeholder="Titre ou artiste" autocomplete="off" aria-label="Chercher un album à ajouter"><p class="none" id="aN" aria-live="polite">Cherche un album, touche-le, il est dans la pile.</p><div id="aL"></div></div>`,'paper tall');
+  const v=U.sheet(`<div class="nt0">${X()}<h2 class="hh">Remplis<br>ta pile.</h2><input id="aQ" type="search" placeholder="Titre, artiste ou lien" autocomplete="off" aria-label="Chercher un album à ajouter"><p class="none" id="aN" aria-live="polite">Cherche un album ou colle son lien Apple Music, puis touche-le.</p><div id="aL"></div></div>`,'paper tall');
   const q=s=>v.querySelector(s);
   U.finder(q('#aQ'),q('#aL'),a=>{
     if(L.some(x=>U.same(x,a))){q('#aN').textContent=`Tu as déjà écouté ${a.title}.`;return}
     if(Q.some(x=>U.same(x,a))){q('#aN').textContent=`${a.title} est déjà dans ta pile.`;return}
     try{U.db.queue(a)}catch(e){q('#aN').textContent=e.message;return}
     Q.push(a);n++;q('#aN').textContent=`${a.title} est dans ta pile (${n} ajouté${n>1?'s':''}).`;q('#aQ').value='';q('#aL').innerHTML='';q('#aQ').focus();
-    U.details(a).then(d=>{if(d.minutes)U.db.queue({...a,minutes:d.minutes,genre:d.genre||a.genre})}).catch(()=>{});
+    U.details(a).then(d=>{if(d.minutes)U.db.queue({...a,minutes:d.minutes,genre:d.genre||a.genre,year:a.year||d.year||''})}).catch(()=>{});
   },{webOnly:true});
   v.onclose=()=>{if(n)setTimeout(()=>U.reload(`${plur(n,'album')} en plus`,'Ta pile est à jour.',null),350)};
   setTimeout(()=>q('#aQ').focus(),320);
@@ -96,9 +96,20 @@ function epoques(){
   $('exE').innerHTML=`<h2>Tes époques</h2><p>${old?`${plur(old,'album')} d'avant 2000 sur ${all.length}. Touche une décennie pour la fouiller.`:'Touche une décennie pour la fouiller.'}</p><div class="ep">${D.map(d=>{const [o,p]=m[d]||[0,0],n=o+p;return `<button data-e="${d}" ${n?'':'disabled'} aria-pressed="false" aria-label="Années ${d} : ${plur(n,'album')}, dont ${o} écouté${o>1?'s':''}"><em>${n||''}</em><i style="height:${n?Math.max(3,n/mx*100):1}%"><u style="height:${n?o/n*100:0}%"></u></i><b>${String(d).slice(2)}</b></button>`}).join('')}</div>`;
   $('exE').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const d=+b.dataset.e;dec=dec===d?null:d;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.e===dec));view='albums';draw();if(dec!=null)$('exM').scrollIntoView({behavior:'smooth',block:'start'})};
 }
+function door(){
+  const key=n=>n.toLowerCase().replace(/\s+/g,' ').trim(),N=new Set(),E=new Map(),W=(l)=>{const u=[...new Set(l.map(key))].sort();u.forEach(x=>N.add(x));for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const k=u[i]+'|'+u[j];E.set(k,(E.get(k)||0)+1)}};
+  all.forEach(a=>{const m=U.names(a.artist);W(m);(F[a.title]||[]).forEach(([t,g])=>W([...m,...g]))});
+  const S=$('exFil');if(!E.size){S.hidden=true;return}
+  const M=new Map(arts.map(x=>[key(x.n),x])),lk=(p,q)=>E.get([p,q].sort().join('|'))||0,deg={};E.forEach((v,k)=>{const [p,q]=k.split('|');if(M.has(p)&&M.has(q)){deg[p]=(deg[p]||0)+1;deg[q]=(deg[q]||0)+1}});
+  const pool=Object.keys(deg).sort((p,q)=>deg[q]-deg[p]),C=pool.slice(0,1);
+  while(C.length<7&&C.length<pool.length){const n=pool.filter(p=>!C.includes(p)).map(p=>[p,C.filter(c=>lk(p,c)).length*3+deg[p]*.1]).sort((x,y)=>y[1]-x[1])[0];C.push(n[0])}
+  const P=[[50,47],[21,30],[79,27],[17,62],[83,60],[37,80],[66,82]],L=[];C.forEach((p,i)=>C.forEach((q,j)=>{if(j>i&&lk(p,q))L.push([P[i],P[j],lk(p,q)])}));
+  S.innerHTML=`<span class="fdt"><b>Le fil.</b><small>${N.size} artistes, ${E.size} connexions. Qui a fait un son avec qui ?</small></span><span class="fdm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${L.map(([a,b,w],i)=>`<path d="M${a} Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+5} ${b}" pathLength="1" style="animation-delay:${.15+i*.09}s;stroke-width:${Math.min(4,1.2+w*.5)}px"/>`).join('')}</svg>${C.map((c,i)=>{const x=M.get(c);return `<i style="left:${P[i][0]}%;top:${P[i][1]}%;--r:${(U.hash(c)%13)-6}deg" class="${i?'':'c0'}">${img(x.a.find(heard)||x.a[0],300,'loading="lazy"')}<em>${esc(x.n)}</em></i>`}).join('')}</span><span class="b1">Dérouler le fil</span>`;
+  S.onclick=()=>ICEtab('fil');
+}
 function build(){
   if(built)return;built=true;zone();epoques();draw();
-  $('exFil').hidden=!all.some(a=>F[a.title]||U.names(a.artist).length>1);$('exFil').onclick=()=>ICEtab('fil');
+  door();
   $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();
   $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nd!=null){dec=null;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',false))}else view=b.dataset.v;draw()};
   $('exM').onchange=e=>{sort=e.target.value;draw()};

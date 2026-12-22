@@ -24,7 +24,7 @@ let welcome=false;
 if(!mode){if(!/github\.io$/.test(location.hostname)||known()){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
 
 /* ---------- pochettes ---------- */
-const thumb=(u,s=300)=>String(u||'').replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
+const thumb=(u,s=300)=>String(u||'').replace(/(dzcdn\.net\/.*)\/\d+x\d+-/,`$1/${s}x${s}-`).replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
 function gen(a){
   const t=String(a.title||'?').toUpperCase(),h=hash(t)%360,w=[];let l='';
   for(const x of t.split(/\s+/)){if((l+' '+x).trim().length>10&&l){w.push(l);l=x}else l=(l+' '+x).trim()}w.push(l);
@@ -60,24 +60,43 @@ let jn=0;
 function jsonp(url){return new Promise((ok,ko)=>{const n='uziCb'+(++jn),s=document.createElement('script');let t;const end=()=>{clearTimeout(t);s.remove();window[n]=()=>{}};
   window[n]=d=>{end();ok(d)};s.onerror=()=>{end();ko(new Error('réseau'))};t=setTimeout(()=>{end();ko(new Error('délai'))},9000);s.src=url+'&callback='+n;document.head.appendChild(s)})}
 const big=u=>String(u||'').replace(/\/\d+x\d+bb\./,'/1000x1000bb.');
+/* Sur iPhone, Apple redirige /search vers l'app Musique : on passe par //search, et Deezer prend le relais si Apple ne répond pas. */
+const AP='https://itunes.apple.com//',DZ='https://api.deezer.com/';
+const uniq=l=>{const s=new Set();return l.filter(a=>{const k=nq(a.title+a.artist);if(s.has(k))return false;s.add(k);return true})};
+const strip=t=>String(t||'').replace(/ - (EP|Single)$/,'');
+const fromApple=r=>({id:r.collectionId,title:strip(r.collectionName),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''});
+const apple=q=>jsonp(`${AP}search?media=music&entity=album&country=fr&limit=20&term=${encodeURIComponent(q)}`).then(d=>uniq((d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(fromApple)));
+const deezer=q=>jsonp(`${DZ}search/album?limit=20&output=jsonp&q=${encodeURIComponent(q)}`).then(d=>{if(d.error)throw new Error('deezer');return uniq((d.data||[]).filter(r=>r.nb_tracks>2).map(r=>({dz:r.id,title:r.title,artist:r.artist.name,year:'',cover:r.cover_xl||r.cover_big||''})))});
+/* la première source qui a des résultats gagne ; Deezer part tout de suite si Apple échoue, sinon après 1,8 s */
+function relay(a,b,ok){return new Promise((res,rej)=>{let done=0,n=0,started=0,last;const end=v=>{if(done)return;if(ok(v)){done=1;res(v)}else{last=v;fail()}},fail=()=>{n++;if(!started)go();if(n===2&&!done){done=1;last!==undefined?res(last):rej(new Error('hors ligne'))}},go=()=>{if(started||done)return;started=1;b().then(end,fail)};
+  a().then(end,fail);setTimeout(go,1800)})}
+const link=q=>(/(?:music|itunes)\.apple\.com\/\S*?\/(?:album\/)?(?:[^\/\s]+\/)?(?:id)?(\d{6,})/.exec(q)||[])[1];
 async function search(q){
-  const d=await jsonp('https://itunes.apple.com/search?media=music&entity=album&country=fr&limit=20&term='+encodeURIComponent(q));
-  const seen=new Set();return(d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(r=>({id:r.collectionId,title:r.collectionName.replace(/ - (EP|Single)$/,''),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''})).filter(a=>{const k=nq(a.title+a.artist);if(seen.has(k))return false;seen.add(k);return true});
+  const id=link(q);
+  if(id){const d=await jsonp(`${AP}lookup?country=fr&id=${id}`);return(d.results||[]).filter(r=>r.wrapperType==='collection').map(fromApple)}
+  const z=/deezer\.com\/(?:\w+\/)?album\/(\d+)/.exec(q);
+  if(z){const r=await jsonp(`${DZ}album/${z[1]}?output=jsonp`);return r.title?[{dz:r.id,title:r.title,artist:r.artist.name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||''}]:[]}
+  return relay(()=>apple(q),()=>deezer(q),r=>r.length>0);
 }
-const appleId=a=>a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]||null;
-async function details(a){
-  const id=appleId(a);if(!id)throw new Error('sans lien');
-  const d=await jsonp(`https://itunes.apple.com/lookup?entity=song&limit=200&country=fr&id=${id}`),r=d.results||[],c=r.find(x=>x.wrapperType==='collection')||{},s=r.filter(x=>x.wrapperType==='track'&&x.kind==='song').sort((p,q)=>p.discNumber-q.discNumber||p.trackNumber-q.trackNumber);
-  const ms=s.reduce((t,x)=>t+(x.trackTimeMillis||0),0),sec=Math.round(ms/1000),rd=c.releaseDate?new Date(c.releaseDate):null;
-  const o={tracklist:s.map(x=>x.trackName)};
-  if(sec){o.minutes=Math.round(sec/60);o.duration=sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`}
-  if(rd){o.released=`${rd.getDate()} ${MO[rd.getMonth()]} ${rd.getFullYear()}`;o.year=a.year||rd.getFullYear()}
+const appleId=a=>a.dz?null:a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]||null;
+const hms=sec=>sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+const day0=(o,v,a)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');if(m&&+m[1]){o.released=`${+m[3]} ${MO[+m[2]-1]} ${m[1]}`;o.year=a.year||+m[1]}};
+async function dApple(a,id){
+  const d=await jsonp(`${AP}lookup?entity=song&limit=200&country=fr&id=${id}`),r=d.results||[],c=r.find(x=>x.wrapperType==='collection')||{},s=r.filter(x=>x.wrapperType==='track'&&x.kind==='song').sort((p,q)=>p.discNumber-q.discNumber||p.trackNumber-q.trackNumber);
+  const sec=Math.round(s.reduce((t,x)=>t+(x.trackTimeMillis||0),0)/1000),o={tracklist:s.map(x=>x.trackName)};
+  if(sec){o.minutes=Math.round(sec/60);o.duration=hms(sec)}day0(o,c.releaseDate,a);
   if(c.primaryGenreName)o.genre=c.primaryGenreName;
   if(c.copyright)o.label=c.copyright.replace(/^[℗©\s]*(\d{4})?\s*/,'').split(/,|under exclusive/i)[0].trim().slice(0,60);
-  if(c.artworkUrl100&&!a.cover)o.cover=big(c.artworkUrl100);
-  if(c.artistId)o.artistId=c.artistId;
-  return o;
+  if(c.artworkUrl100&&!a.cover)o.cover=big(c.artworkUrl100);if(c.artistId)o.artistId=c.artistId;return o;
 }
+async function dDeezer(a){
+  let id=a.dz;if(!id){const l=await deezer(`${a.artist} ${a.title}`),m=l.find(x=>nq(x.title)===nq(a.title)&&nq(a.artist).includes(nq(x.artist)));if(!m)throw new Error('introuvable');id=m.dz}
+  const c=await jsonp(`${DZ}album/${id}?output=jsonp`);if(c.error)throw new Error('deezer');
+  const t=((c.tracks||{}).data||[]),o={tracklist:t.map(x=>x.title)};if(c.duration){o.minutes=Math.round(c.duration/60);o.duration=hms(c.duration)}day0(o,c.release_date,a);
+  const g=((c.genres||{}).data||[])[0];if(g)o.genre=g.name;if(c.label)o.label=c.label;if(!a.cover&&c.cover_xl)o.cover=c.cover_xl;return o;
+}
+const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
+const findable=a=>!!(a.dz||appleId(a)||(a.title&&a.artist));
 
 /* ---------- données ---------- */
 const net=window.fetch.bind(window);
@@ -109,13 +128,13 @@ window.fetch=function(input,init){
   return data.then(d=>new Response(JSON.stringify(d[{albums:'L',queue:'Q',feats:'F',artists:'A'}[m[1]]]),{status:200,headers:{'Content-Type':'application/json'}}));
 };
 /* écritures */
-const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{})});
+const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{})});
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 const write=(k,v)=>{if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
   local:a=>mode==='mien'||ls.get('icePending',[]).some(x=>same(x,a)),
   listen(a){
-    const e={date:a.date,released:'',label:'',duration:'',origin:'',tracklist:[],genre:'',...a,rating:a.rating==null?null:a.rating,cover:a.cover||''};delete e.id;delete e.re;
+    const e={date:a.date,released:'',label:'',duration:'',origin:'',tracklist:[],genre:'',...a,rating:a.rating==null?null:a.rating,cover:a.cover||''};delete e.id;delete e.re;delete e.dz;
     if(mode==='origine'){e.pending=true;e.sentAt=Date.now();e.producers=e.producers||'À compléter'}
     const L=ls.get(K(),[]).filter(x=>!same(x,e));write(K(),[...L,e]);
     if(mode==='mien')write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,e)));
@@ -161,7 +180,7 @@ addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.lengt
   if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a[href],input,textarea,select,summary')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||a===o.firstChild)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}},true);
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,details,appleId,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
   get mode(){return mode},setMode(m){mode=m;ls.set('uziMode',m)},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   pick(){const p=ls.get('qpick',null);return p&&p.date===dkey()?p:null},setPick(a){ls.set('qpick',{date:dkey(),title:a.title,artist:a.artist})}};

@@ -27,7 +27,7 @@ function open(a){
   $('#buF').onclick=()=>{const p={note:s.note,fav_track:s.fav,tracks:s.tracks,fromB:true},a2={...s};o.close();U.note(a2,p)};
   let sure=0;$('#buQ').onclick=()=>{if(!sure){sure=1;$('#buEnd').textContent='Touche encore pour arrêter';setTimeout(()=>{sure=0;draw()},2600);return}U.ls.del(K);const c=o;s=null;c.close();U.toast('Écoute arrêtée','L\'album reste dans ta pile.')};
   o.onclose=()=>{clearInterval(tick);unlock();o=null;U.homeRender&&U.homeRender()};
-  tracks();if(!s.tracks.length&&U.appleId(s))U.details(s).then(d=>{if(!s)return;s.tracks=d.tracklist||[];if(!s.minutes&&d.minutes)s.minutes=d.minutes;save();if(o)tracks()}).catch(()=>{});
+  tracks();if(!s.tracks.length&&U.findable(s))U.details(s).then(d=>{if(!s)return;s.tracks=d.tracklist||[];if(!s.minutes&&d.minutes)s.minutes=d.minutes;save();if(o)tracks()}).catch(()=>{});
   tick=setInterval(draw,1000);draw();lock();
 }
 function tracks(){const b=o.querySelector('#buTr');if(!s.tracks.length){b.innerHTML='';return}
