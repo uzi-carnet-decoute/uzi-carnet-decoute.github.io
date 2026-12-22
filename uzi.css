@@ -208,9 +208,9 @@ body.tfil .vs{display:none}
 
 /* le fil : porte d'entrée */
 .fildoor{position:relative;display:block;width:100%;padding:26px 0 24px;border:0;background:#efeee9;color:#141313;cursor:pointer;overflow:hidden;font-family:var(--sans);text-align:center}
-.fdt{display:block;text-align:left;max-width:1240px;margin:0 auto;padding:0 18px}.fdt b{display:block;font:900 clamp(64px,20vw,130px)/.82 var(--sans);letter-spacing:-.06em}.fdt small{display:block;margin-top:12px;font-weight:500;font-size:16px;line-height:1.35}
+.fdt{display:block;text-align:left;max-width:1240px;margin:0 auto;padding:0 18px}.fdt b{display:block;font:900 clamp(64px,20vw,130px)/.82 var(--sans);letter-spacing:-.05em;word-spacing:.12em}.fdt small{display:block;margin-top:12px;font-weight:500;font-size:16px;line-height:1.35}
 .fdm{display:block;position:relative;height:min(104vw,560px);max-width:760px;margin:0 auto}
-.fdm svg{position:absolute;inset:0;width:100%;height:100%}.fdm path{fill:none;stroke:var(--red);vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:1;animation:fdraw 1.1s ease-out both}@keyframes fdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fdm svg{position:absolute;inset:0;width:100%;height:100%}.fdm path{fill:none;stroke:var(--red);vector-effect:non-scaling-stroke;stroke-linecap:round;animation:fdraw .7s ease-out both}@keyframes fdraw{from{opacity:0}}
 .fdm i{position:absolute;width:25%;max-width:150px;background:#fff;padding:5px 5px 0;transform:translate(-50%,-50%) rotate(var(--r));box-shadow:0 8px 20px #0003;font-style:normal}.fdm i.c0{width:33%;max-width:200px;z-index:1}
 .fdm i::before{content:"";position:absolute;left:50%;top:-6px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a 0 20%,var(--red) 34%);box-shadow:0 2px 3px #0005;z-index:2}
 .fdm img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.fdm em{display:block;font:800 13px/1 var(--sans);letter-spacing:-.02em;padding:7px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
