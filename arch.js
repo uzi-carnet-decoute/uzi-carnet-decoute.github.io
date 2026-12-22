@@ -19,13 +19,13 @@ function palOf(src){return new Promise(res=>{
     for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],k=(r>>5)+','+(g>>5)+','+(b>>5);(B[k]=B[k]||{n:0,r:0,g:0,b:0});B[k].n++;B[k].r+=r;B[k].g+=g;B[k].b+=b}
     const tot=1024,pal=Object.values(B).filter(v=>v.n>=tot*.004).map(v=>[v.r/v.n,v.g/v.n,v.b/v.n,v.n/tot]).sort((p,q)=>q[3]-p[3]).slice(0,14).map(v=>v.map(n=>+n.toFixed(3)));
     CC[src]=pal;ls.set('spinePal2',CC);res(pal)}catch(e){res(null)}};
-  im.onerror=()=>res(null);im.src=src;})}
+  im.onerror=()=>res(null);im.dataset.ko=1;im.src=UZI.thumb(src,100);})}
 const sat=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx?(mx-mn)/mx:0};
 const dist=(p,q)=>{const rm=(p[0]+q[0])/2,dr=p[0]-q[0],dg=p[1]-q[1],db=p[2]-q[2];return Math.sqrt((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db)};
 function assign(list){
   const used=[];
   list.forEach((a,k)=>{
-    const pal=a.pal&&a.pal.length?a.pal:[[58,58,58,1]];
+    const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k),v=[h%170+40,(h>>8)%130+30,(h>>16)%150+30,.5];return v});
     const near=[...used.slice(-4)],glob=used;
     let best=null,bs=-1e9;
     for(const p of pal){const dn=near.length?Math.min(...near.map(q=>dist(p,q))):400,dg=glob.length?Math.min(...glob.map(q=>dist(p,q))):400;
@@ -66,7 +66,7 @@ function pick(btn){
   const i=A.indexOf(a.ref);
   af.classList.remove('on');void af.offsetWidth;
   af.innerHTML=`<button class="x" id="afx" aria-label="Fermer">×</button>
-<div class="cv"><img src="${esc(a.cover)}" alt=""></div>
+<div class="cv"><img src="${esc(UZI.thumb(a.cover,400)||UZI.gen(a))}" data-t="${esc(a.title)}" alt=""></div>
 <div><div class="k">${esc(sd(a.date))} · N° ${String(A.length-i).padStart(3,'0')}</div><h4>${esc(a.artist)}</h4><div class="tt">${esc(a.title)}</div>
 <dl><dt>Écouté le</dt><dd>${esc(fd(a.date))}</dd><dt>Note</dt><dd>${typeof a.rating==='number'?`<span class="nt">${String(a.rating).replace('.',',')}/10</span>`:'pas notée'}</dd><dt>Son préféré</dt><dd>${a.fav_track?'♥ '+esc(a.fav_track):'—'}</dd></dl></div>
 <div class="bts"><button data-i="${i}">Fiche complète</button><a href="${esc(amLink(a))}" target="_blank" rel="noopener">Apple Music</a></div>`;

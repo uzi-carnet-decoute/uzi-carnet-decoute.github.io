@@ -1,0 +1,100 @@
+/* UZI · accueil : le rituel du jour, « j'ai … minutes », retrouvailles */
+(()=>{
+const U=UZI,{esc,img,dkey,pd}=U,$=id=>document.getElementById(id);
+const root=document.documentElement.style,H=$('home');
+let L=[],Q=[],rolling=false,again=false;
+const today=dkey(),NOW=()=>new Date().getHours();
+const shuffle=x=>{x=[...x];for(let k=x.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[x[k],x[j]]=[x[j],x[k]]}return x};
+const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.classList.remove('col');return}U.palette(a).then(p=>{root.setProperty('--h1',p.dom);root.setProperty('--h2',p.acc);H.classList.add('col')})};
+const picked=()=>{const p=U.pick();return p?[...Q,...L].find(a=>a.title===p.title&&(!p.artist||U.nq(a.artist)===U.nq(p.artist))):null};
+
+function render(){
+  const b=U.ls.get('uziBulle',null),done=L.filter(a=>a.date===today),w=picked();
+  if(b&&U.mode!=='visite')return inBubble(b);
+  if(done.length&&!again)return finished(done);
+  if(w&&!L.includes(w))return chosen(w);
+  choose();
+}
+/* 1 · choisir */
+function choose(){
+  tint(null);
+  if(!Q.length){H.innerHTML=`<h1>Ta pile<br>est vide.</h1><p class="lead">Ajoute les albums que tu veux écouter. Chaque jour, tu en tires un.</p><div class="cta"><button class="b1" id="hAdd">Ajouter un album</button></div>`;$('hAdd').onclick=()=>U.add();return}
+  H.innerHTML=`<h1>${NOW()<18?'Quel album<br>aujourd\'hui ?':'Un album<br>ce soir ?'}</h1>
+  <div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"></div></div>
+  <div class="cta"><button class="b1" id="roll">Tirer un album</button><button class="b2" id="mine">Je choisis</button></div>
+  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.</p>`;
+  lay(null);$('roll').onclick=roll;$('mine').onclick=()=>{ICEtab('explore');};
+}
+let target=0;
+function lay(win){
+  let s=[],bag=[];while(s.length<46){if(!bag.length)bag=shuffle(Q);let n=bag.pop();if(Q.length>1&&n===s[s.length-1]){bag.unshift(n);n=bag.pop()||n}s.push(n)}
+  target=s.length-5;if(win){s[target]=win;const o=Q.filter(a=>a!==win);if(o.length){if(s[target-1]===win)s[target-1]=o[0];if(s[target+1]===win)s[target+1]=o[o.length-1]}}
+  $('track').innerHTML=s.map(a=>`<div class="tile">${img(a,300,'draggable="false"')}</div>`).join('');
+  $('track').style.transform=`translateX(${off(win?1:2)}px)`;
+}
+function off(k){const r=$('reel'),t=$('track').children[0],w=t.offsetWidth;return -(k*(w+12)+w/2-r.clientWidth/2)}
+function roll(){
+  if(rolling||!Q.length)return;rolling=true;
+  const w=Q[Math.random()*Q.length|0];lay(w);
+  const t=$('track'),tw=t.children[0].offsetWidth,rm=matchMedia('(prefers-reduced-motion: reduce)').matches,from=off(1),to=off(target)+(Math.random()-.5)*tw*.5;
+  $('roll').disabled=$('mine').disabled=true;$('roll').textContent='Ça tourne…';
+  const fin=()=>{t.children[target].classList.add('win');$('reel').classList.add('done');U.setPick(w);U.palette(w).then(()=>setTimeout(()=>{rolling=false;again=true;chosen(w,true)},rm?50:650))};
+  if(rm||!t.animate)return fin();
+  t.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:5200,easing:'cubic-bezier(.1,.62,.08,1)',fill:'forwards'}).onfinish=()=>{
+    t.animate([{transform:`translateX(${to}px)`},{transform:`translateX(${off(target)}px)`}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}).onfinish=fin};
+}
+/* 2 · album du jour */
+function chosen(a,anim){
+  tint(a);
+  H.innerHTML=`<div class="day1 ${anim?'pop':''}"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
+  <h1 class="t">${esc(a.title)}</h1><p class="lead">${esc(a.artist)}${a.year?', '+esc(a.year):''}${a.minutes?`<br>${a.minutes} minutes rien que pour toi.`:''}</p>
+  <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button><button class="b2" id="hRe">Un autre</button></div>
+  <button class="lk" id="hDone">Je l'ai déjà écouté, je le note</button></div>`;
+  $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
+}
+/* 3 · écoute en cours */
+function inBubble(b){
+  tint(b);
+  H.innerHTML=`<div class="day1"><button class="cvb orb" id="hCov" aria-label="Revenir dans la bulle">${img(b,1000)}</button><h1 class="t">Ta bulle<br>t'attend.</h1><p class="lead">${esc(b.title)}, ${esc(b.artist)}</p>
+  <div class="cta"><button class="b1" id="hGo">Y retourner</button></div></div>`;
+  $('hGo').onclick=$('hCov').onclick=()=>U.bulle(b);
+}
+/* 4 · c'est fait */
+function finished(d){
+  const a=d[d.length-1];tint(a);const vis=U.mode==='visite';
+  H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}${a.rating!=null?`<span class="nt">${U.fr(a.rating)}</span>`:''}</button>
+  <h1 class="t">${vis?'Écouté<br>aujourd\'hui.':d.length>1?`${d.length} albums<br>aujourd'hui.`:'C\'est fait<br>pour aujourd\'hui.'}</h1><p class="lead">${esc(a.title)}, ${esc(a.artist)}</p>
+  <div class="cta"><button class="b1" id="hGo">Voir le badge</button>${vis||!Q.length?'':'<button class="b2" id="hRe">Encore un</button>'}</div></div>`;
+  $('hCov').onclick=()=>U.album(a);$('hGo').onclick=()=>$('stage').scrollIntoView({behavior:'smooth'});const r=$('hRe');if(r)r.onclick=()=>{again=true;const w=picked();w&&!L.includes(w)?chosen(w):choose()};
+}
+UZI.today=a=>{U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};
+UZI.homeRender=()=>render();
+
+/* ---------- j'ai … minutes ---------- */
+let fM=0,fP=0;
+function time(){
+  const T=$('timeS');if(!Q.some(a=>a.minutes)){T.hidden=true;return}T.hidden=false;
+  $('mins').innerHTML=[20,30,40,50,60,90].map(m=>`<button data-m="${m}" aria-pressed="false">${m}</button>`).join('');
+  $('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;fM===m?fP++:(fM=m,fP=0);fit()};
+}
+function fit(){
+  document.querySelectorAll('#mins button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===fM));
+  const D=Q.filter(a=>a.minutes>0),c=D.filter(a=>a.minutes<=fM&&a.minutes>=fM*.5).sort((a,b)=>Math.round((fM-a.minutes)/4)-Math.round((fM-b.minutes)/4)||U.hash(a.title+today)-U.hash(b.title+today));
+  if(!c.length){const s=D.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);$('fit').innerHTML=`<p class="none">Rien ne tient en ${fM} minutes. Le plus court dure ${s.minutes} minutes : ${esc(s.title)}.</p>`;return}
+  const n=Math.ceil(c.length/3),l=c.slice(fP%n*3,fP%n*3+3);
+  $('fit').innerHTML=l.map((a,k)=>`<button class="ln" data-k="${k}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span><em>${a.minutes} min</em></button>`).join('')+(n>1?`<button class="lk ink" id="fmore">D'autres idées (${c.length} albums)</button>`:'');
+  $('fit').querySelectorAll('.ln').forEach(b=>b.onclick=()=>U.album(l[+b.dataset.k]));if(n>1)$('fmore').onclick=()=>{fP++;fit()};
+}
+/* ---------- retrouvailles ---------- */
+function memory(){
+  const S=$('memS'),t=pd(today),ago=a=>Math.round((t-pd(a.date))/864e5);
+  const M=[[365,'Il y a un an'],[180,'Il y a six mois'],[90,'Il y a trois mois'],[30,'Il y a un mois'],[7,'Il y a une semaine']];
+  let a,k;for(const [d,l] of M){a=L.find(x=>ago(x)===d);if(a){k=l;break}}
+  if(!a){const c=L.filter(x=>ago(x)>=2&&x.rating>=8);if(c.length){a=c[U.hash(today)%c.length];k=`Il y a ${ago(a)} jours`}}
+  if(!a){S.hidden=true;return}S.hidden=false;
+  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,600)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}<a class="b3" href="${esc(U.amLink(a))}" target="_blank" rel="noopener">Le remettre</a></div>`;
+  U.palette(a).then(p=>{S.style.setProperty('--m1',p.dom);S.style.setProperty('--m2',p.acc)});$('memB').onclick=()=>U.album(a);
+}
+U.data.then(d=>{L=d.L;Q=d.Q;render();time();memory()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!rolling&&$('track'))$('track').style.transform=`translateX(${off(2)}px)`},200)});
+})();

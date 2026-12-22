@@ -1,0 +1,176 @@
+/* UZI · moteur : données, carnet perso, recherche, couleurs, hors ligne
+   Modes : origine = carnet du site (data/*.json) + ajouts faits sur cet appareil
+           mien    = carnet vierge, tout est dans ce navigateur
+           visite  = carnet du site en lecture seule */
+(()=>{
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const same=(a,b)=>nq(a.title)===nq(b.title)&&nq(a.artist)===nq(b.artist);
+const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const fdate=(s,y=true)=>{const d=pd(s);return `${d.getDate()===1?'1er':d.getDate()} ${MO[d.getMonth()]}${y?' '+d.getFullYear():''}`};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const fr=v=>String(v).replace('.',',');
+const names=s=>String(s||'').split(/\s*(?:,|&)\s*/).map(x=>x.trim()).filter(Boolean);
+
+/* ---------- mode ---------- */
+let mode=ls.get('uziMode',null);
+const known=()=>{try{return ['qpick','spinePal2','filPos3','mbSeen','icePending','sendDraft'].some(k=>localStorage.getItem(k)!==null)}catch(e){return false}};
+let welcome=false;
+if(!mode){if(!/github\.io$/.test(location.hostname)||known()){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
+
+/* ---------- pochettes ---------- */
+const thumb=(u,s=300)=>String(u||'').replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
+function gen(a){
+  const t=String(a.title||'?').toUpperCase(),h=hash(t)%360,w=[];let l='';
+  for(const x of t.split(/\s+/)){if((l+' '+x).trim().length>10&&l){w.push(l);l=x}else l=(l+' '+x).trim()}w.push(l);
+  const L=w.slice(0,4).map(x=>x.length>13?x.slice(0,12)+'…':x),fs=Math.min(96,820/Math.max(6,...L.map(x=>x.length)));
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600"><rect width="600" height="600" fill="hsl(${h},42%,30%)"/><circle cx="430" cy="170" r="250" fill="hsl(${(h+30)%360},52%,44%)"/>${L.map((x,k)=>`<text x="36" y="${560-(L.length-1-k)*fs*.98}" font-family="Archivo,Arial Black,Arial,sans-serif" font-weight="900" font-size="${fs}" letter-spacing="-2" fill="#f4f1ea">${esc(x)}</text>`).join('')}</svg>`);
+}
+// une pochette qui ne charge pas est remplacée par une pochette typographique
+addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||i.dataset.ko)return;i.dataset.ko=1;
+  const m=/^Pochette de (.+)$/.exec(i.alt||''),t=i.dataset.t||(m&&m[1])||i.closest('[aria-label],[title]')?.getAttribute('title')||i.closest('[aria-label]')?.getAttribute('aria-label')||coverTitle[i.getAttribute('src')]||'';i.src=gen({title:t||'—'})},true);
+const coverTitle={};
+const img=(a,s=300,x='')=>`<img src="${esc(a.cover?thumb(a.cover,s):gen(a))}" data-t="${esc(a.title)}" alt="" ${x}>`;
+
+/* ---------- couleurs d'une pochette ---------- */
+const PC={};
+function palette(a){
+  const k=a.cover||'';if(PC[k])return PC[k];
+  const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255,rgb=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
+  const hx=/^#([0-9a-f]{6})$/i.exec(a.accent||''),h=hash(a.title||'')%360;
+  const pack=(dom,acc)=>{const f=Math.min(1,.26/Math.max(lum(dom),.01));const d=dom.map(v=>v*f*.92+6);const la=lum(acc);const up=la<.5?acc.map(v=>v+(255-v)*Math.min(.6,(.5-la)*1.3)):acc;return{dom:rgb(d),acc:rgb(up),raw:rgb(acc)}};
+  const back=()=>{if(hx){const n=parseInt(hx[1],16),c=[n>>16,n>>8&255,n&255];return pack(c,c)}
+    const f=(n,l)=>{const q=(n+h/30)%12;return 255*(l-.45*Math.min(l,1-l)*Math.max(-1,Math.min(q-3,9-q,1)))};const c=[f(0,.45),f(8,.45),f(4,.45)];return pack(c,c)};
+  return PC[k]=new Promise(res=>{if(!k)return res(back());const im=new Image();im.dataset.ko=1;if(/^https?:/.test(k))im.crossOrigin='anonymous';
+    im.onload=()=>{try{const c=document.createElement('canvas'),n=40;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data,B={};let t=[0,0,0];
+      for(let i=0;i<d.length;i+=4){t[0]+=d[i];t[1]+=d[i+1];t[2]+=d[i+2];const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),s=mx?(mx-mn)/mx:0;if(s<.3||mx<60)continue;
+        const r=d[i],g=d[i+1],b=d[i+2];let hu=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;hu=Math.round(((hu*60+360)%360)/24);const o=B[hu]||(B[hu]=[0,0,0,0,0]);o[0]+=r;o[1]+=g;o[2]+=b;o[3]++;o[4]+=s*mx}
+      const N=n*n,b=Object.values(B).sort((p,q)=>q[4]-p[4])[0],av=t.map(v=>v/N);
+      const acc=b&&b[3]>N*.02?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[214,208,196];res(pack(b&&b[3]>N*.12?av.map((v,i)=>v*.5+acc[i]*.5):av,acc))}catch(e){res(back())}};
+    im.onerror=()=>res(back());im.src=thumb(k,200)});
+}
+
+/* ---------- recherche iTunes (JSONP) ---------- */
+let jn=0;
+function jsonp(url){return new Promise((ok,ko)=>{const n='uziCb'+(++jn),s=document.createElement('script');let t;const end=()=>{clearTimeout(t);s.remove();window[n]=()=>{}};
+  window[n]=d=>{end();ok(d)};s.onerror=()=>{end();ko(new Error('réseau'))};t=setTimeout(()=>{end();ko(new Error('délai'))},9000);s.src=url+'&callback='+n;document.head.appendChild(s)})}
+const big=u=>String(u||'').replace(/\/\d+x\d+bb\./,'/1000x1000bb.');
+async function search(q){
+  const d=await jsonp('https://itunes.apple.com/search?media=music&entity=album&country=fr&limit=20&term='+encodeURIComponent(q));
+  const seen=new Set();return(d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(r=>({id:r.collectionId,title:r.collectionName.replace(/ - (EP|Single)$/,''),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''})).filter(a=>{const k=nq(a.title+a.artist);if(seen.has(k))return false;seen.add(k);return true});
+}
+const appleId=a=>a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]||null;
+async function details(a){
+  const id=appleId(a);if(!id)throw new Error('sans lien');
+  const d=await jsonp(`https://itunes.apple.com/lookup?entity=song&limit=200&country=fr&id=${id}`),r=d.results||[],c=r.find(x=>x.wrapperType==='collection')||{},s=r.filter(x=>x.wrapperType==='track'&&x.kind==='song').sort((p,q)=>p.discNumber-q.discNumber||p.trackNumber-q.trackNumber);
+  const ms=s.reduce((t,x)=>t+(x.trackTimeMillis||0),0),sec=Math.round(ms/1000),rd=c.releaseDate?new Date(c.releaseDate):null;
+  const o={tracklist:s.map(x=>x.trackName)};
+  if(sec){o.minutes=Math.round(sec/60);o.duration=sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`}
+  if(rd){o.released=`${rd.getDate()} ${MO[rd.getMonth()]} ${rd.getFullYear()}`;o.year=a.year||rd.getFullYear()}
+  if(c.primaryGenreName)o.genre=c.primaryGenreName;
+  if(c.copyright)o.label=c.copyright.replace(/^[℗©\s]*(\d{4})?\s*/,'').split(/,|under exclusive/i)[0].trim().slice(0,60);
+  if(c.artworkUrl100&&!a.cover)o.cover=big(c.artworkUrl100);
+  if(c.artistId)o.artistId=c.artistId;
+  return o;
+}
+
+/* ---------- données ---------- */
+const net=window.fetch.bind(window);
+const getJ=(u,d)=>net(u,{cache:'no-store'}).then(r=>r.ok?r.json():d).catch(()=>d);
+let base=null;
+const loadBase=()=>base||(base=Promise.all([getJ('data/albums.json',null),getJ('data/queue.json',[]),getJ('data/feats.json',{}),getJ('data/artists.json',{})]).then(([L,Q,F,A])=>({ok:!!L,L:L||[],Q,F,A})));
+const featsOf=a=>(a.tracklist||[]).map(t=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)[)\]]/i.exec(t);return m?[t.replace(m[0],'').trim(),names(m[1])]:null}).filter(Boolean);
+async function compose(){
+  const b=await loadBase();let L,Q,F={...b.F},A={...b.A};
+  if(mode==='mien'){L=ls.get('uziAlbums',[]);Q=ls.get('uziQueue',[]);F={}}
+  else if(mode==='visite'){L=b.L;Q=b.Q}
+  else{
+    let P=ls.get('icePending',[]);
+    if(b.ok){const left=P.filter(p=>!b.L.some(x=>same(x,p)));if(left.length!==P.length){ls.set('icePending',left);P=left}}
+    const re=ls.get('uziRe',[]),add=ls.get('uziQAdd',[]),del=ls.get('uziQDel',[]);
+    L=[...b.L,...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
+    Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!b.Q.some(y=>same(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
+  }
+  L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
+  if(mode!=='visite')[...L,...Q].forEach(a=>{if(a.artistId&&!A[a.artist])A[a.artist]=a.artistId});
+  [...L,...Q].forEach(a=>{if(a.cover){coverTitle[a.cover]=a.title}});
+  return{L,Q,F,A,ok:b.ok||mode==='mien'};
+}
+const data=compose();
+// les modules lisent data/*.json : on leur sert le carnet composé
+window.fetch=function(input,init){
+  const u=typeof input==='string'?input:(input&&input.url)||'',m=/data\/(albums|queue|feats|artists)\.json/.exec(u);
+  if(!m)return net(input,init);
+  return data.then(d=>new Response(JSON.stringify(d[{albums:'L',queue:'Q',feats:'F',artists:'A'}[m[1]]]),{status:200,headers:{'Content-Type':'application/json'}}));
+};
+/* écritures */
+const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{})});
+const K=()=>mode==='mien'?'uziAlbums':'icePending';
+const write=(k,v)=>{if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
+const db={
+  local:a=>mode==='mien'||ls.get('icePending',[]).some(x=>same(x,a)),
+  listen(a){
+    const e={date:a.date,released:'',label:'',duration:'',origin:'',tracklist:[],genre:'',...a,rating:a.rating==null?null:a.rating,cover:a.cover||''};delete e.id;delete e.re;
+    if(mode==='origine'){e.pending=true;e.sentAt=Date.now();e.producers=e.producers||'À compléter'}
+    const L=ls.get(K(),[]).filter(x=>!same(x,e));write(K(),[...L,e]);
+    if(mode==='mien')write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,e)));
+  },
+  edit(a,p){write(K(),ls.get(K(),[]).map(x=>same(x,a)?{...x,...p,sent:false}:x))},
+  remove(a){write(K(),ls.get(K(),[]).filter(x=>!same(x,a)))},
+  again(a,p){
+    if(db.local(a))return write(K(),ls.get(K(),[]).map(x=>same(x,a)?{...x,re:[...(x.re||[]),p],sent:false}:x));
+    write('uziRe',[...ls.get('uziRe',[]),{title:a.title,artist:a.artist,...p}]);
+  },
+  queue(a){a=clean(a);if(mode==='mien')return write('uziQueue',[...ls.get('uziQueue',[]).filter(x=>!same(x,a)),a]);
+    write('uziQDel',ls.get('uziQDel',[]).filter(x=>!same(x,a)));write('uziQAdd',[...ls.get('uziQAdd',[]).filter(x=>!same(x,a)),a])},
+  unqueue(a){if(mode==='mien')return write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,a)));
+    const add=ls.get('uziQAdd',[]);if(add.some(x=>same(x,a)))write('uziQAdd',add.filter(x=>!same(x,a)));else write('uziQDel',[...ls.get('uziQDel',[]),{title:a.title,artist:a.artist}])}
+};
+/* message pour Claude : tout ce qui n'est que sur cet appareil (carnet d'origine) */
+function changes(all){const f=x=>all||!x.sent;return{P:ls.get('icePending',[]).filter(f),R:ls.get('uziRe',[]).filter(f),A:ls.get('uziQAdd',[]).filter(f),D:ls.get('uziQDel',[]).filter(f)}}
+function message(){
+  const c=changes(),o=['UZI · mes changements'],lk=a=>a.apple?' · '+a.apple:'';
+  c.P.forEach(a=>{o.push('',`Album écouté : ${a.title} — ${a.artist}${a.year?` (${a.year})`:''}${lk(a)}`,`Écouté le : ${fdate(a.date)}`,`Note : ${a.rating==null?'pas noté':fr(a.rating)+'/10'}`);if(a.fav_track)o.push('Son préféré : '+a.fav_track);if(a.note)o.push('Mon avis : '+a.note);(a.re||[]).forEach(r=>o.push(`Réécouté le ${fdate(r.date)} : ${r.rating==null?'pas noté':fr(r.rating)+'/10'}${r.note?' · '+r.note:''}`))});
+  if(c.R.length)o.push('','Réécoutes :',...c.R.map(r=>`- ${r.title} — ${r.artist}, le ${fdate(r.date)} : ${r.rating==null?'pas noté':fr(r.rating)+'/10'}${r.fav_track?' · son préféré : '+r.fav_track:''}${r.note?' · '+r.note:''}`));
+  if(c.A.length)o.push('','Nouveaux albums à écouter :',...c.A.map(a=>`- ${a.title} — ${a.artist}${a.year?` (${a.year})`:''}${lk(a)}`));
+  if(c.D.length)o.push('','À retirer de la pile :',...c.D.map(a=>`- ${a.title} — ${a.artist}`));
+  return o.join('\n');
+}
+function markSent(){for(const k of['icePending','uziRe','uziQAdd','uziQDel'])ls.set(k,ls.get(k,[]).map(x=>({...x,sent:true})))}
+
+/* ---------- petits outils d'interface ---------- */
+let tt;function toast(a,b){const t=document.getElementById('toast');if(!t)return;t.innerHTML=`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+function reload(a,b,tab){try{sessionStorage.setItem('uziNext',JSON.stringify({a,b,tab}))}catch(e){}location.reload()}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();return ok}}
+const stack=[];
+function sheet(html,cls=''){
+  const o=document.createElement('div');o.className='ov '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML=`<div class="ovc" tabindex="-1">${html}</div>`;document.body.appendChild(o);const last=document.activeElement;
+  const close=()=>{const i=stack.indexOf(o);if(i<0)return;stack.splice(i,1);o.classList.remove('show');if(!stack.length)document.documentElement.classList.remove('lock');setTimeout(()=>o.remove(),260);o.onclose&&o.onclose();try{last&&last.focus({preventScroll:true})}catch(e){}};
+  o.close=close;stack.push(o);document.documentElement.classList.add('lock');
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))close()});
+  o.firstChild.focus({preventScroll:true});requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('show')));return o;
+}
+addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.length-1];
+  if(e.key==='Escape'){e.stopImmediatePropagation();o.close()}
+  if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a[href],input,textarea,select,summary')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||a===o.firstChild)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}},true);
+const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
+
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,details,appleId,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
+  get mode(){return mode},setMode(m){mode=m;ls.set('uziMode',m)},get open(){return stack.length},
+  name:()=>ls.get('uziName',''),
+  pick(){const p=ls.get('qpick',null);return p&&p.date===dkey()?p:null},setPick(a){ls.set('qpick',{date:dkey(),title:a.title,artist:a.artist})}};
+
+/* un nouveau jour : l'accueil repart à zéro */
+const day=dkey();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dkey()!==day&&!stack.length)location.reload()});
+if(mode!=='visite'&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+/* hors ligne */
+if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function off(){let b=document.getElementById('offl');if(!navigator.onLine){if(!b){b=document.createElement('div');b.id='offl';b.textContent='Hors ligne, ton carnet reste là';document.body.appendChild(b)}}else if(b)b.remove()}
+addEventListener('online',off);addEventListener('offline',off);addEventListener('DOMContentLoaded',off);
+})();

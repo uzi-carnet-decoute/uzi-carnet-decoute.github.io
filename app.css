@@ -28,7 +28,7 @@ footer{display:none}
 
 /* le fil dans son onglet */
 body.tfil #fil{bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
-body.tfil #fx{display:none}
+
 body.tfil .fzoom{bottom:18px}
 body.tfil .fleg{bottom:20px}
 body.tfil .fsheet{padding-bottom:20px}

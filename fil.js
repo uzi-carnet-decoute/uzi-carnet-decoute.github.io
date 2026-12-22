@@ -154,13 +154,13 @@ function sheetNode(n){
   const h=`<div class="sk">${n.main?'Artiste':'Invité'}</div><h4>${esc(n.name)}</h4><p class="ss">${sub.join(' · ')}</p>`;let m='';
   $('fsheet')._act=`<a class="fam" id="fam" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V4l7-1.5v8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.3" cy="12.5" r="1.9" fill="currentColor"/><circle cx="11.3" cy="11" r="1.9" fill="currentColor"/></svg>Apple Music</a>`;
   if(es.length)m+=`<div class="fsec">Relié à</div><div class="fchips">${es.map(x=>`<button data-e="${EDGES().indexOf(x.e)}" class="${x.o.main?'main':''}">${esc(x.o.name)}${x.e.p.length>1?`<b>×${x.e.p.length}</b>`:''}</button>`).join('')}</div>`;
-  if(own.length)m+=`<div class="fsec">Dans ton carnet</div><ul class="fpl">${own.sort((a,b)=>(b.year||0)-(a.year||0)).map(a=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${a.cover?`<img src="${esc(a.cover)}" alt="" loading="lazy">`:''}</div><div><b>${esc(a.title)}</b><small>${esc(a.year||'')}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(a))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
+  if(own.length)m+=`<div class="fsec">Dans ton carnet</div><ul class="fpl">${own.sort((a,b)=>(b.year||0)-(a.year||0)).map(a=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${a.cover?`<img src="${esc(UZI.thumb(a.cover,150))}" data-t="${esc(a.title)}" alt="" loading="lazy">`:''}</div><div><b>${esc(a.title)}</b><small>${esc(a.year||'')}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(a))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
   openSheet(h,m,es.length?`${es.length} connexion${es.length>1?'s':''}`:'Détails');artistLink(n,$('fam'));
   $('fsheet').querySelectorAll('.fchips button').forEach(b=>b.onclick=()=>selectEdge(EDGES()[+b.dataset.e]));
 }
 function sheetEdge(e){
   const ps=[...e.p].sort((x,y)=>(y.al.year||0)-(x.al.year||0));
-  const h=`<div class="sk">${ps.length} projet${ps.length>1?'s':''} ensemble</div><h4><span data-n="a">${esc(e.a.name)}</span><em>×</em><span data-n="b">${esc(e.b.name)}</span></h4><p class="ss">Touche un nom pour suivre ses fils.</p>`,m=`<ul class="fpl">${ps.map(p=>`<li class="${p.al.ok?'ok':'no'}"><div class="cv">${p.al.cover?`<img src="${esc(p.al.cover)}" alt="" loading="lazy">`:''}</div><div><b>${esc(p.t)}</b><small>${p.k==='album'?'Album':'Son · '+esc(p.al.title)} · ${esc(p.al.year||'')}</small><div class="row">${p.al.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(p.al))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
+  const h=`<div class="sk">${ps.length} projet${ps.length>1?'s':''} ensemble</div><h4><span data-n="a">${esc(e.a.name)}</span><em>×</em><span data-n="b">${esc(e.b.name)}</span></h4><p class="ss">Touche un nom pour suivre ses fils.</p>`,m=`<ul class="fpl">${ps.map(p=>`<li class="${p.al.ok?'ok':'no'}"><div class="cv">${p.al.cover?`<img src="${esc(UZI.thumb(p.al.cover,150))}" data-t="${esc(p.al.title)}" alt="" loading="lazy">`:''}</div><div><b>${esc(p.t)}</b><small>${p.k==='album'?'Album':'Son · '+esc(p.al.title)} · ${esc(p.al.year||'')}</small><div class="row">${p.al.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(amLink(p.al))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`).join('')}</ul>`;
   openSheet(h,m,`Voir ${ps.length>1?'les '+ps.length+' projets':'le projet'}`);
   $('fsheet').querySelectorAll('h4 span').forEach(s=>{s.style.cursor='pointer';s.onclick=()=>selectNode(s.dataset.n==='a'?e.a:e.b)});
 }
@@ -258,7 +258,7 @@ function gold(){today(G);
 function open(){
   const F=$('fil');
   if(!built){built=true;svg=$('filsvg');render(svg,G,true);camEl=svg.querySelector('.cam');gestures();search();
-    $('fx').onclick=close;$('fzin').onclick=()=>zoomBy(1.4);$('fzout').onclick=()=>zoomBy(1/1.4);$('fzfit').onclick=()=>{clear();fitAll(600)};
+    $('fzin').onclick=()=>zoomBy(1.4);$('fzout').onclick=()=>zoomBy(1/1.4);$('fzfit').onclick=()=>{clear();fitAll(600)};
     document.querySelectorAll('.fseg button').forEach(b=>b.onclick=()=>{if(mode===b.dataset.m)return;stopAnim();clear();setMode(b.dataset.m);fitAll(600)});
     $('frep').onclick=replay;$('fgold').onclick=()=>{if(sel&&sel.t==='g'){clear();return}clear();sel={t:'g'};svg.classList.add('sel');svg.querySelectorAll('.fs-n.gd,.fs-e.gd').forEach(el=>{el.classList.add('on');el.parentNode.appendChild(el)});$('fgold').classList.add('act');const l=[...G.gold.n].filter(n=>G.vn.has(n));if(l.length)fitNodes(l,700)};
     addEventListener('keydown',e=>{if(e.key==='Escape'&&F.classList.contains('on')&&document.activeElement!==$('fsq')){sel?clear():close()}});
@@ -271,35 +271,4 @@ function close(){$('fil').classList.remove('on');document.documentElement.style.
 
 Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/feats.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({})),fetch('data/artists.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))])
 .then(([L,P,F,A])=>{for(const k in A)ART[k.toLowerCase().replace(/\s+/g,' ').trim()]=A[k];G=build(L,P,F);if(!G.nodes.length)return;layout(G);today(G);visible(G,'all');preview();if(pend){pend=false;open()}});
-})();
-
-/* ---------- fil rouge de l'accueil ---------- */
-(()=>{
-  const svg=document.getElementById('thread'),p=document.getElementById('thp'),dot=document.getElementById('thd'),btn=document.getElementById('tofil'),dest=document.getElementById('filsec');
-  if(!svg||!btn||!dest)return;
-  let L=0,y0=0,y1=0,raf=0;
-  function geom(){
-    const W=document.documentElement.clientWidth,H=document.documentElement.scrollHeight,sy=scrollY;
-    svg.setAttribute('width',W);svg.setAttribute('height',H);svg.style.width=W+'px';svg.style.height=H+'px';
-    const b=btn.getBoundingClientRect(),pr=dest.querySelector('.filprev').getBoundingClientRect();
-    const bx=b.left+14,by=b.top+sy+b.height/2;
-    const mg=(W-1240)/2;const gx=mg>24?W-mg/2:W-9;
-    const ex=pr.right-18,ey=pr.top+sy+16;
-    let d=`M${bx} ${by} C${bx+20} ${by+70} ${gx} ${by+40} ${gx} ${by+150}`;
-    let y=by+150,k=0;const step=520;
-    while(y+step<ey-260){const sway=(k%2?-1:1)*(W<600?5:9);d+=` S${gx+sway} ${y+step*.6} ${gx} ${y+step}`;y+=step;k++}
-    d+=` S${gx} ${ey-120} ${ex} ${ey}`;
-    p.setAttribute('d',d);L=p.getTotalLength();p.style.strokeDasharray=L;y0=by;y1=ey;
-    dot.setAttribute('cx',ex);dot.setAttribute('cy',ey);
-    draw();
-  }
-  function draw(){
-    const lim=scrollY+innerHeight*.85;let t=(lim-y0)/(y1-y0);t=Math.max(.06,Math.min(1,t));
-    p.style.strokeDashoffset=L*(1-t);dot.classList.toggle('on',t>=1);
-  }
-  addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)},{passive:true});
-  let rt;const re=()=>{clearTimeout(rt);rt=setTimeout(geom,120)};
-  addEventListener('resize',re);if('ResizeObserver' in window)new ResizeObserver(re).observe(document.body);
-  addEventListener('load',geom);setTimeout(geom,600);
-  btn.addEventListener('click',e=>{e.preventDefault();dest.scrollIntoView({behavior:'smooth',block:'start'})});
 })();

@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ICE · Carnet d'écoutes</title>
-<meta name="claude:search" content="Un carnet d'écoutes personnel : un album écouté par jour, archivé sous forme de badge d'identification vintage glissé dans une pochette plastique transparente qui se balance et se retourne. Les couleurs de la page suivent la pochette du jour. Calendrier mensuel, récap façon Wrapped (artistes, genres, notes, séries) et archives en polaroïds, comme un journal musical.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UZI</title>
+<meta name="claude:search" content="Carnet d'écoutes personnel : on tire un album par jour dans sa pile, on l'écoute en entier dans une bulle plein écran, puis on le note. Badges, calendrier, étagère de vinyles, mur, époques, pages artistes, récap et progression. Journal musical façon Letterboxd des albums, en français, grandes capitales et couleurs tirées des pochettes.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="uzi-180.png">
+<link rel="icon" href="uzi-192.png">
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ICE">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="UZI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e6e4df,#141414);--ink:light-dark(#111,#f1efe8);--mute:light-dark(#6b6862,#9b978e);--line:light-dark(#11111126,#ffffff24);--paper:#f1ece1;--acc:#6fcf97;--dom:#2a2a2a;--hink:#f4f1ea}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,106 +33,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
 .mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1797875294">
-<link rel="stylesheet" href="arch.css?v=1797875294">
-<link rel="stylesheet" href="mur.css?v=1797875294">
-<link rel="stylesheet" href="fil.css?v=1797875294">
+<link rel="stylesheet" href="app.css?v=1797939371">
+<link rel="stylesheet" href="arch.css?v=1797939371">
+<link rel="stylesheet" href="mur.css?v=1797939371">
+<link rel="stylesheet" href="fil.css?v=1797939371">
+<link rel="stylesheet" href="uzi.css?v=1797939371">
 </head>
 <body>
 
-<style>
-header{border-bottom:2px solid var(--ink)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px;padding-top:28px;padding-bottom:18px}
-header h1{font-size:clamp(46px,11vw,104px);margin:0}
-header p{margin:8px 0 0;font-size:14px;line-height:1.35}
-.stats{display:flex;gap:22px}
-.stats div{text-align:right}
-.stats b{display:block;font:900 clamp(30px,6vw,46px)/1 Archivo,sans-serif;letter-spacing:-.04em}
-.stats span{font-size:13px;color:var(--mute)}
-.ice{display:inline-block;font:900 15px/1 Archivo,sans-serif;letter-spacing:.18em;padding:5px 6px 4px 9px;border:2px solid #c8281e;color:#c8281e;transform:rotate(-3deg);margin-bottom:10px}
-</style>
 <div class="view on" data-v="today">
-<header><div class="wrap">
-  <div>
-    <span class="ice">ICE</span>
-    <h1 class="big">Carnet<br>d'écoutes.</h1>
-    <p>Un album par jour. Du premier au dernier titre.</p>
-  </div>
-  <div class="stats">
-    <div><b id="sN">–</b><span>écoutes</span></div>
-    <div><b id="sS">–</b><span>jours d'affilée</span></div>
-    <div><b id="sM">–</b><span>minutes</span></div>
-  </div>
-</div></header>
-
-<style>
-.queue{padding:30px 0 34px;border-bottom:2px solid var(--ink)}
-.qhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-.qhead h2{font-size:clamp(38px,9vw,64px);margin:0}
-.qhead p{margin:0;font-size:14px;color:var(--mute)}
-.reel{position:relative;margin:22px 0 0;height:calc(var(--t) + 34px);--t:min(38vw,170px);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-.track{position:absolute;left:0;top:17px;display:flex;gap:12px;will-change:transform}
-.tile{flex:none;width:var(--t);height:var(--t);position:relative;background:#111;box-shadow:0 8px 18px #0003;transition:transform .5s cubic-bezier(.2,1.4,.4,1),filter .5s}
-.tile img{width:100%;height:100%;object-fit:cover;display:block}
-.tile.gen{display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:#f1ece1}
-.tile.gen b{font:900 clamp(15px,4vw,21px)/.95 Archivo,sans-serif;letter-spacing:-.04em;text-transform:uppercase;overflow-wrap:anywhere}
-.tile.gen span{font-size:12px;opacity:.85}
-.reel.done .tile{filter:brightness(.45) saturate(.6)}
-.reel.done .tile.win{filter:none;transform:scale(1.08);z-index:2}
-.needle{position:absolute;left:50%;top:0;bottom:0;width:0;z-index:3;pointer-events:none}
-.needle::before,.needle::after{content:"";position:absolute;left:-9px;border:9px solid transparent}
-.needle::before{top:0;border-top:13px solid #c8102e}
-.needle::after{bottom:0;border-bottom:13px solid #c8102e}
-.needle i{position:absolute;left:-1px;top:12px;bottom:12px;width:2px;background:#c8102e;opacity:.55}
-.reel.done .needle i{opacity:0}
-.qctl{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px}
-.roll{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 28px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font:900 17px/1 Archivo,sans-serif;letter-spacing:-.01em;text-transform:uppercase;box-shadow:0 8px 18px #0003;transition:transform .15s}
-.roll:active{transform:scale(.97)}
-.roll:disabled{opacity:.4;cursor:default}
-.roll .vin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#c8102e 0 26%,transparent 27%),repeating-radial-gradient(circle,currentColor 0 1px,transparent 1px 3px);opacity:.9}
-.roll.spin .vin{animation:turn .6s linear infinite}
-.roll.sm{min-height:44px;padding:0 18px;font-size:13px;background:none;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
-.pick{text-align:center;min-height:0}
-.qctl.has .pick{order:-1;margin-bottom:4px}
-.pick .k{display:inline-block;font:700 12px/1 "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid #c8102e;color:#c8102e;padding:6px 9px;transform:rotate(-3deg);margin-bottom:10px}
-.pick b{display:block;font:900 clamp(26px,7vw,42px)/.95 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase}
-.pick span{display:block;font-size:15px;margin-top:6px}
-.pick a{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--bg);text-decoration:none;font:700 13px/1 "Courier Prime",monospace;letter-spacing:.05em;text-transform:uppercase}
-.pick.in{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
-.pile{margin-top:24px}
-.pile summary{cursor:pointer;font-size:14px;list-style:none;text-align:center;color:var(--mute);min-height:44px;display:flex;align-items:center;justify-content:center}
-.pile summary::-webkit-details-marker{display:none}
-.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:8px}
-.pg div{aspect-ratio:1;--t:100%}
-.pg .tile{width:100%;height:100%;box-shadow:none}
-.pg .tile.gen{padding:6px}.pg .tile.gen b{font-size:11px}.pg .tile.gen span{display:none}
-.qempty{text-align:center;margin:22px auto 0;max-width:420px;border:2px dashed var(--line);padding:26px 18px;font-size:14px;color:var(--mute)}
-@keyframes turn{to{transform:rotate(360deg)}}
-.time{margin-top:28px;border-top:2px dashed var(--line);padding-top:22px;text-align:center}
-.time h3{margin:0;font:900 clamp(26px,7vw,38px)/.95 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase}
-.time p.s{margin:6px 0 0;font-size:14px;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
-.chips button{min-width:48px;min-height:44px;padding:0 8px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 15px/1 "Courier Prime",monospace;cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.chips button:active{transform:scale(.95)}
-.fit{margin-top:18px;text-align:left}
-.fit .k{display:block;width:max-content;margin:0 auto 14px;font:700 12px/1 "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;border:2px solid #c8102e;color:#c8102e;padding:6px 9px;transform:rotate(-2deg)}
-.fit a.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:64px}
-.fit a.row:first-of-type{border-top:1px solid var(--line)}
-.fit .row .tile{--t:64px;box-shadow:0 4px 10px #0003}
-.fit .row .tile.gen{padding:5px}.fit .row .tile.gen b{font-size:9px}.fit .row .tile.gen span{display:none}
-.fit .row b{display:block;font:900 17px/1 Archivo,sans-serif;letter-spacing:-.03em;text-transform:uppercase;overflow-wrap:anywhere}
-.fit .row span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
-.fit .row em{font:700 15px/1 "Courier Prime",monospace;font-style:normal;white-space:nowrap}
-.fit .row em small{display:block;font-size:11px;color:var(--mute);margin-top:4px;text-align:right}
-.fit .more{display:flex;margin:14px auto 0;min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--ink);background:none;color:var(--ink);font:700 13px/1 "Courier Prime",monospace;letter-spacing:.05em;text-transform:uppercase;align-items:center;cursor:pointer}
-.fit .none{text-align:center;font-size:14px;color:var(--mute);border:2px dashed var(--line);padding:18px}
-</style>
-<section class="queue" id="queue"><div class="wrap">
-  <div class="qhead"><h2 class="big">À écouter.</h2><p id="qcount"></p></div>
-  <div id="qbody"></div>
-</div></section>
+<section class="hero0"><div class="htop"><span class="uzi">UZI</span><span class="serie"><b id="sS">–</b> <span id="sSl">jours d'affilée</span></span><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+<div id="home" class="home" aria-live="polite"></div></section>
+<section class="band0" id="timeS" hidden><div class="wrap"><h2>J'ai <span>…</span> minutes</h2><div class="mins" id="mins" role="group" aria-label="Minutes disponibles"></div><div id="fit" aria-live="polite"></div></div></section>
+<section class="mem" id="memS" hidden><div class="wrap"><h2>Retrouvailles</h2><div class="memg" id="mem"></div></div></section>
+<span hidden><b id="sN"></b><b id="sM"></b></span>
 
 <style>
 .stage{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%),var(--dom);color:var(--hink);transition:background-color .8s,color .8s}
@@ -202,6 +116,7 @@ header p{margin:8px 0 0;font-size:14px;line-height:1.35}
 <section class="hero" id="hero">
   <div id="badge" class="badge"><p class="empty">Chargement du carnet…</p></div>
   <p class="hint">Touche le badge pour le retourner.</p>
+  <div class="bacts" id="bacts"></div>
   <div class="nav">
     <button id="prev" aria-label="Écoute précédente">←</button>
     <span id="pos"></span>
@@ -212,7 +127,7 @@ header p{margin:8px 0 0;font-size:14px;line-height:1.35}
 
 </div>
 <div class="view" data-v="carnet">
-<div class="vhead"><div class="wrap"><div><span class="ice">ICE</span><h1 class="big">Carnet.</h1></div><p id="vcS"></p></div></div>
+<div class="vh"><div class="wrap"><h1>Carnet.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><p id="vcS"></p></div></div>
 <style>
 .band{background:var(--ink);color:var(--bg);padding:40px 0 46px}
 .band h3,.sec h3{font-size:clamp(34px,7vw,56px);margin:0}
@@ -360,10 +275,19 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
   <div class="mb" id="mb"></div>
 </section>
 </div>
+<div class="view" data-v="explore">
+<div class="vh"><div class="wrap"><h1>Fouille.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></div>
+<div class="wrap exs"><input id="exQ" type="search" placeholder="Dans ta pile et ton carnet" aria-label="Chercher dans ta pile et ton carnet" autocomplete="off"><button class="b1" id="exAdd">Ajouter</button></div>
+<section class="zone" id="exZ"></section>
+<section class="wrap epo" id="exE"></section>
+<div class="wrap"><button class="fildoor" id="exFil"><svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M20 30Q90 80 150 40T300 70M150 40Q170 90 230 100M20 30Q50 90 90 100M230 100L300 70M90 100Q160 110 230 100"/><g><rect x="6" y="14" width="28" height="34"/><rect x="134" y="22" width="32" height="38"/><rect x="286" y="54" width="28" height="34"/><rect x="216" y="82" width="28" height="34"/><rect x="77" y="82" width="26" height="32"/></g></svg><span><b>Le fil</b>Qui a fait un son avec qui, sur un seul mur.</span></button></div>
+<section class="wrap"><div class="exm" id="exM"></div><p class="exc" id="exC" aria-live="polite"></p><div class="gr" id="exL"></div><button class="b2 ink w" id="exP" hidden>Voir la suite</button></section>
+</div>
 <div class="view" data-v="recap">
-<div class="vhead"><div class="wrap"><div><span class="ice">ICE</span><h1 class="big">Récap.</h1></div><p id="vrS"></p></div></div>
+<div class="vh"><div class="wrap"><h1 id="moT">Ma trace.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><p id="vrS" hidden></p></div></div>
+<section class="trav"><div class="wrap"><p class="trn"><b id="trN">0</b><span id="trT"></span></p><div class="trd" id="trD" role="img"></div><ul id="trL"></ul></div></section>
 <section class="wrap sec" id="recap" style="border-top:2px solid var(--ink)">
-  <h3 class="big">Récap.</h3>
+  <h3 class="big rc">Le relevé.</h3>
   <div class="tabs" role="group" aria-label="Période">
     <button data-p="m" aria-pressed="true">Ce mois</button>
     <button data-p="y" aria-pressed="false">Cette année</button>
@@ -371,7 +295,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
   </div>
   <div class="tk" id="kpis"></div>
   <div class="cols">
-    <div class="poster"><p class="pt"><span>Carnet d'écoutes présente</span><span id="pP"></span></p><h4 class="big">Line-up.</h4><div class="lu" id="rA"></div><p class="pb"><span id="pC"></span><span>Entrée libre · Tous les jours dès 07:00</span></p></div>
+    <div class="poster"><p class="pt"><span>UZI présente</span><span id="pP"></span></p><h4 class="big">Line-up.</h4><div class="lu" id="rA"></div><p class="pb"><span id="pC"></span><span>Entrée libre</span></p></div>
     <div style="grid-column:1/-1"><h4>Classement</h4><div id="rB"></div></div>
   </div>
 </section>
@@ -383,18 +307,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="fleg"><b id="filstat"></b><i></i>écouté<br><i class="p"></i>dans ta pile</div>
 <div class="fzoom"><button id="fzin" aria-label="Zoomer">+</button><button id="fzout" aria-label="Dézoomer">−</button><button class="fit" id="fzfit" aria-label="Recentrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg></button></div>
 <div class="fsheet" id="fsheet"></div></div>
-<div class="tabbar"><nav aria-label="Navigation">
-<button class="tab" data-t="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5a8.5 8.5 0 0 1 6 2.5"/></svg><span>Aujourd'hui</span></button>
-<button class="tab" data-t="carnet" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1"/><rect x="13.5" y="3.5" width="7" height="8" rx="1"/><rect x="3.5" y="14" width="7" height="6.5" rx="1"/><rect x="13.5" y="14" width="7" height="6.5" rx="1"/></svg><span>Carnet</span></button>
-<button class="send" id="sendbtn" aria-label="Envoyer mon écoute à Claude"><span class="bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z" fill="currentColor" fill-opacity=".18"/></svg></span><span>Envoyer</span></button>
-<button class="tab" data-t="fil" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.4" fill="currentColor"/><circle cx="18" cy="9" r="2.4" fill="currentColor"/><circle cx="10" cy="19" r="2.4" fill="currentColor"/><path d="M6 6c4 3 8 2 12 3M18 9c-2 4-5 7-8 10M6 6c0 5 1 9 4 13"/></svg><span>Le fil</span></button>
-<button class="tab" data-t="recap" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span>Récap</span></button>
-</nav></div>
-<div id="send" role="dialog" aria-modal="true" aria-label="Envoyer à Claude"><div class="sc" id="scard"></div></div>
+<div class="tabbar"><nav aria-label="Navigation"><button class="tab" data-t="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2" class="f"/></svg><span>Aujourd'hui</span></button><button class="tab" data-t="carnet" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 4v16M17 4.5l3 15"/></svg><span>Carnet</span></button><button class="send" id="sendbtn" aria-label="Noter une écoute"><span class="bt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Noter</span></button><button class="tab" data-t="explore" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Fouille</span></button><button class="tab" data-t="recap" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2" class="f"/><circle cx="10" cy="13.5" r="2" class="f"/><circle cx="14" cy="9.5" r="2"/><circle cx="19" cy="5" r="2"/></svg><span>Moi</span></button></nav></div>
 <div class="toast" id="toast" role="status"></div>
-<footer><div class="wrap"><span>07:00 — lance un album. 17:00 — envoie la pochette à Claude.</span><span id="upd"></span></div></footer>
+<span id="upd" hidden></span>
 
-<script src="ice.js?v=1797875294"></script>
+<script src="uzi.js?v=1797939371"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -411,7 +328,7 @@ let A=[],i=0,cm,per='m';
 const pal={};
 function colors(a){
   if(pal[a.cover])return Promise.resolve(pal[a.cover]);
-  return new Promise(res=>{const im=new Image();im.onload=()=>{try{
+  return new Promise(res=>{const im=new Image();im.dataset.ko=1;if(/^https?:/.test(a.cover))im.crossOrigin='anonymous';im.onload=()=>{try{
     const c=document.createElement('canvas'),n=48;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);
     const d=x.getImageData(0,0,n,n).data,B={};let tr=0,tg=0,tb=0;
     for(let k=0;k<d.length;k+=4){const r=d[k]/255,g=d[k+1]/255,b=d[k+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));
@@ -428,7 +345,7 @@ function colors(a){
     const rgb=c=>`rgb(${c.map(v=>Math.round(Math.min(255,v))).join(',')})`;
     const out={dom:rgb(dom),acc:acc?rgb(acc):(a.accent||'#6fcf97'),ink:'#f4f1ea'};
     if(acc){const L=lum(acc);out.stamp=L>.62?rgb(acc.map(v=>v*.6)):rgb(acc)}else out.stamp='#151515';
-    pal[a.cover]=out;res(out)}catch(e){res(null)}};im.onerror=()=>res(null);im.src=a.cover});
+    pal[a.cover]=out;res(out)}catch(e){res(null)}};im.onerror=()=>UZI.palette(a).then(p=>res({dom:p.dom,acc:p.acc,ink:'#f4f1ea'}));im.src=UZI.thumb(a.cover,200)});
 }
 function paint(a){colors(a).then(p=>{if(A[i]!==a)return;
   root.setProperty('--acc',p?.acc||a.accent||'#6fcf97');root.setProperty('--dom',p?.dom||'#2a2a2a');root.setProperty('--hink',p?.ink||'#f4f1ea');
@@ -454,16 +371,16 @@ function badge(a,n){
   const front=`<div class="sleeve front">${holes}<article class="card">
     <div class="top"><h2 class="big">Album<br>du jour.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
-    <p class="sub">${esc(a.title)}<br>${esc(a.artist)} — ${esc(a.year)}</p>
-    <div class="photo"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.fav?'<div class="fav">★ Album de l\'année</div>':''}${a.pending?'<div class="wait">En attente<small>Claude complète la fiche</small></div>':''}<div class="stamp">ÉCOUTÉ<b>${esc(fdate(a.date).replace(/ \d{4}$/,''))}</b></div></div>
+    <p class="sub">${esc(a.title)}<br>${esc(a.artist)}${a.year?`, ${esc(a.year)}`:''}</p>
+    <div class="photo"><img src="${esc(a.cover||UZI.gen(a))}" alt="Pochette de ${esc(a.title)}">${a.fav?'<div class="fav">★ Album de l\'année</div>':''}<div class="stamp">ÉCOUTÉ<b>${esc(fdate(a.date).replace(/ \d{4}$/,''))}</b></div></div>
     <div class="rows">
       ${row('Artiste',esc(a.artist)+(a.origin?` <small>· ${esc(a.origin)}</small>`:''))}
       ${row('Sortie',esc(a.released)+(a.label?` <small>· ${esc(a.label)}</small>`:''))}
       ${row('Durée',esc(dur(a.duration))+(nt?` <small>· ${nt} titres</small>`:''))}
       ${row('Genre',esc(a.genre))}
       ${a.fav_track?row('Coup de cœur',circ(esc(a.fav_track))):''}
-      ${row('Prods',`<small>${esc(a.producers)}</small>`)}
-      ${row('À savoir',`<div class="about">${esc(a.about)}</div>`)}
+      ${a.producers?row('Prods',`<small>${esc(a.producers)}</small>`):''}
+      ${a.about?`<div class="row wide"><span>À savoir</span><div class="hand about">${esc(a.about)}</div></div>`:''}
     </div>
     <a class="listen" href="${esc(apple(a))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5.2l12-2.7v12.8a2.5 2.5 0 1 1-2-2.45V7.1l-8 1.8z"/></svg>Écouter sur Apple Music</a>
     <div class="foot"><span class="big">Played.</span><div class="bars">${bars(a.date+a.title)}</div></div>
@@ -474,6 +391,7 @@ function badge(a,n){
     <p class="sub">Écouté un ${wd}<br>${esc(fdate(a.date))}</p>
     <div class="row" style="grid-template-columns:7.2em minmax(0,1fr)"><span>Ma note</span><div class="score">${a.rating!=null?`<b>${esc(String(a.rating).replace('.',','))}</b><span class="hand">/ 10</span>`:'<span class="hand">à noter…</span>'}</div></div>
     ${a.note?row('Mon avis',`<div class="about">${esc(a.note)}</div>`):''}
+    ${(a.re||[]).map(r=>row('Réécouté',`<div class="about">${esc(fdate(r.date))}${r.rating!=null?` · ${esc(String(r.rating).replace('.',','))}/10`:''}${r.note?`<br>${esc(r.note)}`:''}</div>`)).join('')}
     <div class="rows" style="margin-top:0">
       ${nt>12?`<div class="row" style="display:block"><span>Titres · ${nt}</span><ol class="tl hand long">${a.tracklist.map(t=>`<li>${trk(a,t)}</li>`).join('')}</ol></div>`:nt?row('Titres',`<ol class="tl">${a.tracklist.map(t=>`<li>${trk(a,t)}</li>`).join('')}</ol>`):''}
     </div>
@@ -487,10 +405,16 @@ function kick(){const b=$('badge');b.classList.remove('kick');void b.offsetWidth
 function show(k,scroll){
   i=Math.max(0,Math.min(A.length-1,k));const a=A[i];
   $('badge').innerHTML=badge(a,A.length-i);kick();paint(a);
-  $('pos').textContent=fdate(a.date);
+  $('pos').textContent=fdate(a.date);acts(a);
   $('prev').disabled=i>=A.length-1;$('next').disabled=i<=0;
   if(location.hash)history.replaceState(null,'',location.pathname);
   if(scroll){window.ICEtab&&ICEtab('today',1);requestAnimationFrame(()=>$('stage').scrollIntoView({behavior:'smooth'}))}
+}
+
+function acts(a){
+  const vis=UZI.mode==='visite',B=[['Page artiste',()=>UZI.artist(UZI.names(a.artist)[0])],['Partager',()=>UZI.share(a)]];
+  if(!vis){B.push(['Réécouté',()=>UZI.note(a)]);if(UZI.db.local(a))B.push(['Modifier',()=>UZI.note(a,{edit:true})])}
+  $('bacts').replaceChildren(...B.map(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}));
 }
 
 /* ---------- calendrier ---------- */
@@ -500,7 +424,7 @@ function cal(){
   let o=['L','M','M','J','V','S','D'].map(d=>`<div class="dn">${d}</div>`).join('');
   for(let k=0;k<f;k++)o+='<div class="day off"></div>';
   for(let d=1;d<=n;d++){const s=key(new Date(y,m,d)),x=A.findIndex(a=>a.date===s),c=A.filter(a=>a.date===s).length;
-    o+=x>=0?`<button class="day has${s===t?' today':''}" data-d="${s}" aria-label="${esc(A[x].title)}"><img src="${esc(A[x].cover)}" alt=""><span>${d}</span>${c>1?`<b class="ct">×${c}</b>`:''}</button>`:`<div class="day${s===t?' today':''}">${d}</div>`}
+    o+=x>=0?`<button class="day has${s===t?' today':''}" data-d="${s}" aria-label="${esc(A[x].title)}"><img src="${esc(UZI.thumb(A[x].cover,200))}" alt=""><span>${d}</span>${c>1?`<b class="ct">×${c}</b>`:''}</button>`:`<div class="day${s===t?' today':''}">${d}</div>`}
   $('cal').innerHTML=o;
 }
 
@@ -526,18 +450,18 @@ function recap(){
   const ln=(l,v)=>`<div class="l"><span>${l}</span><i></i><b>${esc(v)}</b></div>`;
   const tm=min>=60?`${Math.floor(min/60)} h ${String(min%60).padStart(2,'0')}`:`${min} min`;
   const avg=R.length?(R.reduce((s,a)=>s+ +a.rating,0)/R.length).toFixed(1).replace('.',',')+'/10':'—';
-  $('kpis').innerHTML=`<div class="c"><div class="shop">Carnet d'écoutes</div><div class="sm">Disquaire de quartier · depuis 2026</div><div class="sm">${esc({m:'Relevé du mois',y:'Relevé de l\'année',a:'Relevé complet'}[per])} — ${esc(fdate(key(now2)))} ${hh}</div></div><hr>
+  $('kpis').innerHTML=`<div class="c"><div class="shop">UZI</div><div class="sm">${esc({m:'Relevé du mois',y:'Relevé de l\'année',a:'Relevé complet'}[per])} — ${esc(fdate(key(now2)))} ${hh}</div></div><hr>
   ${ln('Albums écoutés',L.length)}${ln('Temps d\'écoute',tm)}${ln('Artistes',new Set(L.flatMap(a=>a.artist.split(/\s*&\s*|\s*,\s*/))).size)}${ln('Note moyenne',avg)}${ln('Meilleure série',streaks(L)+' j')}<hr>
   <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
-  <div class="c sm">Merci de votre visite<br>Prochaine écoute : demain 07:00</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
+  <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
   $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>a.artist.split(/\s*&\s*|\s*,\s*/))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
   const ink=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255;return l>.6?'#111':'#fff'};
   const rk=[...R].sort((p,q)=>q.rating-p.rating);
-  $('rB').innerHTML=rk.length?`<div class="rk${rk.length>10?' sl':''}">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(a.cover)}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)} · ${a.year}</span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>${rk.length>10?`<p class="rkh">${rk.length} albums notés · fais défiler</p>`:''}`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
+  $('rB').innerHTML=rk.length?`<div class="rk${rk.length>10?' sl':''}">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(UZI.thumb(a.cover,150))}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)} · ${a.year}</span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>${rk.length>10?`<p class="rkh">${rk.length} albums notés · fais défiler</p>`:''}`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
 }
 
 function grid(){
-  $('grid').innerHTML=A.map((a,k)=>`<button class="mini" data-i="${k}"><div class="pc"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.pending?'<span class="wt">En attente</span>':''}<em>${esc(a.artist)}</em></div><p><b>${esc(a.title)}</b>${esc(fdate(a.date))}</p></button>`).join('')+`<div class="slot">Demain,<br>07:00.<br>Prochain album ?</div>`;
+  $('grid').innerHTML=A.map((a,k)=>`<button class="mini" data-i="${k}"><div class="pc"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.pending?'<span class="wt">En attente</span>':''}<em>${esc(a.artist)}</em></div><p><b>${esc(a.title)}</b>${esc(fdate(a.date))}</p></button>`).join('')+`<div class="slot">Prochain album ?</div>`;
 }
 function wall(){
   const cols=innerWidth>=1000?12:innerWidth>=640?8:6,n=Math.max(cols*3,Math.ceil((A.length+1)/cols)*cols),R=[...A].reverse();
@@ -554,17 +478,18 @@ function stats(){
   const set=new Set(A.map(a=>a.date));let d=new Date(),c=0;
   if(!set.has(key(d)))d.setDate(d.getDate()-1);
   while(set.has(key(d))){c++;d.setDate(d.getDate()-1)}
-  $('sS').textContent=c;
+  $('sS').textContent=c;$('sSl').textContent=c>1?'jours d\'affilée':'jour d\'affilée';document.querySelector('.serie').hidden=!c;
 }
 
 /* ---------- événements ---------- */
 addEventListener('click',e=>{
-  if(e.target.closest('#fil,#send'))return;
+  if(e.target.closest('#fil,.ov'))return;
   if(e.target.closest('a'))return;
   const f=e.target.closest('#inner');if(f){f.classList.toggle('on');kick();return}
   const t=e.target.closest('.tabs button');if(t){per=t.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));recap();return}
   const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i,true)});
 addEventListener('keydown',e=>{
+  if(UZI.open||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(e.target.id==='inner'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.classList.toggle('on');kick();return}
   if(e.key==='ArrowLeft'&&i<A.length-1)show(i+1);if(e.key==='ArrowRight'&&i>0)show(i-1)});
 $('prev').onclick=()=>show(i+1);$('next').onclick=()=>show(i-1);
@@ -573,96 +498,20 @@ let ly=scrollY,lt=0;addEventListener('scroll',()=>{const now=Date.now();if(Math.
 addEventListener('claude:export',e=>e.detail.setRows('#grid',A.map(a=>({Date:a.date,Album:a.title,Artiste:a.artist,Année:String(a.year),Note:a.rating??''}))));
 
 fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  A=d.map((a,k)=>[a,k]).sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[1]-a[1]).map(x=>x[0]);
+  A=d.map(a=>a.cover?a:{...a,cover:UZI.gen(a)}).map((a,k)=>[a,k]).sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[1]-a[1]).map(x=>x[0]);
   const start=-1;
   cm=pd(A[0]?.date||key(new Date()));cm.setDate(1);
   stats();cal();recap();grid();wall();
-  if(A.length)show(start>=0?start:0);else $('badge').innerHTML='<p class="empty">Aucune écoute pour l\'instant.</p>';
+  if(A.length)show(start>=0?start:0);else $('stage').hidden=true;
   $('upd').textContent='Dernière écoute : '+(A[0]?fdate(A[0].date):'—');
-}).catch(()=>{$('badge').innerHTML='<p class="empty">Impossible de charger le carnet.</p>'});
-
-/* ---------- liste d'attente ---------- */
-{
-let Q=[],rolling=false;
-const today=key(new Date());
-const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
-const tile=(a,cls='')=>a.cover?`<div class="tile ${cls}"><img src="${esc(a.cover)}" alt="" draggable="false"></div>`:`<div class="tile gen ${cls}" style="background:hsl(${hue(a.title)} 45% 28%)"><b>${esc(a.title)}</b><span>${esc(a.artist)}</span></div>`;
-const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
-const getPick=()=>{try{const p=JSON.parse(localStorage.getItem('qpick')||'null');return p&&p.date===today?p:null}catch(e){return null}};
-const setPick=t=>{try{localStorage.setItem('qpick',JSON.stringify({date:today,title:t}))}catch(e){}};
-function shuffle(x){x=[...x];for(let k=x.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[x[k],x[j]]=[x[j],x[k]]}return x}
-function render(){
-  $('qcount').textContent=Q.length?`${Q.length} album${Q.length>1?'s':''} dans la pile`:'';
-  if(!Q.length){$('qbody').innerHTML='<div class="qempty">La pile est vide. Envoie des albums à Claude pour la remplir : titre et artiste suffisent, la pochette en plus si tu l\'as.</div>';return}
-  $('qbody').innerHTML=`<div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"><i></i></div></div>
-  <div class="qctl"><button class="roll" id="roll"><span class="vin"></span><span id="rl">Tirer l'album du jour</span></button><div class="pick" id="pick"></div></div>
-  <div class="time"><h3>J'ai … minutes</h3><p class="s">Dis combien de temps tu as, je te sors ce qui rentre.</p><div class="chips" id="chips">${[20,30,40,50,60,90].map(m=>`<button type="button" data-m="${m}" aria-pressed="false">${m}</button>`).join('')}</div><div class="fit" id="fit"></div></div>
-  <details class="pile"><summary>Voir la pile (${Q.length})</summary><div class="pg">${[...Q].sort((p,q)=>(p.artist||'').localeCompare(q.artist||'','fr',{sensitivity:'base'})||(q.year||0)-(p.year||0)).map(a=>`<div title="${esc(a.title)}">${tile(a)}</div>`).join('')}</div></details>`;
-  $('roll').onclick=roll;
-  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;if(fitM===m){fitP++}else{fitM=m;fitP=0;fitSeed=Math.random()}showFit()});
-  const p=getPick(),w=p&&Q.find(a=>a.title===p.title);
-  if(w){lay(w,false);showPick(w,false)}else lay(null,false);
-}
-let seq=[],target=0;
-function lay(win){
-  let s=[],bag=[];
-  const other=x=>{const o=Q.filter(a=>a!==x);return o.length?o[Math.random()*o.length|0]:x};
-  while(s.length<54){if(!bag.length)bag=shuffle(Q);let n=bag.pop();if(Q.length>1&&n===s[s.length-1]){bag.unshift(n);n=bag.pop()}if(Q.length>1&&n===s[s.length-1])n=other(n);s.push(n)}
-  target=s.length-7;
-  if(win){s[target]=win;if(s[target-1]===win)s[target-1]=other(win);if(s[target+1]===win||s[target+1]===s[target+2])s[target+1]=other(win);}
-  seq=s;$('track').innerHTML=s.map((a,k)=>tile(a,k===target?'tgt':'')).join('');
-  const t=$('track');t.style.transform=`translateX(${win?off(target,0):off(3,0)}px)`;
-  $('reel').classList.toggle('done',!!win);
-  if(win)t.children[target].classList.add('win');
-}
-function off(k,j){const r=$('reel'),t=$('track').children[0],w=t.offsetWidth,step=w+12;return -(k*step+w/2-r.clientWidth/2)+j}
-function roll(){
-  if(rolling)return;rolling=true;
-  const win=Q[Math.random()*Q.length|0];
-  lay(win);$('reel').classList.remove('done');$('track').children[target].classList.remove('win');
-  const t=$('track'),w=t.children[0].offsetWidth,from=off(2,0),to=off(target,(Math.random()-.5)*w*.6);
-  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('roll').classList.add('spin');$('roll').disabled=true;$('rl').textContent='Ça tourne…';$('pick').innerHTML='';document.querySelector('.qctl').classList.remove('has');$('roll').classList.remove('sm');
-  const an=t.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:rm?500:6200,easing:'cubic-bezier(.1,.62,.08,1)',fill:'forwards'});
-  an.onfinish=()=>{
-    const settle=off(target,0);
-    t.animate([{transform:`translateX(${to}px)`},{transform:`translateX(${settle}px)`}],{duration:rm?1:650,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}).onfinish=()=>{
-      t.style.transform=`translateX(${settle}px)`;t.getAnimations().forEach(x=>x.cancel());
-      $('reel').classList.add('done');t.children[target].classList.add('win');
-      setPick(win.title);showPick(win,true);rolling=false;
-    };
-  };
-}
-let fitM=0,fitP=0,fitSeed=0;
-function showFit(){
-  document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===fitM));
-  const m=fitM,withD=Q.filter(a=>a.minutes>0);
-  // candidats : ça tient dans le créneau et ça le remplit au moins à moitié ; les plus proches du créneau d'abord
-  const rnd=a=>{let h=fitSeed*1e9;for(const c of a.title)h=(h*31+c.charCodeAt(0))%1e9;return h/1e9};
-  const c=withD.filter(a=>a.minutes<=m&&a.minutes>=m*.5).sort((a,b)=>Math.round((m-a.minutes)/4)-Math.round((m-b.minutes)/4)||rnd(a)-rnd(b));
-  if(!c.length){
-    const sh=withD.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);
-    $('fit').innerHTML=`<div class="none">Rien dans la pile ne tient en ${m} min.${sh?` Le plus court, c'est <b>${esc(sh.title)}</b> (${sh.minutes} min).`:''}</div>`;return}
-  const per=3,pages=Math.ceil(c.length/per),pg=fitP%pages,list=c.slice(pg*per,pg*per+per);
-  $('fit').innerHTML=`<span class="k">${c.length} album${c.length>1?'s':''} pour ${m} min</span>`+list.map(a=>{const r=m-a.minutes;return `<a class="row" href="${esc(amLink(a))}" target="_blank" rel="noopener">${tile(a)}<div><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span></div><em>${a.minutes} min<small>${r?'reste '+r:'pile poil'}</small></em></a>`}).join('')+(pages>1?`<button type="button" class="more" id="fmore">Autres idées (${pg+1}/${pages})</button>`:'');
-  if(pages>1)$('fmore').onclick=()=>{fitP++;showFit()};
-}
-function showPick(a,anim){
-  $('pick').className='pick'+(anim?' in':'');
-  $('pick').innerHTML=`<div class="k">Ce matin, tu écoutes</div><b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span><a href="${esc(amLink(a))}" target="_blank" rel="noopener">Écouter sur Apple Music</a>`;
-  document.querySelector('.qctl').classList.add('has');
-  const r=$('roll');r.classList.remove('spin');r.disabled=false;r.classList.add('sm');$('rl').textContent='Relancer';
-}
-
-fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{Q=Array.isArray(d)?d:[];render()}).catch(()=>{Q=[];render()});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!rolling&&Q.length){const p=getPick(),w=p&&Q.find(a=>a.title===p.title);lay(w||null)}},250)});
-}
+}).catch(()=>{$('badge').innerHTML='<p class="empty">Le carnet ne charge pas. Vérifie ta connexion et rouvre la page.</p>'});
 
 }
 </script>
-<script src="arch.js?v=1797875294"></script>
-<script src="mur.js?v=1797875294"></script>
-<script src="app.js?v=1797875294"></script>
-<script src="fil.js?v=1797875294"></script>
+<script src="app.js?v=1797939371"></script>
+<script src="bulle.js?v=1797939371"></script>
+<script src="explore.js?v=1797939371"></script>
+<script src="home.js?v=1797939371"></script>
+<script src="moi.js?v=1797939371"></script>
 </body>
 </html>

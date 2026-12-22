@@ -48,7 +48,7 @@ function build(){
     let o=0;
     const dz=cw*(.2+R()*.08),dc=[acc,'#ff8a2b','#9fd3ef','#ffc23d'][Math.floor(R()*4)];
     L('dot0',{x:left-dz*.45,y:top+ow*.12,w:dz,h:dz,ord:o++},'','dot',`background:${dc}`);
-    L('cov',{x:left,y:top,w:ow,h:oh,r:rot,i:idx,ord:o++},`<img src="${esc(a.cover)}" alt="${esc(a.title)}" loading="lazy">${frame==='pola'?`<em>${esc(a.title)}</em>`:''}`,`it cov ${frame}`);
+    L('cov',{x:left,y:top,w:ow,h:oh,r:rot,i:idx,ord:o++},`<img src="${esc(UZI.thumb(a.cover,500)||UZI.gen(a))}" data-t="${esc(a.title)}" alt="${esc(a.title)}" loading="lazy">${frame==='pola'?`<em>${esc(a.title)}</em>`:''}`,`it cov ${frame}`);
     if(frame==='bare')L('pin',{x:left+ow/2-8,y:top-5,ord:o++},'','pin');
     else{const tw=Math.min(90,cw*.3),lft=R()<.5;L('tape',{x:lft?left-tw*.3:left+ow-tw*.7,y:top-2,w:tw,r:(lft?-36:36)+sg()*6,ord:o++},'','it tape')}
     const p=String(a.date||'').split('-');
