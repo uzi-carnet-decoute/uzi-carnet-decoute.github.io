@@ -6,7 +6,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 const timeout=(p,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('lent')),ms);p.then(r=>{clearTimeout(t);ok(r)},e=>{clearTimeout(t);ko(e)})});
 async function netFirst(req,key){
   const c=await caches.open(V);
-  try{const r=await timeout(fetch(req),4000);if(r&&r.ok)c.put(key||req,r.clone());return r}
+  try{const r=await timeout(fetch(req.mode==='navigate'?new Request(req.url,{cache:'no-cache',credentials:'same-origin'}):req),4000);if(r&&r.ok)c.put(key||req,r.clone());return r}
   catch(e){const h=await c.match(key||req,{ignoreSearch:!key});if(h)return h;if(req.mode==='navigate'){const i=await c.match('./index.html')||await c.match('./');if(i)return i}throw e}
 }
 async function cacheFirst(req,name,max){
