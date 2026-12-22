@@ -135,9 +135,13 @@ async function appleLink(a,upc){
   return null;
 }
 /* tous les projets d'un artiste. Des homonymes existent (il y a deux SCH) : on prend le plus suivi, sinon celui qui a le plus d'albums */
-async function disco(name,found=[]){
-  try{const d=await jsonp(`${DZ}search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),x=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan)[0];
-    if(x){const l=await jsonp(`${DZ}artist/${x.id}/albums?limit=100&output=jsonp`),r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||''})));if(r.length)return r}}catch(e){}
+/* le titre sans « (Deluxe) », « (Remastered) »… pour reconnaître deux éditions du même album */
+const core=t=>nq(String(t||'').replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]dition|bonus|expanded|version|anniversar|explicit|feat\.|original)[^)\]]*[)\]]/ig,''))||nq(t);
+/* known : ses albums déjà dans le carnet ; entre homonymes, ils disent lequel est le bon */
+async function disco(name,found=[],known=[]){
+  try{const d=await jsonp(`${DZ}search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
+      O=await Promise.all(H.map(x=>jsonp(`${DZ}artist/${x.id}/albums?limit=100&output=jsonp`).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];
+    if(best){const{x,l}=best,r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));if(r.length)return r}}catch(e){}
   const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
   const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
   return L.sort((p,q)=>q.length-p.length)[0]||[];
@@ -237,7 +241,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

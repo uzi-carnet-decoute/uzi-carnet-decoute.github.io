@@ -39,7 +39,7 @@ UZI.settings=()=>{
   if(q('#rS'))U.cloud.mount(q('#rS'),v);on('#rL',()=>{v.close();U.cloud.login('in')});
   const rn=q('#rN');if(rn)rn.oninput=()=>{ls.set('uziName',rn.value.trim());setTitle()};
   on('#rC',async()=>{const t=U.message();let ok=false;if(navigator.share){try{await navigator.share({text:t});ok=true}catch(e){if(e&&e.name==='AbortError')return}}if(!ok){ok=await U.copy(t);if(ok)U.toast('Message copié','Colle-le dans notre conversation.')}if(ok){U.markSent();v.close();badge()}else q('#rR').textContent='La copie est bloquée ici. Ouvre UZI dans Safari et réessaie.'});
-  on('#rO',()=>{v.close();U.start()});on('#rG',()=>{v.close();U.guide()});on('#rI2',()=>{v.close();U.guide(6)});
+  on('#rO',()=>{v.close();U.start()});on('#rG',()=>{v.close();U.guide()});on('#rI2',()=>{v.close();U.guide(-1)});
   on('#rV',()=>{U.setMode('visite');U.reload('Bonne visite','Ton carnet à toi n\'a pas bougé.','today')});
   on('#rE',()=>save(v));
   const fi=q('#rI');if(fi)fi.onchange=async()=>{try{const d=JSON.parse(await fi.files[0].text());if(d.app!=='uzi'||d.mode!==m||typeof d.data!=='object')throw 0;
