@@ -42,7 +42,7 @@ UZI.artist=n=>{
   ${C.length?`<h3>Sur la même route</h3><div class="tr cx">${C.slice(0,30).map(c=>`<button data-a="${esc(c.n)}">${esc(c.n)}${c.t.length>1?` <b>${c.t.length}</b>`:''}</button>`).join('')}</div>`:''}
   <div class="acts">${left.length&&U.mode!=='visite'?`<button class="b1" id="aGo">${left.length>1?'Tirer un de ses albums':'Écouter son album'}</button>`:''}<a class="b3" href="${url}" target="_blank" rel="noopener">Apple Music</a></div></div></div>`,'full artp');
   if(lead)U.palette(lead).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
-  v.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),A=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(A){v.close();U.artist(A.dataset.a)}
+  v.addEventListener('click',e=>{const t=e.target.closest('button[data-t]'),A=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(A){v.close();U.artist(A.dataset.a)}
     if(e.target.id==='aGo'){v.close();const a=left[Math.random()*left.length|0];U.today(a)}});
 };
 
@@ -124,7 +124,7 @@ function build(){
   $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
   $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nd!=null){dec=null;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',false))}else view=b.dataset.v;draw()};
   $('exM').onchange=e=>{sort=e.target.value;draw()};
-  $('exL').onclick=e=>{if(e.target.closest('[data-miss]'))return U.add($('exQ').value.trim());const t=e.target.closest('[data-t]'),a=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(a)U.artist(a.dataset.a)};
+  $('exL').onclick=e=>{if(e.target.closest('[data-miss]'))return U.add($('exQ').value.trim());const t=e.target.closest('button[data-t]'),a=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(a)U.artist(a.dataset.a)};
 }
 const ready=U.data.then(d=>{L=d.L;Q=[...d.Q];F=d.F;ART=d.A;const s=new Set();all=[...L,...Q].filter(a=>{const k=nq(a.title+'|'+a.artist);if(s.has(k))return false;s.add(k);return true});
   const m=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!m.has(k))m.set(k,{n,a:[],ok:0});const x=m.get(k);x.a.push(a);if(heard(a))x.ok++}));arts=[...m.values()].sort((p,q)=>q.a.length-p.a.length||p.n.localeCompare(q.n,'fr'))});
