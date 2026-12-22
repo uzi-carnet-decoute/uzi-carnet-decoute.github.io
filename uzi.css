@@ -60,7 +60,7 @@ button,a,label,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .mem{--m1:#222;--m2:#888;background:var(--m1);color:var(--cream);padding:42px 0 46px}
 .memg{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:22px;align-items:center}
 .memc{position:relative;padding:0;border:0;background:none;cursor:pointer}.memc img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.mk{position:absolute;left:0;bottom:0;background:var(--m1);color:var(--cream);font:800 17px/1 var(--sans);padding:14px 18px 0 0}
+.mk{display:block;text-align:left;color:var(--cream);font:800 17px/1.2 var(--sans);padding:12px 0 0}
 .memt h3{font:900 27px/1 var(--sans);letter-spacing:-.04em;margin:0 0 6px}.memt p{margin:0}
 blockquote{margin:16px 0;font:400 26px/1.22 "Shadows Into Light Two",cursive;overflow-wrap:anywhere}
 .memt .ft{margin-bottom:16px;font-weight:600}.memt .b3{margin-top:4px}

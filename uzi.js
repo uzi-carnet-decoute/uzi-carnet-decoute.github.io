@@ -101,9 +101,17 @@ async function search(q){
 const appleId=a=>a.dz?null:a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]||null;
 const hms=sec=>sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 const day0=(o,v,a)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');if(m&&+m[1]){o.released=`${+m[3]} ${MO[+m[2]-1]} ${m[1]}`;o.year=a.year||+m[1]}};
+/* Apple range souvent les invités dans le nom d'artiste du son : on les remet dans le titre, en « feat. » */
+function withGuests(x,main){
+  const t=x.trackName,who=x.artistName||'';if(!main||nq(who)===nq(main))return t;
+  const all=names(who),mine=names(main).map(nq);if(!all.some(n=>mine.includes(nq(n))))return t;
+  const m=/\s*[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)[)\]]/i.exec(t),had=m?names(m[1]):[];
+  const more=all.filter(n=>!mine.includes(nq(n))&&!had.some(h=>nq(h)===nq(n)));if(!more.length)return t;
+  const tag=` (feat. ${[...had,...more].join(', ')})`;return m?t.replace(m[0],tag):t+tag;
+}
 async function dApple(a,id){
   const d=await itunes(`lookup?entity=song&limit=200&country=fr&id=${id}`),r=d.results||[],c=r.find(x=>x.wrapperType==='collection')||{},s=r.filter(x=>x.wrapperType==='track'&&x.kind==='song').sort((p,q)=>p.discNumber-q.discNumber||p.trackNumber-q.trackNumber);
-  const sec=Math.round(s.reduce((t,x)=>t+(x.trackTimeMillis||0),0)/1000),o={tracklist:s.map(x=>x.trackName)};
+  const sec=Math.round(s.reduce((t,x)=>t+(x.trackTimeMillis||0),0)/1000),o={tracklist:s.map(x=>withGuests(x,c.artistName))};
   if(sec){o.minutes=Math.round(sec/60);o.duration=hms(sec)}day0(o,c.releaseDate,a);
   if(c.primaryGenreName)o.genre=c.primaryGenreName;
   if(c.collectionViewUrl)o.apple=c.collectionViewUrl.split('?')[0];if(c.copyright)o.label=c.copyright.replace(/^[℗©\s]*(\d{4})?\s*/,'').split(/,|under exclusive/i)[0].trim().slice(0,60);
