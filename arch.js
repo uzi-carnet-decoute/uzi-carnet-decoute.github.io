@@ -77,7 +77,7 @@ function close(){$('af').classList.remove('on');document.querySelectorAll('.sp.o
 let curEl=null;
 function cursor(){const r=$('rack');if(!r||!r.offsetParent||!$('trk'))return;const mid=r.getBoundingClientRect().left+r.clientWidth/2;let best=null,bd=1e9;
   for(const b of $('trk').children){const q=b.getBoundingClientRect();const d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b}}
-  if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('pl',!a.ok);bt.dataset.s=best.dataset.s}
+  if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('inpile',!a.ok);bt.dataset.s=best.dataset.s}
 
 Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[])]).then(async([L,P])=>{
   A=L.map((a,k)=>[a,k]).sort((a,b)=>String(b[0].date).localeCompare(String(a[0].date))||b[1]-a[1]).map(x=>x[0]);

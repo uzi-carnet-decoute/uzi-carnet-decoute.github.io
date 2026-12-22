@@ -23,7 +23,7 @@
 .acur{display:flex;flex-direction:column;align-items:center;margin-top:10px}
 .acur::before{content:"";width:2px;height:10px;background:#c1121f;margin-bottom:5px}
 .acur button{border:0;background:none;cursor:pointer;font:700 12px "Courier Prime",monospace;color:var(--ink);padding:4px 10px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1.5px solid currentColor}
-.acur button.pl{color:var(--mute);border-bottom-style:dashed;cursor:default}
+.acur button.inpile{color:var(--mute);border-bottom-style:dashed;cursor:default}
 .acur button b{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.03em}
 
 .af{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start;margin-top:0;background:var(--paper);color:#151515;padding:0 16px;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s,padding .45s,margin .45s;box-shadow:0 10px 30px #0002;position:relative;background-image:radial-gradient(ellipse at 20% 0%,#fffdf6 0,transparent 55%)}
