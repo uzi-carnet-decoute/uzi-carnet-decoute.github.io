@@ -26,6 +26,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="UZI">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>/* personne sur cet appareil : tout reste caché derrière l'écran d'arrivée (même règle que dans uzi.js) */
+try{var m=JSON.parse(localStorage.getItem('uziMode'));if(/github\.io$/.test(location.hostname)&&!sessionStorage.getItem('visite:on')&&(!m||m==='visite'&&!localStorage.getItem('uziAlbums')))document.documentElement.classList.add('seuil')}catch(e){}</script>
+<style>html.seuil{background:#c8102e}.seuil body{visibility:hidden;background:#c8102e}.seuil .welc,.seuil #toast{visibility:visible}.seuil .ov{opacity:1;transition:none}.seuil .ovc{transform:none;transition:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -49,9 +52,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="arch.css?v=1797950543">
 <link rel="stylesheet" href="mur.css?v=1797947739">
 <link rel="stylesheet" href="fil.css?v=1797947739">
-<link rel="stylesheet" href="uzi.css?v=1797949695">
+<link rel="stylesheet" href="uzi.css?v=1797953245">
 </head>
 <body>
+<!-- en tête de page : l'écran d'arrivée est construit avant que le reste ne s'affiche -->
+<script src="uzi.js?v=1797953245"></script>
+<script src="cloud.js?v=1797953245"></script>
 
 <div class="view on" data-v="today">
 <section class="hero0"><div class="htop"><span class="uzi">UZI</span><span class="serie"><b id="sS">–</b> <span id="sSl">jours d'affilée</span></span><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
@@ -323,7 +329,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="toast" id="toast" role="status"></div>
 <span id="upd" hidden></span>
 
-<script src="uzi.js?v=1797952812"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -499,11 +504,10 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 
 }
 </script>
-<script src="cloud.js?v=1797952216"></script>
 <script src="app.js?v=1797951007"></script>
 <script src="bulle.js?v=1797952216"></script>
-<script src="explore.js?v=1797952216"></script>
-<script src="home.js?v=1797952216"></script>
-<script src="moi.js?v=1797952812"></script>
+<script src="explore.js?v=1797953245"></script>
+<script src="home.js?v=1797953245"></script>
+<script src="moi.js?v=1797953245"></script>
 </body>
 </html>

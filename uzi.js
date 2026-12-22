@@ -226,11 +226,18 @@ function sheet(html,cls=''){
   o.firstChild.focus({preventScroll:true});requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('show')));return o;
 }
 addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.length-1];
-  if(e.key==='Escape'){e.stopImmediatePropagation();o.close()}
+  if(e.key==='Escape'&&!document.documentElement.classList.contains('seuil')){e.stopImmediatePropagation();o.close()}
   if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a[href],input,textarea,select,summary')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||a===o.firstChild)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}},true);
+/* les titres d'un album : ceux de la fiche, sinon cherchés une fois puis gardés ici */
+async function titles(a){
+  if(a.tracklist&&a.tracklist.length)return a.tracklist;
+  const k=nq(a.title)+'|'+nq(a.artist),m=ls.get('uziTitres',{});if(m[k])return m[k];
+  const t=(await details(a)).tracklist||[];if(!t.length)throw new Error('vide');
+  const n=ls.get('uziTitres',{}),e=Object.entries(n).slice(-250);e.push([k,t]);ls.set('uziTitres',Object.fromEntries(e));return t;
+}
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

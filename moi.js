@@ -67,7 +67,7 @@ UZI.start=()=>{
   const q=s=>v.querySelector(s),go=async k=>{let p=[];if(k){const d=await U.data,by=new Map();[...d.Q].sort(()=>Math.random()-.5).forEach(a=>{const x=U.nq(a.artist);if(!by.has(x))by.set(x,a)});p=[...by.values()].slice(0,20)}
     if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return}
     ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.reload('Bienvenue','Tire ton premier album.','today')};
-  q('#w1').onclick=()=>go(1);q('#w0').onclick=()=>go(0);q('#wV').onclick=()=>{U.setMode('visite');v.close()};
+  q('#w1').onclick=()=>go(1);q('#w0').onclick=()=>go(0);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
 };
 UZI.invite=(h,p)=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">${h||"Celui-ci<br>n'est pas à toi."}</h2><p>${p||`Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.`}</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
 
@@ -94,5 +94,5 @@ UZI.share=async a=>{
 
 U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
 addEventListener('uzicloud',badge);
-if(U.welcome)addEventListener('load',()=>UZI.start());
+if(U.welcome&&(!U.cloud||U.cloud.on))UZI.start(); // sinon cloud.js a déjà ouvert l'écran de connexion
 })();

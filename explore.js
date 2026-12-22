@@ -13,7 +13,10 @@ UZI.album=a=>{
   <p class="ar">${U.names(m.artist).map(n=>`<button class="lk ink" data-a="${esc(n)}">${esc(n)}</button>`).join(' ')}</p><p class="inf">${[m.year,m.minutes?m.minutes+' min':'',m.genre].filter(Boolean).map(esc).join(', ')}${l?`<br>Écouté le ${U.fdate(l.date)}${(l.re||[]).map(r=>`<br>Réécouté le ${U.fdate(r.date)}${r.rating!=null?`, ${U.fr(r.rating)}/10`:''}`).join('')}`:q?'<br>Dans ta pile':''}</p>
   ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
   <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button><button class="b3" data-d="share">Partager</button>${loc?'<button class="b3" data-d="edit">Modifier</button><button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
-  <a class="b3" href="${esc(U.amLink(m))}" target="_blank" rel="noopener">Apple Music</a></div><p class="err" role="alert"></p></div>`,'paper');
+  <a class="b3" href="${esc(U.amLink(m))}" target="_blank" rel="noopener">Apple Music</a></div><p class="err" role="alert"></p><section class="tls" id="alT"></section></div>`,'paper');
+  const T=v.querySelector('#alT'),lt=t=>{T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${l&&l.fav_track&&U.nq(x)===U.nq(l.fav_track)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
+    ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
+  m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
   U.palette(m).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   let sure=0;v.addEventListener('click',e=>{const A=e.target.closest('[data-a]');if(A){v.close();return U.artist(A.dataset.a)}const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
     try{

@@ -36,20 +36,25 @@ function off(k){const r=$('reel'),t=$('track').children[0],w=t.offsetWidth;retur
 function roll(){
   if(rolling||!Q.length)return;rolling=true;
   const w=Q[Math.random()*Q.length|0];lay(w);
-  const t=$('track'),tw=t.children[0].offsetWidth,rm=matchMedia('(prefers-reduced-motion: reduce)').matches,from=off(1),to=off(target)+(Math.random()-.5)*tw*.5;
+  // pendant que ça tourne, on prépare la grande pochette et ses couleurs : à l'arrêt, plus rien à attendre
+  const big=new Image();big.dataset.ko=1;big.src=w.cover?U.thumb(w.cover,1000):U.gen(w);if(big.decode)big.decode().catch(()=>{});U.palette(w);
+  const t=$('track'),tile=t.children[target],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('roll').disabled=$('mine').disabled=true;$('roll').textContent='Ça tourne…';
-  const fin=()=>{t.children[target].classList.add('win');$('reel').classList.add('done');U.setPick(w);U.palette(w).then(()=>setTimeout(()=>{rolling=false;again=true;chosen(w,true)},rm?50:650))};
+  const fin=()=>{const r=tile.getBoundingClientRect(),i=tile.querySelector('img');U.setPick(w);rolling=false;again=true;chosen(w,rm?null:{r,src:i.currentSrc||i.src})};
   if(rm||!t.animate)return fin();
-  t.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:5200,easing:'cubic-bezier(.1,.62,.08,1)',fill:'forwards'}).onfinish=()=>{
-    t.animate([{transform:`translateX(${to}px)`},{transform:`translateX(${off(target)}px)`}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}).onfinish=fin};
+  t.animate([{transform:`translateX(${off(1)}px)`},{transform:`translateX(${off(target)}px)`}],{duration:4200,easing:'cubic-bezier(.13,.6,.25,1)',fill:'forwards'}).onfinish=fin;
 }
 /* 2 · album du jour */
-function chosen(a,anim){
+/* from : la pochette arrêtée sous la flèche ; elle glisse et grandit jusqu'à sa place, le texte suit */
+function chosen(a,from){
   tint(a);
-  H.innerHTML=`<div class="day1 ${anim?'pop':''}"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
+  H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
   <h1 class="t">${esc(a.title)}</h1><p class="lead">${esc(a.artist)}${a.year?', '+esc(a.year):''}${a.minutes?`<br>${a.minutes} minutes rien que pour toi.`:''}</p>
   <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button><button class="b2" id="hRe">Un autre</button></div>
   <p class="two"><a class="lk" id="hAm" href="${esc(U.amLink(a))}" target="_blank" rel="noopener">Apple Music</a><button class="lk" id="hDone">Déjà écouté, je le note</button></p></div>`;
+  if(from){const c=$('hCov'),r=c.getBoundingClientRect();c.style.background=`center/cover url("${from.src}")`;c.style.transformOrigin='0 0';
+    c.animate([{transform:`translate(${from.r.left-r.left}px,${from.r.top-r.top}px) scale(${from.r.width/r.width})`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
+    [...c.parentNode.children].slice(1).forEach((e,k)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:90+k*50,easing:'ease-out',fill:'backwards'}))}
   // un album ajouté sans lien direct : on le retrouve en arrière-plan
   if(!a.apple&&U.findable(a)&&navigator.onLine)U.details(a).then(d=>{if(!d.apple)return;a.apple=d.apple;try{U.db.patch(a,{apple:d.apple,...(d.artistId?{artistId:d.artistId}:{})})}catch(e){}const l=$('hAm');if(l)l.href=d.apple}).catch(()=>{});
   $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
