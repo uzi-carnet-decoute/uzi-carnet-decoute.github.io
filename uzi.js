@@ -61,11 +61,12 @@ function jsonp(url){return new Promise((ok,ko)=>{const n='uziCb'+(++jn),s=docume
   window[n]=d=>{end();ok(d)};s.onerror=()=>{end();ko(new Error('réseau'))};t=setTimeout(()=>{end();ko(new Error('délai'))},9000);s.src=url+'&callback='+n;document.head.appendChild(s)})}
 const big=u=>String(u||'').replace(/\/\d+x\d+bb\./,'/1000x1000bb.');
 /* Sur iPhone, Apple redirige /search vers l'app Musique : on passe par //search, et Deezer prend le relais si Apple ne répond pas. */
-const AP='https://itunes.apple.com//',DZ='https://api.deezer.com/';
+const DZ='https://api.deezer.com/',APS=/iPhone|iPod/.test(navigator.userAgent)?['//','/']:['/','//'];
+const itunes=p=>jsonp('https://itunes.apple.com'+APS[0]+p).catch(()=>jsonp('https://itunes.apple.com'+APS[1]+p));
 const uniq=l=>{const s=new Set();return l.filter(a=>{const k=nq(a.title+a.artist);if(s.has(k))return false;s.add(k);return true})};
 const strip=t=>String(t||'').replace(/ - (EP|Single)$/,'');
 const fromApple=r=>({id:r.collectionId,title:strip(r.collectionName),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''});
-const apple=q=>jsonp(`${AP}search?media=music&entity=album&country=fr&limit=20&term=${encodeURIComponent(q)}`).then(d=>uniq((d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(fromApple)));
+const apple=q=>itunes(`search?media=music&entity=album&country=fr&limit=20&term=${encodeURIComponent(q)}`).then(d=>uniq((d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(fromApple)));
 const deezer=q=>jsonp(`${DZ}search/album?limit=20&output=jsonp&q=${encodeURIComponent(q)}`).then(d=>{if(d.error)throw new Error('deezer');return uniq((d.data||[]).filter(r=>r.nb_tracks>2).map(r=>({dz:r.id,title:r.title,artist:r.artist.name,year:'',cover:r.cover_xl||r.cover_big||''})))});
 /* la première source qui a des résultats gagne ; Deezer part tout de suite si Apple échoue, sinon après 1,8 s */
 function relay(a,b,ok){return new Promise((res,rej)=>{let done=0,n=0,started=0,last;const end=v=>{if(done)return;if(ok(v)){done=1;res(v)}else{last=v;fail()}},fail=()=>{n++;if(!started)go();if(n===2&&!done){done=1;last!==undefined?res(last):rej(new Error('hors ligne'))}},go=()=>{if(started||done)return;started=1;b().then(end,fail)};
@@ -73,7 +74,7 @@ function relay(a,b,ok){return new Promise((res,rej)=>{let done=0,n=0,started=0,l
 const link=q=>(/(?:music|itunes)\.apple\.com\/\S*?\/(?:album\/)?(?:[^\/\s]+\/)?(?:id)?(\d{6,})/.exec(q)||[])[1];
 async function search(q){
   const id=link(q);
-  if(id){const d=await jsonp(`${AP}lookup?country=fr&id=${id}`);return(d.results||[]).filter(r=>r.wrapperType==='collection').map(fromApple)}
+  if(id){const d=await itunes(`lookup?country=fr&id=${id}`);return(d.results||[]).filter(r=>r.wrapperType==='collection').map(fromApple)}
   const z=/deezer\.com\/(?:\w+\/)?album\/(\d+)/.exec(q);
   if(z){const r=await jsonp(`${DZ}album/${z[1]}?output=jsonp`);return r.title?[{dz:r.id,title:r.title,artist:r.artist.name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||''}]:[]}
   return relay(()=>apple(q),()=>deezer(q),r=>r.length>0);
@@ -82,7 +83,7 @@ const appleId=a=>a.dz?null:a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]
 const hms=sec=>sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 const day0=(o,v,a)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');if(m&&+m[1]){o.released=`${+m[3]} ${MO[+m[2]-1]} ${m[1]}`;o.year=a.year||+m[1]}};
 async function dApple(a,id){
-  const d=await jsonp(`${AP}lookup?entity=song&limit=200&country=fr&id=${id}`),r=d.results||[],c=r.find(x=>x.wrapperType==='collection')||{},s=r.filter(x=>x.wrapperType==='track'&&x.kind==='song').sort((p,q)=>p.discNumber-q.discNumber||p.trackNumber-q.trackNumber);
+  const d=await itunes(`lookup?entity=song&limit=200&country=fr&id=${id}`),r=d.results||[],c=r.find(x=>x.wrapperType==='collection')||{},s=r.filter(x=>x.wrapperType==='track'&&x.kind==='song').sort((p,q)=>p.discNumber-q.discNumber||p.trackNumber-q.trackNumber);
   const sec=Math.round(s.reduce((t,x)=>t+(x.trackTimeMillis||0),0)/1000),o={tracklist:s.map(x=>x.trackName)};
   if(sec){o.minutes=Math.round(sec/60);o.duration=hms(sec)}day0(o,c.releaseDate,a);
   if(c.primaryGenreName)o.genre=c.primaryGenreName;
