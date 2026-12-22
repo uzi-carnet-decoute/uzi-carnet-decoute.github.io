@@ -50,16 +50,20 @@ UZI.album=(a,o={})=>{
     }catch(x){v.querySelector('.err').textContent=x.message}});
 };
 
+/* ses sons déjà présents chez les autres : un feat sur un album du carnet n'est pas un projet qui manque */
+const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(x=>nq(x)===k))s.push(t)}));return{sons:s,all}};
+UZI.audit=(n,log)=>{const x=arts.find(a=>a.n===n);return U.missing(n,x.a,{...echo(n),log})};UZI.arts=()=>ready.then(()=>arts);
+
 /* ---------- « !! » : cet artiste a des projets à ajouter. Ça pulse tant qu'on n'a pas ouvert sa page ---------- */
 const vus=()=>U.live.get('uziVu',{}),find=n=>arts.find(x=>nq(x.n)===nq(n));
 function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(a=>U.core(a.title))])];U.live.set('uziVu',V);mark(n)}
-function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;const d=U.known(x.n,x.a);
+function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;const d=U.known(x.n,x.a,echo(x.n));
   document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{if(b.dataset.a!==x.n)return;const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(U.core(a.title))))})}
 /* on ne cherche que pour les artistes à l'écran, un par un */
 let wait=[],busyA=false,ko=0;const tried=new Set();
 const eye='IntersectionObserver'in window?new IntersectionObserver(es=>{es.forEach(e=>{const n=e.target.dataset.a;if(e.isIntersecting){if(!wait.includes(n)&&!tried.has(n))wait.unshift(n)}else wait=wait.filter(x=>x!==n)});next()},{rootMargin:'120px'}):null;
 async function next(){if(busyA||ko>2||!navigator.onLine)return;const n=wait.shift();if(!n)return;const x=find(n);if(!x||(U.libre&&!U.libre(n)))return next();
-  busyA=true;tried.add(n);try{if(!U.known(n,x.a))await U.missing(n,x.a);ko=0;mark(n)}catch(e){ko++;tried.delete(n)}busyA=false;next()}
+  busyA=true;tried.add(n);try{await U.missing(n,x.a,echo(n));ko=0;mark(n)}catch(e){ko++;tried.delete(n)}busyA=false;next()}
 const watch=()=>{if(!eye)return;eye.disconnect();wait=[];document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{mark(b.dataset.a);eye.observe(b)})};
 
 /* ---------- page artiste ---------- */
@@ -81,8 +85,8 @@ UZI.artist=(n,y0=0)=>{
   if(lead)U.palette(lead).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   /* ses albums et EP qui ne sont ni écoutés ni dans la pile */
   const S=adder(),M=v.querySelector('#aMq'),head='<h3>Pas encore dans ton carnet</h3>';let D=[],open=false;
-  const rows=()=>{const l=open||D.length<11?D:D.slice(0,8);M.innerHTML=head+(D.length?`<p class="none">${U.mode==='visite'?'Dans ton propre carnet, un + les met dans ta pile.':'Touche + pour les mettre dans ta pile.'}</p>${l.map((a,x)=>{const on=S.got.has(KA(a));return `<div class="ln add"><button type="button" class="mc" data-o="${x}" aria-label="Voir ${esc(a.title)}">${img(a,150,'loading="lazy"')}</button><span><b>${esc(a.title)}</b><small>${[a.year,a.ep?'EP':''].filter(Boolean).join(', ')}</small></span><button type="button" class="pl" data-p="${x}" aria-pressed="${on}" aria-label="${on?'Retirer':'Ajouter'} ${esc(a.title)}">${PM(on)}</button></div>`}).join('')}${D.length>l.length?`<button type="button" class="lk ink" data-all>Voir les ${D.length-l.length} autres</button>`:''}`:`<p class="none">${mine.length?'Tu as déjà tous ses projets. Respect.':'Aucun projet trouvé à ce nom.'}</p>`)};
-  const look=()=>{M.innerHTML=head+'<p class="none">Je cherche ses autres projets…</p>';U.missing(n,mine).then(d=>{D=d;seen(n,d);rows()}).catch(()=>{M.innerHTML=head+'<p class="none">Je n\'arrive pas à les chercher. Vérifie ta connexion.</p><button type="button" class="b3" data-re>Réessayer</button>'})};
+  const rows=()=>{const l=open||D.length<11?D:D.slice(0,8);M.innerHTML=head+(D.length?`<p class="none">${U.mode==='visite'?'Dans ton propre carnet, un + les met dans ta pile.':'Touche + pour les mettre dans ta pile.'}</p>${l.map((a,x)=>{const on=S.got.has(KA(a));return `<div class="ln add"><button type="button" class="mc" data-o="${x}" aria-label="Voir ${esc(a.title)}">${img(a,150,'loading="lazy"')}</button><span><b>${esc(a.title)}</b><small>${[a.year,a.n?a.n+' titres':a.ep?'EP':''].filter(Boolean).join(', ')}</small></span><button type="button" class="pl" data-p="${x}" aria-pressed="${on}" aria-label="${on?'Retirer':'Ajouter'} ${esc(a.title)}">${PM(on)}</button></div>`}).join('')}${D.length>l.length?`<button type="button" class="lk ink" data-all>Voir les ${D.length-l.length} autres</button>`:''}`:`<p class="none">${mine.length?'Tu as déjà tous ses projets. Respect.':'Aucun projet trouvé à ce nom.'}</p>`)};
+  const look=()=>{M.innerHTML=head+'<p class="none">Je cherche ses autres projets…</p>';U.missing(n,mine,{...echo(n),tick:(a,b)=>{const p=b>8&&M.querySelector('.none');if(p)p.textContent=`Je vérifie ses projets, son par son… ${a} sur ${b}`}}).then(d=>{D=d;seen(n,d);rows()}).catch(()=>{M.innerHTML=head+'<p class="none">Je n\'arrive pas à les chercher. Vérifie ta connexion.</p><button type="button" class="b3" data-re>Réessayer</button>'})};
   look();
   v.addEventListener('click',e=>{const t=e.target.closest('button[data-t]'),A=e.target.closest('[data-a]'),b=e.target.closest('#aMq button');
     if(b){const d=b.dataset;if(d.re!=null)look();if(d.all!=null){open=true;rows()}if(d.o!=null){const a=D[+d.o];U.album(a,{add:()=>{if(!S.got.has(KA(a)))S.add(a);rows()}})}
