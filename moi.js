@@ -33,12 +33,13 @@ UZI.settings=()=>{
   ${m==='origine'?`<div class="bx"><h3>${c?`${c} changement${c>1?'s':''} à envoyer à Claude`:'Tout est envoyé à Claude'}</h3><p>${c?U.cloud&&U.cloud.on?'Rien ne presse : tout est déjà sauvegardé. Envoie-les quand tu veux que les fiches soient complétées.':'Tes ajouts sont déjà dans ton carnet, sur cet appareil. Envoie-les pour que la fiche soit complétée et que tout soit sauvegardé en ligne.':'Tes prochains ajouts apparaîtront ici.'}</p>${c?'<button class="b1 w" id="rC">Envoyer à Claude</button>':''}</div>`:''}
   ${m==='visite'?`<p>Regarde, fouille, pique des idées. Pour noter tes albums, ouvre le tien.</p><button class="b1 w" id="rO">Ouvrir mon carnet</button>${U.cloud?'<button class="lk ink" id="rL">J\'ai déjà un compte</button>':''}`:`<div class="bx"><h3>${U.cloud?'Copie de secours':'Sauvegarde'}</h3><p>${U.cloud&&U.cloud.on?'Pour garder aussi un fichier chez toi.':m==='mien'?'Ton carnet vit dans ce navigateur. Exporte-le de temps en temps, et avant de changer de téléphone ou de supprimer l\'appli.':'Garde une copie de ce qui est sur cet appareil.'}</p><button class="b3" id="rE">Exporter</button><label class="b3" for="rI" tabindex="0">Importer</label><input id="rI" type="file" accept="application/json,.json" hidden></div>`}
   ${m==='mien'?`<div class="bx"><h3>Autres carnets</h3><button class="b3" id="rV">Visiter le premier carnet UZI</button>${U.cloud&&U.cloud.on?'':'<button class="b3" id="rX">Effacer mon carnet</button>'}</div>`:''}
+  <div class="bx"><h3>Comment ça marche</h3><button class="b3" id="rG">Revoir le guide</button><button class="b3" id="rI2">Installer UZI</button></div>
   <p class="err" role="alert" id="rR"></p></div>`,'paper');
   const q=s=>v.querySelector(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
   if(q('#rS'))U.cloud.mount(q('#rS'),v);on('#rL',()=>{v.close();U.cloud.login('in')});
   const rn=q('#rN');if(rn)rn.oninput=()=>{ls.set('uziName',rn.value.trim());setTitle()};
   on('#rC',async()=>{const t=U.message();let ok=false;if(navigator.share){try{await navigator.share({text:t});ok=true}catch(e){if(e&&e.name==='AbortError')return}}if(!ok){ok=await U.copy(t);if(ok)U.toast('Message copié','Colle-le dans notre conversation.')}if(ok){U.markSent();v.close();badge()}else q('#rR').textContent='La copie est bloquée ici. Ouvre UZI dans Safari et réessaie.'});
-  on('#rO',()=>{v.close();U.start()});
+  on('#rO',()=>{v.close();U.start()});on('#rG',()=>{v.close();U.guide()});on('#rI2',()=>{v.close();U.guide(5)});
   on('#rV',()=>{U.setMode('visite');U.reload('Bonne visite','Ton carnet à toi n\'a pas bougé.','today')});
   on('#rE',()=>save(v));
   const fi=q('#rI');if(fi)fi.onchange=async()=>{try{const d=JSON.parse(await fi.files[0].text());if(d.app!=='uzi'||d.mode!==m||typeof d.data!=='object')throw 0;

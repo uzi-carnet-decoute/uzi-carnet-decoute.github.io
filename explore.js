@@ -103,11 +103,11 @@ function draw(more){
 function zone(){
   const S=$('exZ');if(!Q.length){S.hidden=true;return}
   const seen=new Set(L.flatMap(a=>U.names(a.artist).map(nq))),ds=L.map(dOf).filter(Boolean).sort((a,b)=>a-b),med=ds.length?ds[ds.length>>1]:null;
-  const t=new Date(),w=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5+3)/7),cnt={};Q.forEach(a=>{const k=nq(a.artist);cnt[k]=(cnt[k]||0)+1});
-  let c=med?Q.filter(a=>dOf(a)&&Math.abs(dOf(a)-med)>=20&&!seen.has(nq(a.artist))):[],why=a=>`Sorti en ${a.year}. Tes écoutes, elles, sont surtout des années ${med}.`;
-  if(!c.length){c=Q.filter(a=>!seen.has(nq(a.artist))&&cnt[nq(a.artist)]===1);why=()=>'Un artiste que tu n\'as encore jamais écouté ici.'}
+  const t=new Date(),w=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5+3)/7),cnt={};Q.forEach(a=>{const k=nq(a.artist);cnt[k]=(cnt[k]||0)+1});const P=Q.filter(a=>!U.libre||U.libre(a.artist));
+  let c=med?P.filter(a=>dOf(a)&&Math.abs(dOf(a)-med)>=20&&!seen.has(nq(a.artist))):[],why=a=>`Sorti en ${a.year}. Tes écoutes, elles, sont surtout des années ${med}.`;
+  if(!c.length){c=P.filter(a=>!seen.has(nq(a.artist))&&cnt[nq(a.artist)]===1);why=()=>'Un artiste que tu n\'as encore jamais écouté ici.'}
   if(!c.length){S.hidden=true;return}
-  const one=[...new Map(c.map(a=>[nq(a.artist),a])).keys()].sort((a,b)=>U.hash(a)-U.hash(b)),pickA=one[w%one.length],of=c.filter(a=>nq(a.artist)===pickA),a=of[U.hash('z'+w)%of.length];
+  const one=[...new Map(c.map(a=>[nq(a.artist),a])).keys()].sort((a,b)=>U.hash(w+a)-U.hash(w+b)),pickA=one[0],of=c.filter(a=>nq(a.artist)===pickA),a=of[U.hash('z'+w)%of.length];
   S.innerHTML=`<button class="zc" aria-label="Voir ${esc(a.title)}">${img(a,600)}</button><div><h2>Hors zone</h2><p><b>${esc(a.title)}</b><br>${esc(a.artist)}</p><p>${why(a)}</p><button class="b1">Voir l'album</button></div>`;
   U.palette(a).then(p=>{S.style.setProperty('--h1',p.dom);S.style.setProperty('--h2',p.acc)});S.querySelectorAll('button').forEach(b=>b.onclick=()=>U.album(a));
 }
@@ -131,6 +131,6 @@ function build(){
   $('exL').onclick=e=>{if(e.target.closest('[data-miss]'))return U.add($('exQ').value.trim());const t=e.target.closest('button[data-t]'),a=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(a)U.artist(a.dataset.a)};
 }
 const ready=U.data.then(d=>{L=d.L;Q=[...d.Q];F=d.F;ART=d.A;const s=new Set();all=[...L,...Q].filter(a=>{const k=nq(a.title+'|'+a.artist);if(s.has(k))return false;s.add(k);return true});
-  const m=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!m.has(k))m.set(k,{n,a:[],ok:0});const x=m.get(k);x.a.push(a);if(heard(a))x.ok++}));arts=[...m.values()].sort((p,q)=>q.a.length-p.a.length||p.n.localeCompare(q.n,'fr'))});
+  const m=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!m.has(k))m.set(k,{n,a:[],ok:0});const x=m.get(k);x.a.push(a);if(heard(a))x.ok++}));arts=[...m.values()].sort((p,q)=>nq(p.n).localeCompare(nq(q.n),'fr')||p.n.localeCompare(q.n,'fr'))});
 UZI.onTab=t=>{if(t==='explore')ready.then(build)};
 })();

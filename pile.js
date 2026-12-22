@@ -12,6 +12,9 @@ const bare=t=>nq(String(t).replace(/\s*[([][^)\]]*[)\]]/g,''))||nq(t),K=a=>bare(
 const within=(p,ms,d)=>Promise.race([p.catch(()=>d),new Promise(r=>setTimeout(()=>r(d),ms))]);
 let cat=null;const CAT=()=>cat||(cat=fetch('data/selection.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{cat=null;return[]}));
 
+/* choix éditorial : UZI ne propose pas ces artistes de lui-même. Chacun peut toujours les chercher et les ajouter. */
+const HORS=new Set(`Nekfeu|S-Crew|1995|L'Entourage|Doums|Lomepal|Doc Gynéco|Suprême NTM|NTM|JoeyStarr|Naps|Moha La Squale|Roméo Elvis|Patrick Bruel|Slimane|Jean-Luc Lahaye|Serge Gainsbourg|Noir Désir|Bertrand Cantat|Détroit|2Pac|Tupac|Makaveli|Dr. Dre|N.W.A|N.W.A.|Kanye West|Ye|KIDS SEE GHOSTS|50 Cent|G-Unit|Snoop Dogg|Nas|Public Enemy|Flavor Flav|Puff Daddy|P. Diddy|Diddy|R. Kelly|Chris Brown|Trey Songz|Tory Lanez|XXXTENTACION|6ix9ine|Kodak Black|Soulja Boy|Michael Jackson|James Brown|Ike Turner|Ike & Tina Turner|Smokey Robinson|David Ruffin|Marvin Gaye|Bill Withers|Al Green|Miles Davis|Stan Getz|The Beatles|John Lennon|Black Sabbath|Ozzy Osbourne|David Bowie|Led Zeppelin|The Rolling Stones|Guns N' Roses|Axl Rose|Aerosmith|Mötley Crüe|Tommy Lee|Red Hot Chili Peppers|Rammstein|Till Lindemann|Lindemann|Marilyn Manson|Arcade Fire|Win Butler|Ryan Adams|Nick Carter|Gary Glitter|Lostprophets|Chuck Berry|Phil Spector|Geordie Greep|Shlømo|CARV|Basswell|Odymel|Fantasm|Koffi Olomide`.split('|').map(nq)),libre=n=>!HORS.has(nq(n))&&!U.names(n).some(x=>HORS.has(nq(x)));UZI.libre=libre;
+
 /* ---------- artistes proches ---------- */
 const memo={},once=(k,f)=>memo[k]||(memo[k]=f().catch(e=>{delete memo[k];throw e}));
 const dz=p=>once(p,()=>jsonp(DZ+p+(p.includes('?')?'&':'?')+'output=jsonp').then(d=>{if(d.error)throw new Error('deezer');return d}));
@@ -32,7 +35,7 @@ async function around(list,kind,keep,nNear){
   const A=(await Promise.all(list.map(a=>a.id?a:who(a.name).catch(()=>null)))).filter(Boolean);
   const mine=(await Promise.all(A.map(a=>albums(a.id,a.name).catch(()=>[])))).map(l=>sorted(l.filter(keep),kind));
   const known=new Set(A.map(a=>nq(a.name)));
-  let rel=(await Promise.all(A.map(a=>dz(`artist/${a.id}/related?limit=20`).then(d=>(d.data||[]).filter(r=>r.nb_album>1&&r.nb_fan>800),()=>[])))).map(l=>{l=l.filter(r=>!known.has(nq(r.name)));if(kind==='pepite')l=[...l].sort((p,q)=>p.nb_fan-q.nb_fan).slice(0,Math.ceil(l.length*.6));else if(kind==='connu')l=[...l].sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,Math.ceil(l.length*.6));return mix(l)});
+  let rel=(await Promise.all(A.map(a=>dz(`artist/${a.id}/related?limit=20`).then(d=>(d.data||[]).filter(r=>r.nb_album>1&&r.nb_fan>800&&libre(r.name)),()=>[])))).map(l=>{l=l.filter(r=>!known.has(nq(r.name)));if(kind==='pepite')l=[...l].sort((p,q)=>p.nb_fan-q.nb_fan).slice(0,Math.ceil(l.length*.6));else if(kind==='connu')l=[...l].sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,Math.ceil(l.length*.6));return mix(l)});
   const pick=[],seen=new Set();for(let k=0;pick.length<nNear*1.7&&k<20;k++)for(const l of rel){const r=l[k];if(r&&!seen.has(nq(r.name))){seen.add(nq(r.name));pick.push(r)}}
   const near=(await Promise.all(pick.map(r=>albums(r.id,r.name).then(l=>sorted(l.filter(keep),kind)[0],()=>null)))).filter(Boolean);
   return{mine,near,styles:new Set(mine.flat().map(a=>GEN[a.g]).filter(Boolean))};
@@ -61,7 +64,7 @@ async function ask(o){
   let pool=[];
   if(o.mine){const d=await U.data,top=d.L.filter(a=>a.rating>=7).sort((p,q)=>q.rating-p.rating).slice(0,10),src=top.length?top:d.L.length?d.L:d.Q;
     const N=[...new Set(mix(src).flatMap(a=>U.names(a.artist).slice(0,1)))].slice(0,4).map(name=>({name})),r=await within(around(N,kind,ok,o.n),14000,null);
-    if(r)pool.push(...r.near,...r.mine.flatMap(l=>l.slice(0,1)))}
+    if(r)pool.push(...r.near,...r.mine.flatMap(l=>l.filter(a=>libre(a.artist)).slice(0,1)))}
   const sel=mix(byKind(C.filter(a=>ok(a)&&(o.sty.length?o.sty.includes(a.s):!o.mine)),kind));
   pool=o.mine&&o.sty.length?mix([...pool,...sel.slice(0,o.n)]):[...pool,...sel];
   let r=spread(pool,o.n);
