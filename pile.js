@@ -17,7 +17,7 @@ const memo={},once=(k,f)=>memo[k]||(memo[k]=f().catch(e=>{delete memo[k];throw e
 const dz=p=>once(p,()=>jsonp(DZ+p+(p.includes('?')?'&':'?')+'output=jsonp').then(d=>{if(d.error)throw new Error('deezer');return d}));
 const who=n=>dz('search/artist?limit=25&q='+encodeURIComponent(n)).then(d=>(d.data||[]).filter(r=>nq(r.name)===nq(n)).sort((p,q)=>q.nb_fan-p.nb_fan)[0]);
 const NOT=/\b(live|en concert|concert|unplugged|best of|greatest|hits|instrumentals?|karaoke|remix(es|ed)?|anthology|anthologie|essentials?|collection|int[ée]grale|a cappella|soundtrack|bof|commentary|sped up|slowed|tour|acoustic|acoustique|coffret|compilation|version)\b/i;
-const albums=(id,name)=>dz(`artist/${id}/albums?limit=100`).then(d=>{const m=new Map();(d.data||[]).filter(r=>r.record_type==='album'&&!NOT.test(r.title)).forEach(r=>{const k=bare(r.title),o=m.get(k);if(!o||r.title.length<o.title.length)m.set(k,r)});
+const albums=(id,name)=>dz(`artist/${id}/albums?limit=100`).then(d=>{const m=new Map();(d.data||[]).filter(r=>r.record_type==='album'&&!NOT.test(r.title)&&String(r.release_date||'')<=U.dkey()).forEach(r=>{const k=bare(r.title),o=m.get(k);if(!o||r.title.length<o.title.length)m.set(k,r)});
   return[...m.values()].map(r=>({dz:r.id,title:r.title,artist:name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||r.cover_big||'',fans:r.fans||0,g:r.genre_id,d:String(r.release_date||'')}))});
 /* range les albums d'un artiste selon l'envie */
 function sorted(l,kind){
@@ -46,9 +46,9 @@ const byKind=(l,kind)=>kind==='connu'?l.filter(a=>!a.p):kind==='pepite'?l.filter
 async function first(list,kind){
   const C=await CAT(),keep=await free(),n=20;
   const styOf=new Set(C.filter(a=>list.some(x=>nq(x.name)===nq(a.artist))).map(a=>a.s));
-  const r=list.length?await within(around(list,kind,keep,9),14000,null):null;
+  const r=list.length?await within(around(list,kind,keep,kind==='pepite'?14:9),14000,null):null;
   if(r&&!styOf.size)r.styles.forEach(s=>styOf.add(s));
-  const out=[];if(r){const per=list.length>3?2:list.length>1?3:4;r.mine.forEach(l=>out.push(...l.slice(0,per)));out.push(...r.near.slice(0,17-out.length))}
+  const out=[];if(r){const per=kind==='pepite'?1:list.length>3?2:list.length>1?3:4;r.mine.forEach(l=>out.push(...l.slice(0,per)));out.push(...r.near.slice(0,17-out.length))}
   const pool=mix(C.filter(keep)),good=byKind(pool,kind),same=good.filter(a=>styOf.has(a.s)),far=good.filter(a=>!styOf.has(a.s));
   const sur=spread(far.filter((a,i,z)=>z.findIndex(b=>b.s===a.s)===i),list.length?3:12);
   // sans réseau ou sans assez de voisins, la sélection complète, dans les mêmes styles d'abord
