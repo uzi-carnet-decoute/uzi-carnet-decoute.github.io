@@ -19,9 +19,9 @@ const names=s=>String(s||'').split(/\s*(?:,|&)\s*/).map(x=>x.trim()).filter(Bool
 
 /* ---------- mode ---------- */
 let mode=ls.get('uziMode',null);
-const known=()=>{try{return ['qpick','spinePal2','filPos3','mbSeen','icePending','sendDraft'].some(k=>localStorage.getItem(k)!==null)}catch(e){return false}};
 let welcome=false;
-if(!mode){if(!/github\.io$/.test(location.hostname)||known()){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
+const tab={get(k,d){try{const v=JSON.parse(sessionStorage.getItem('visite:'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{sessionStorage.setItem('visite:'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{sessionStorage.removeItem('visite:'+k)}catch(e){}}};
+if(!mode){if(!/github\.io$/.test(location.hostname)){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
 
 /* ---------- pochettes ---------- */
 const thumb=(u,s=300)=>String(u||'').replace(/(dzcdn\.net\/.*)\/\d+x\d+-/,`$1/${s}x${s}-`).replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
@@ -230,7 +230,9 @@ const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComp
 window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
   get mode(){return mode},setMode(m){mode=m;ls.set('uziMode',m)},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
-  pick(){const p=ls.get('qpick',null);return p&&p.date===dkey()?p:null},setPick(a){ls.set('qpick',{date:dkey(),title:a.title,artist:a.artist})}};
+  /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
+  get live(){return mode==='visite'?tab:ls},
+  pick(){const p=UZI.live.get('qpick',null);return p&&p.date===dkey()?p:null},setPick(a){UZI.live.set('qpick',{date:dkey(),title:a.title,artist:a.artist})}};
 
 /* un nouveau jour : l'accueil repart à zéro */
 const day=dkey();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dkey()!==day&&!stack.length)location.reload()});

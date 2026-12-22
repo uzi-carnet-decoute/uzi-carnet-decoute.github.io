@@ -9,8 +9,8 @@ const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.
 const picked=()=>{const p=U.pick();return p?[...Q,...L].find(a=>a.title===p.title&&(!p.artist||U.nq(a.artist)===U.nq(p.artist))):null};
 
 function render(){
-  const b=U.ls.get('uziBulle',null),done=L.filter(a=>a.date===today),w=picked();
-  if(b&&U.mode!=='visite')return inBubble(b);
+  const b=U.live.get('uziBulle',null),done=L.filter(a=>a.date===today),w=picked();
+  if(b)return inBubble(b);
   if(done.length&&!again)return finished(done);
   if(w&&!L.includes(w))return chosen(w);
   choose();
@@ -66,7 +66,7 @@ function finished(d){
   const a=d[d.length-1];tint(a);const vis=U.mode==='visite';
   H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}${a.rating!=null?`<span class="nt">${U.fr(a.rating)}</span>`:''}</button>
   <h1 class="t">${vis?'Écouté<br>aujourd\'hui.':d.length>1?`${d.length} albums<br>aujourd'hui.`:'C\'est fait<br>pour aujourd\'hui.'}</h1><p class="lead">${esc(a.title)}, ${esc(a.artist)}</p>
-  <div class="cta"><button class="b1" id="hGo">Voir le badge</button>${vis||!Q.length?'':'<button class="b2" id="hRe">Encore un</button>'}</div></div>`;
+  <div class="cta"><button class="b1" id="hGo">Voir le badge</button>${Q.length?`<button class="b2" id="hRe">${vis?'Tirer un album':'Encore un'}</button>`:''}</div></div>`;
   $('hCov').onclick=()=>U.album(a);$('hGo').onclick=()=>$('stage').scrollIntoView({behavior:'smooth'});const r=$('hRe');if(r)r.onclick=()=>{again=true;const w=picked();w&&!L.includes(w)?chosen(w):choose()};
 }
 UZI.today=a=>{U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};

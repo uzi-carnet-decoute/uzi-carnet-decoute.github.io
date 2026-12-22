@@ -141,7 +141,16 @@ function login(first,gate){
     try{const md=await enter(k,m,p);v.close();if(!md)return U.start();U.reload(k==='new'?'Ton carnet est à l\'abri':'Te revoilà',k==='new'?'Il se sauvegarde tout seul.':'Tout est revenu.','today')}
     catch(x){R.textContent=me&&x.code==='SYNC'?'Tu es connecté, mais ton carnet n\'a pas pu se sauvegarder. Réessaie dans un instant.':say(x);go.disabled=false;go.textContent=t}};
 }
-async function leave(){if(busy)await busy;if(!me.off){await sync();if(state!=='ok')throw new Error('SYNC')}me=null;keep();tell('none')}
+/* se déconnecter : tout part en ligne d'abord, puis le carnet quitte l'appareil. S'il reste le moindre changement non sauvegardé, on ne retire rien */
+async function leave(){
+  if(busy)await busy;if(!me.off){await sync();if(busy)await busy;if(state!=='ok')throw new Error('SYNC')}
+  if(!eq(local(),pickB())&&setOf(local())!==setOf(pickB()))throw new Error('RESTE');
+  me=null;clearTimeout(timer);keep();KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode'].forEach(del0);
+  try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  U.reload('À bientôt','Ton carnet t\'attend dans ton compte.','today');
+}
+/* déconnecté depuis un autre onglet : celui-ci ne doit rien réécrire */
+addEventListener('storage',e=>{if(e.key==='uziCloud'&&!e.newValue&&me){me=null;clearTimeout(timer);location.reload()}});
 function wipe(){
   const v=U.sheet(`<form class="nt0" novalidate>${X}<h2 class="hh">Supprimer<br>ton compte</h2><p>Ton compte et la copie en ligne seront effacés pour de bon. Ce qui est sur cet appareil y reste.</p><input type="email" autocomplete="username" value="${esc(me.email)}" readonly hidden><label class="fl" for="dP">Ton mot de passe, pour confirmer</label><input id="dP" type="password" autocomplete="current-password"><p class="err" role="alert"></p><button class="b1 w" type="submit">Supprimer pour de bon</button></form>`,'paper');
   v.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=v.querySelector('[type=submit]'),R=v.querySelector('.err');b.disabled=true;R.textContent='';
@@ -161,7 +170,7 @@ function mount(el,v){
   const d=()=>{if(!el.isConnected)return removeEventListener('uzicloud',d);el.innerHTML=box()};el.innerHTML=box();addEventListener('uzicloud',d);
   el.onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
     if(c==='new'||c==='in'){v.close();login(c)}if(c==='sync')sync();if(c==='wipe'){v.close();wipe()}
-    if(c==='out'){b.disabled=true;try{await leave();U.toast('Déconnecté','Ton carnet reste sur cet appareil.')}catch(x){U.toast('Pas encore','Il reste des changements à sauvegarder. Réessaie avec du réseau.');b.disabled=false}}};
+    if(c==='out'){if(!b.dataset.s){b.dataset.s=1;b.textContent=ls.get('uziBulle',null)?'Oui, et arrêter ma bulle en cours':'Oui, me déconnecter d\'ici';return}b.disabled=true;try{await leave()}catch(x){U.toast('Pas encore',me&&me.off?'Reconnecte-toi d\'abord : il reste des changements à sauvegarder.':'Il reste des changements à sauvegarder. Réessaie avec du réseau.');b.disabled=false}}};
 }
 U.cloud={get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
