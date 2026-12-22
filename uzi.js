@@ -142,13 +142,14 @@ const core=t=>num(nq(String(t||'').replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]
 const twin=(a,b)=>num(nq(a.title))===num(nq(b.title))&&names(a.artist).some(x=>names(b.artist).some(y=>nq(x)===nq(y)));
 /* known : ses albums déjà dans le carnet ; entre homonymes, ils disent lequel est le bon */
 async function disco(name,found=[],known=[]){
+  let vu=false;
   try{const d=await dz(`search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
-      O=await Promise.all(H.map(x=>dz(`artist/${x.id}/albums?limit=100&output=jsonp`).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];
+      O=await Promise.all(H.map(x=>dz(`artist/${x.id}/albums?limit=100&output=jsonp`).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];vu=O.every(Boolean);
     if(best){const{x,l}=best;let r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));/* un « EP » d'un seul son est un single */
       const S=await Promise.all(r.map(a=>a.ep?inside(a.dz).then(real).catch(()=>true):true));r=r.filter((a,i)=>S[i]);if(r.length){r.sure=best.k>0;return r}}}catch(e){}
   const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
   const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
-  return L.sort((p,q)=>q.length-p.length)[0]||[];
+  const R=L.sort((p,q)=>q.length-p.length)[0]||[];R.vide=vu&&!R.length;return R;
 }
 /* ---------- ce qui manque d'un artiste ----------
    Ni le titre ni l'étiquette « EP » ne suffisent : on ouvre chaque projet et on regarde ses sons.
@@ -168,7 +169,7 @@ const WEEK=6048e5,DK='uziDisco2',memo=()=>ls.get(DK,{});ls.del('uziDisco');
 function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>!has.has(core(a.title)));d.sure=c.s;return d}
 async function missing(name,mine,o={}){
   const old=known(name,mine,o);if(old&&!o.log)return old;
-  const log=o.log||(()=>{}),l=await disco(name,mine,mine);if(!l.length&&mine.length)throw new Error('réseau');
+  const log=o.log||(()=>{}),l=await disco(name,mine,mine);if(!l.length&&mine.length&&!l.vide)throw new Error('réseau');
   const has=new Set(mine.map(a=>core(a.title))),m=new Map();
   l.forEach(a=>{const c=core(a.title),p=m.get(c);if(!has.has(c)&&(!p||a.title.length<p.title.length))m.set(c,a)});
   let D=[...m.values()],ok=true;
