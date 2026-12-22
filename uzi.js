@@ -141,11 +141,12 @@ const ROM={ii:2,iii:3,iv:4,vi:6,vii:7,viii:8,ix:9},num=s=>s.replace(/\b(?:part|p
 const core=t=>num(nq(String(t||'').replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]dition|bonus|expanded|version|anniversar|explicit|feat\.|original)[^)\]]*[)\]]/ig,''))||nq(t));
 const twin=(a,b)=>num(nq(a.title))===num(nq(b.title))&&names(a.artist).some(x=>names(b.artist).some(y=>nq(x)===nq(y)));
 /* known : ses albums déjà dans le carnet ; entre homonymes, ils disent lequel est le bon */
-async function disco(name,found=[],known=[]){
+/* tout : garder aussi les éditions qui portent le même titre */
+async function disco(name,found=[],known=[],tout=false){
   let vu=false;
   try{const d=await dz(`search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
       O=await Promise.all(H.map(x=>dz(`artist/${x.id}/albums?limit=100&output=jsonp`).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];vu=O.every(Boolean);
-    if(best){const{x,l}=best;let r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));/* un « EP » d'un seul son est un single */
+    if(best){const{x,l}=best;let r=(tout?x=>x:uniq)((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));/* un « EP » d'un seul son est un single */
       const S=await Promise.all(r.map(a=>a.ep?inside(a.dz).then(real).catch(()=>true):true));r=r.filter((a,i)=>S[i]);if(r.length){r.sure=best.k>0;return r}}}catch(e){}
   const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
   const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
@@ -155,7 +156,7 @@ async function disco(name,found=[],known=[]){
    Ni le titre ni l'étiquette « EP » ne suffisent : on ouvre chaque projet et on regarde ses sons.
    On retire : moins de trois vrais sons, les projets où il n'est qu'invité, et ce dont les sons sont déjà dans le carnet. */
 const VER='feat|ft|avec|with|prod|remix|mix|edit|version|instrumental|acapella|a cappella|sped|speed|slowed|reverb|screwed|chopped|remaster(?:ed|isé)?|explicit|bonus|live|c&s|extended|radio';
-const son=t=>{const x=String(t||''),y=x.replace(new RegExp('\\s*[([](?:[^)\\]]*[\\s.&])?(?:'+VER+')(?=[\\s.)\\]:&])[^)\\]]*[)\\]]','ig'),'').replace(new RegExp('\\s+-\\s+[^-]*\\b(?:'+VER+')\\b[^-]*$','i'),'');return nq(y)||nq(x)};
+const son=t=>{const x=String(t||'').replace(/f\*+k/ig,'fuck').replace(/s\*+t/ig,'shit').replace(/b\*+h/ig,'bitch').replace(/n\*+a/ig,'nigga'),y=x.replace(new RegExp('\\s*[([](?:[^)\\]]*[\\s.&])?(?:'+VER+')(?=[\\s.)\\]:&])[^)\\]]*[)\\]]','ig'),'').replace(new RegExp('\\s+-\\s+[^-]*\\b(?:'+VER+')\\b[^-]*$','i'),'');return num(nq(y)||nq(x)).replace(/ /g,'')};
 let gate=Promise.resolve();
 const calm=()=>{const g=gate;gate=g.then(()=>new Promise(r=>setTimeout(r,125)));return g};
 const dz=(p,n=0)=>calm().then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1));throw new Error('deezer')}return d});
@@ -163,34 +164,59 @@ const Tk=new Map();
 function inside(id){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco2',memo=()=>ls.get(DK,{});ls.del('uziDisco');
+const WEEK=6048e5,DK='uziDisco3',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponse déjà connue, ou null */
-function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>!has.has(core(a.title)));d.sure=c.s;return d}
+function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!has.has(core(a.title)));d.sure=c.s;return d}
+/* un son déjà entendu, même écrit un peu autrement */
+const got=(S,x)=>{if(S.has(x))return true;if(x.length<6)return false;for(const y of S){const[a,b]=x.length<y.length?[x,y]:[y,x];if(a.length>=6&&a.length>=b.length*.7&&b.startsWith(a)&&!/^\d/.test(b.slice(a.length)))return true}return false};
+const cov=(t,S)=>t.length?t.filter(x=>got(S,x)).length/t.length:0;
+/* les sons de ta version à toi. La source peut n'avoir que la version longue sous le même titre : la durée le dit */
+async function yours(a,V){
+  const near=V.map(x=>({x,d:a.minutes?Math.abs(x.i.min-a.minutes):0})).sort((p,q)=>p.d-q.d||p.x.i.t.length-q.x.i.t.length)[0];
+  if(a.tracklist&&a.tracklist.length)return{t:a.tracklist.map(son),min:+a.minutes||0};
+  if(near&&a.minutes&&near.d<=2)return{t:near.x.i.t,min:+a.minutes};
+  const id=appleId(a);if(id)try{const d=await dApple(a,id);if(d.tracklist.length)return{t:d.tracklist.map(son),min:+a.minutes||d.minutes||0}}catch(e){}
+  if(near)return{t:near.x.i.t,min:+a.minutes||near.x.i.min};
+  return{t:(await titles(a)).map(son),min:+a.minutes||0};
+}
+/* Résultat : ses projets absents (la version la plus complète) ; up = version longue d'un album que tu as déjà ; plus = nombre de sons que tu n'as pas */
 async function missing(name,mine,o={}){
   const old=known(name,mine,o);if(old&&!o.log)return old;
-  const log=o.log||(()=>{}),l=await disco(name,mine,mine);if(!l.length&&mine.length&&!l.vide)throw new Error('réseau');
-  const has=new Set(mine.map(a=>core(a.title))),m=new Map();
-  l.forEach(a=>{const c=core(a.title),p=m.get(c);if(!has.has(c)&&(!p||a.title.length<p.title.length))m.set(c,a)});
-  let D=[...m.values()],ok=true;
-  if(D.length&&D[0].dz){
-    let z=0;const Z=D.length+mine.length,tick=p=>p.finally(()=>o.tick&&o.tick(++z,Z));
-    const own=mine.length?await Promise.all(mine.map(a=>{const x=l.find(b=>core(b.title)===core(a.title));return(x?inside(x.dz).then(i=>i.t):a.tracklist&&a.tracklist.length?Promise.resolve(a.tracklist.map(son)):titles(a).then(t=>t.map(son))).catch(()=>[])}).map(tick)):[];
-    const seen=new Set([...own.flat(),...(o.sons||[]).map(son)]),T=new Map(),k=nq(name),cov=(t,s)=>t.length?t.filter(x=>s.has(x)).length/t.length:0;
-    await Promise.all(D.map(a=>tick(inside(a.dz).then(i=>T.set(a,i)).catch(()=>{ok=false}))));
-    if(D.length&&!T.size)throw new Error('réseau');
-    D=D.filter(a=>{const i=T.get(a),no=w=>{log(a,w,i);return false};if(!i)return no('illisible');
-      if(!real(i))return no('trop court');
-      if(i.by.length&&!i.by.includes(k)&&!i.by.some(b=>names(b).map(nq).includes(k)))return no('invité');
-      if((o.all||[]).some(b=>core(b.title)===core(a.title)&&names(b.artist).some(x=>i.by.includes(nq(x)))))return no('déjà là sous un autre nom');
-      if(/\b(live|unplugged|en concert)\b/i.test(a.title))return true;
-      const c=cov(i.t,seen),s=new Set(i.t);if(c>=.6||(c>=.4&&own.some(x=>x.length>2&&cov(x,s)>=.8)))return no('mêmes sons que le carnet');return true});
-    /* deux projets avec les mêmes sons : on garde le plus complet */
-    const keep=[];[...D].sort((p,q)=>T.get(q).t.length-T.get(p).t.length).forEach(a=>{const t=T.get(a).t;if(keep.some(b=>cov(t,new Set(T.get(b).t))>=.7))log(a,'mêmes sons qu\'un autre projet',T.get(a));else keep.push(a)});
-    D=keep.map(a=>({...a,n:T.get(a).n}));
+  const log=o.log||(()=>{}),l=await disco(name,mine,mine,true);if(!l.length&&mine.length&&!l.vide)throw new Error('réseau');
+  const has=new Set(mine.map(a=>core(a.title))),k=nq(name);let D=[],ok=true;
+  if(l.length&&!l[0].dz){const m=new Map();l.forEach(a=>{const c=core(a.title);if(!has.has(c)&&!m.has(c))m.set(c,a)});D=[...m.values()]}
+  else if(l.length){
+    let z=0;const Z=l.length+mine.length,tick=p=>p.finally(()=>o.tick&&o.tick(++z,Z));
+    let C=(await Promise.all(l.map(a=>tick(inside(a.dz).then(i=>({a,i,c:core(a.title)}),()=>{ok=false;return null}))))).filter(Boolean);
+    if(!C.length)throw new Error('réseau');
+    const own=await Promise.all(mine.map(a=>tick(yours(a,C.filter(x=>x.c===core(a.title))).catch(()=>{ok=false;return{t:[],min:0}}).then(y=>({a,...y,s:new Set(y.t)})))));
+    const seen=new Set([...own.flatMap(x=>x.t),...(o.sons||[]).map(son)]),no=(x,w)=>{log(x.a,w,x.i);return false},fresh=(x,S)=>x.i.t.filter(t=>!got(S,t));
+    C=C.filter(x=>{const i=x.i,a=x.a;
+      if(!real(i))return no(x,'trop court');
+      if(i.by.length&&!i.by.includes(k)&&!i.by.some(b=>names(b).map(nq).includes(k)))return no(x,'invité');
+      if(!has.has(x.c)&&(o.all||[]).some(b=>core(b.title)===x.c&&names(b.artist).some(y=>i.by.includes(nq(y)))))return no(x,'déjà là sous un autre nom');
+      x.live=/\b(live|unplugged|en concert)\b/i.test(a.title)&&!has.has(x.c);x.s=new Set(i.t);x.neuf=fresh(x,seen);return true});
+    /* 1 · versions longues d'un album du carnet : une seule par album, celle qui a le plus de sons en plus */
+    const ups=new Map(),rest=[];
+    C.forEach(x=>{if(x.live)return rest.push(x);
+      const p=own.filter(y=>y.t.length&&(x.c===core(y.a.title)||(y.t.length>2&&cov(x.i.t,y.s)>=.4))&&cov(y.t,x.s)>=.8).sort((a,b)=>(x.c===core(b.a.title))-(x.c===core(a.a.title))||cov(x.i.t,b.s)-cov(x.i.t,a.s))[0];
+      if(!p)return rest.push(x);if(!x.neuf.length)return no(x,'mêmes sons que '+p.a.title);
+      const b=ups.get(p.a);x.own=p;x.eq=nq(x.a.title)===nq(p.a.title);
+      if(!b||x.neuf.length>b.neuf.length||(x.neuf.length===b.neuf.length&&b.eq&&!x.eq)){if(b)no(b,'version moins complète');ups.set(p.a,x)}else no(x,'version moins complète')});
+    /* 2 · les autres, du plus complet au plus court */
+    const S=new Set(seen);ups.forEach(x=>x.i.t.forEach(t=>S.add(t)));const keep=[],plus=[];
+    rest.sort((p,q)=>q.i.t.length-p.i.t.length).forEach(x=>{
+      if(x.live)return keep.some(b=>b.live&&b.c===x.c)?no(x,'même live'):keep.push(x);
+      if(has.has(x.c)&&cov(x.i.t,seen)<.3)return no(x,'même titre que dans le carnet');if(has.has(x.c)||cov(x.i.t,seen)>=.6)return plus.push(x);
+      const n=fresh(x,S);if(cov(x.i.t,S)>=.7&&n.length<2)return no(x,'mêmes sons qu\'un autre projet');
+      if(cov(x.i.t,S)>=.6)return plus.push(x);keep.push(x);x.i.t.forEach(t=>S.add(t))});
+    /* 3 · surtout des sons connus, mais quelques-uns que tu n'as nulle part */
+    plus.sort((p,q)=>fresh(q,S).length-fresh(p,S).length).forEach(x=>{const n=fresh(x,S);if(n.length<2)return no(x,'mêmes sons que le carnet');x.plus=n.length;keep.push(x);n.forEach(t=>S.add(t))});
+    D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,n:x.i.n,...(x.plus?{plus:x.plus}:{})}))];
   }
-  D.sort((p,q)=>(q.year||0)-(p.year||0));D.sure=!!l.sure;
-  if(ok){const M=memo();M[nq(name)]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure};ls.set(DK,M)}
+  D.sort((p,q)=>!!q.up-!!p.up||(q.year||0)-(p.year||0));D.sure=!!l.sure;
+  if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure};ls.set(DK,M)}
   return D;
 }
 const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
@@ -247,6 +273,8 @@ const db={
   queue(a){a=clean(a);if(mode==='mien')return write('uziQueue',[...ls.get('uziQueue',[]).filter(x=>!same(x,a)),a]);
     write('uziQDel',ls.get('uziQDel',[]).filter(x=>!same(x,a)));write('uziQAdd',[...ls.get('uziQAdd',[]).filter(x=>!same(x,a)),a])},
   /* complète un album de la pile sans toucher au reste */
+  /* annule un unqueue */
+  back(a){const d=ls.get('uziQDel',[]);if(mode!=='mien'&&d.some(x=>same(x,a)))write('uziQDel',d.filter(x=>!same(x,a)));else db.queue(a)},
   patch(a,p){const k=mode==='mien'?'uziQueue':'uziQAdd',l=ls.get(k,[]);if(!l.some(x=>same(x,a)))return false;write(k,l.map(x=>same(x,a)?clean({...x,...p}):x));return true},
   unqueue(a){if(mode==='mien')return write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,a)));
     const add=ls.get('uziQAdd',[]);if(add.some(x=>same(x,a)))write('uziQAdd',add.filter(x=>!same(x,a)));else write('uziQDel',[...ls.get('uziQDel',[]),{title:a.title,artist:a.artist}])}

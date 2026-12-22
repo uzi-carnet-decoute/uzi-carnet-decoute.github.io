@@ -11,12 +11,15 @@ const PM=on=>`<svg viewBox="0 0 24 24" aria-hidden="true">${on?'<path d="M5 12.5
 const KA=a=>nq(a.title)+'|'+nq(a.artist);
 function adder(){
   const got=new Map();
+  const sw=new Map();
   return{got,
+    /* la version longue prend la place de la courte */
+    swap(a,old){this.add(a);if(!got.has(KA(a)))return;U.db.unqueue(old);outQ(old);sw.set(KA(a),old);const p=U.pick();if(p&&p.title===old.title)U.setPick(a)},
     add(a){if(got.has(KA(a)))return;try{U.db.queue(a)}catch(e){U.toast('Impossible d\'ajouter',e.message);return}got.set(KA(a),a);Q.push(a);U.jobs=(U.jobs||0)+1;
       U.details(a).then(d=>{if(!got.has(KA(a)))return;const f=U.featsOf(d),p={minutes:d.minutes||0,genre:d.genre||a.genre,year:a.year||d.year||'',feats:f,...(d.apple?{apple:d.apple}:{}),...(d.artistId?{artistId:d.artistId}:{})};U.db.patch(a,p);Object.assign(a,p);if(f.length&&!F[a.title])F[a.title]=f;if(d.artistId&&!ART[a.artist])ART[a.artist]=d.artistId;U.homeOld=true}).catch(()=>{}).finally(()=>U.jobs--)},
-    del(a){U.db.unqueue(a);got.delete(KA(a));outQ(a)},
+    del(a){U.db.unqueue(a);got.delete(KA(a));outQ(a);const old=sw.get(KA(a));if(old){sw.delete(KA(a));U.db.back(old);Q.push(old);const p=U.pick();if(p&&p.title===a.title)U.setPick(old)}},
     /* à la fermeture : rien ne se recharge, la liste se met à jour sur place */
-    done(){if(!got.size)return;soft();U.toast(plur(got.size,'album ajouté','albums ajoutés'),'Ta pile est à jour.')}};
+    done(){if(!got.size)return;soft();const n=got.size-sw.size;U.toast(n?plur(n,'album ajouté','albums ajoutés'):plur(sw.size,'version longue dans ta pile','versions longues dans ta pile'),n&&sw.size?`Et ${plur(sw.size,'version longue','versions longues')}.`:'Ta pile est à jour.')}};
 }
 const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splice(i,1)};
 /* le carnet a changé : on remet tout à jour sans bouger de place */
@@ -44,20 +47,21 @@ UZI.album=(a,o={})=>{
       if(d==='bulle'){v.close();U.bulle(m)}
       if(d==='edit'){v.close();U.note(l,{edit:true})}
       if(d==='share'){v.close();U.share(l)}
-      if(d==='today'){if(!q){const S=adder();S.add(m);if(!S.got.size)return;soft()}document.querySelectorAll('.ov').forEach(x=>x.close&&x.close());U.today(m)}
+      if(d==='today'){if(!q){const S=adder();o.swap?S.swap(m,o.swap):S.add(m);if(!S.got.size)return;soft()}document.querySelectorAll('.ov').forEach(x=>x.close&&x.close());U.today(m)}
       if(d==='in'){v.close();if(o.add)return o.add();const S=adder();S.add(m);S.done()}
       if(d==='out'||d==='del'){if(!sure){sure=1;b.textContent=d==='del'?'Oui, supprimer ma fiche':'Oui, le sortir';return}if(d==='del'){U.db.remove(l);return U.reload(m.title,'Fiche supprimée.',null)}U.db.unqueue(q);outQ(q);v.close();soft();U.toast(m.title,'Sorti de ta pile.');const p=document.querySelector('.ov.artp.show');p&&p.redo&&p.redo()}
     }catch(x){v.querySelector('.err').textContent=x.message}});
 };
 
+UZI.audit=(n,log)=>{const x=arts.find(a=>a.n===n);return U.missing(n,x.a,{...echo(n),log})};UZI.arts=()=>ready.then(()=>arts);
 /* ses sons déjà présents chez les autres : un feat sur un album du carnet n'est pas un projet qui manque */
 const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(x=>nq(x)===k))s.push(t)}));return{sons:s,all}};
 
 /* ---------- « !! » : cet artiste a des projets à ajouter. Ça pulse tant qu'on n'a pas ouvert sa page ---------- */
-const vus=()=>U.live.get('uziVu',{}),find=n=>arts.find(x=>nq(x.n)===nq(n));
-function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(a=>U.core(a.title))])];U.live.set('uziVu',V);mark(n)}
+const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>arts.find(x=>nq(x.n)===nq(n));
+function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(vk)])];U.live.set('uziVu',V);mark(n)}
 function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;const d=U.known(x.n,x.a,echo(x.n));
-  document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{if(b.dataset.a!==x.n)return;const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(U.core(a.title))))})}
+  document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{if(b.dataset.a!==x.n)return;const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(vk(a))))})}
 /* on ne cherche que pour les artistes à l'écran, un par un */
 let wait=[],busyA=false,ko=0;const tried=new Set();
 const eye='IntersectionObserver'in window?new IntersectionObserver(es=>{es.forEach(e=>{const n=e.target.dataset.a;if(e.isIntersecting){if(!wait.includes(n)&&!tried.has(n))wait.unshift(n)}else wait=wait.filter(x=>x!==n)});next()},{rootMargin:'120px'}):null;
@@ -84,12 +88,19 @@ UZI.artist=(n,y0=0)=>{
   if(lead)U.palette(lead).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   /* ses albums et EP qui ne sont ni écoutés ni dans la pile */
   const S=adder(),M=v.querySelector('#aMq'),head='<h3>Pas encore dans ton carnet</h3>';let D=[],open=false;
-  const rows=()=>{const l=open||D.length<11?D:D.slice(0,8);M.innerHTML=head+(D.length?`<p class="none">${U.mode==='visite'?'Dans ton propre carnet, un + les met dans ta pile.':'Touche + pour les mettre dans ta pile.'}</p>${l.map((a,x)=>{const on=S.got.has(KA(a));return `<div class="ln add"><button type="button" class="mc" data-o="${x}" aria-label="Voir ${esc(a.title)}">${img(a,150,'loading="lazy"')}</button><span><b>${esc(a.title)}</b><small>${[a.year,a.n?a.n+' titres':a.ep?'EP':''].filter(Boolean).join(', ')}</small></span><button type="button" class="pl" data-p="${x}" aria-pressed="${on}" aria-label="${on?'Retirer':'Ajouter'} ${esc(a.title)}">${PM(on)}</button></div>`}).join('')}${D.length>l.length?`<button type="button" class="lk ink" data-all>Voir les ${D.length-l.length} autres</button>`:''}`:`<p class="none">${mine.length?'Rien d\'autre à ajouter. Tu as déjà tous ses projets.':'Aucun projet trouvé à ce nom.'}</p>`)};
+  /* la courte est dans la pile : on la remplace. Déjà écoutée : on ajoute la longue à côté, la fiche ne bouge pas */
+  const short=a=>a.up?mine.find(b=>b.title===a.up&&!heard(b)):null;
+  const tog=a=>{if(S.got.has(KA(a)))return S.del(a);const b=short(a);b?S.swap(a,b):S.add(a)};
+  const line=(a,x)=>{const on=S.got.has(KA(a)),b=short(a),sub=a.up?`${plur(a.plus,'son')} en plus${a.mp?`, + ${a.mp} min`:''}`:[a.year,a.n?a.n+' titres':a.ep?'EP':''].filter(Boolean).join(', ')+(a.plus?`<br>Dont ${plur(a.plus,'son')} que tu n'as pas`:'');
+    return `<div class="ln add"><button type="button" class="mc" data-o="${x}" aria-label="Voir ${esc(a.title)}">${img(a,150,'loading="lazy"')}</button><span><b>${esc(a.title)}</b><small>${sub}</small></span>${b?`<button type="button" class="rpl" data-p="${x}" aria-pressed="${on}">${on?'Remplacé':'Remplacer'}</button>`:`<button type="button" class="pl" data-p="${x}" aria-pressed="${on}" aria-label="${on?'Retirer':'Ajouter'} ${esc(a.title)}">${PM(on)}</button>`}</div>`};
+  const rows=()=>{const u=D.filter(a=>a.up).length,R=D.slice(u),l=open||R.length<11?R:R.slice(0,8),vis=U.mode==='visite';
+    M.innerHTML=(u?`<h3>Versions plus longues</h3><p class="none">${vis?'Dans ton propre carnet, tu peux prendre la version longue.':'Elles ont des sons que ta version n\'a pas.'}</p>${D.slice(0,u).map(line).join('')}`:'')
+    +(R.length?head+`<p class="none">${vis?'Dans ton propre carnet, un + les met dans ta pile.':'Touche + pour les mettre dans ta pile.'}</p>${l.map((a,x)=>line(a,x+u)).join('')}${R.length>l.length?`<button type="button" class="lk ink" data-all>Voir les ${R.length-l.length} autres</button>`:''}`:u?'':head+`<p class="none">${mine.length?'Rien d\'autre à ajouter. Tu as déjà tous ses projets.':'Aucun projet trouvé à ce nom.'}</p>`)};
   const look=()=>{M.innerHTML=head+'<p class="none">Je cherche ses autres projets…</p>';U.missing(n,mine,{...echo(n),tick:(a,b)=>{const p=b>8&&M.querySelector('.none');if(p)p.textContent=`Je vérifie ses projets, son par son… ${a} sur ${b}`}}).then(d=>{D=d;seen(n,d);rows()}).catch(()=>{M.innerHTML=head+'<p class="none">Je n\'arrive pas à les chercher. Vérifie ta connexion.</p><button type="button" class="b3" data-re>Réessayer</button>'})};
   look();
   v.addEventListener('click',e=>{const t=e.target.closest('button[data-t]'),A=e.target.closest('[data-a]'),b=e.target.closest('#aMq button');
-    if(b){const d=b.dataset;if(d.re!=null)look();if(d.all!=null){open=true;rows()}if(d.o!=null){const a=D[+d.o];U.album(a,{add:()=>{if(!S.got.has(KA(a)))S.add(a);rows()}})}
-      if(d.p!=null){if(U.mode==='visite')return U.invite();const a=D[+d.p];S.got.has(KA(a))?S.del(a):S.add(a);rows();const f=M.querySelector(`[data-p="${d.p}"]`);f&&f.focus({preventScroll:true})}return}
+    if(b){const d=b.dataset;if(d.re!=null)look();if(d.all!=null){open=true;rows()}if(d.o!=null){const a=D[+d.o];U.album(a,{swap:short(a),add:()=>{if(!S.got.has(KA(a)))tog(a);rows()}})}
+      if(d.p!=null){if(U.mode==='visite')return U.invite();const a=D[+d.p];tog(a);rows();const f=M.querySelector(`[data-p="${d.p}"]`);f&&f.focus({preventScroll:true})}return}
     if(t)U.album(A0[+t.dataset.t]);if(A){const to=A.dataset.a;v.close();U.artist(to)}
     if(e.target.id==='aGo'){v.close();const a=left[Math.random()*left.length|0];U.today(a)}});
   v.onclose=()=>S.done();v.redo=()=>{const y=v.firstChild.scrollTop;v.close();U.artist(n,y)};if(y0)v.firstChild.scrollTop=y0;
