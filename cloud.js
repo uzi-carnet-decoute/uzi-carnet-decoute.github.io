@@ -123,16 +123,17 @@ async function enter(kind,email,password){
   if(state!=='ok')throw Object.assign(new Error(state),{code:state==='net'?'NET':'SYNC'});
   const b=ls.get('uziBase',null)||{};if(b.mode)U.setMode(b.mode);return b.mode||null;
 }
-function login(first){
-  const v=U.sheet(`<form class="nt0" novalidate>${X}<h2 class="hh">${first==='in'?'Retrouve<br>ton carnet.':'Ne perds<br>plus rien.'}</h2><p>Un compte gratuit, et ton carnet te suit sur tous tes appareils.</p>
+function login(first,gate){
+  const v=U.sheet(`<form class="${gate?'wel gate':'nt0'}" novalidate>${gate?'<p class="uzi">UZI</p>':X}<h2 class="hh">${first==='in'?'Retrouve<br>ton carnet.':gate?'Un album par jour.<br>Ta bulle.<br>Une trace.':'Ne perds<br>plus rien.'}</h2><p>Un compte gratuit, et ton carnet te suit sur tous tes appareils.</p>
   <label class="fl" for="cE">Ton adresse mail</label><input id="cE" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(me?me.email:'')}">
   <label class="fl" for="cP">Mot de passe</label><input id="cP" type="password" autocomplete="${first==='in'?'current-password':'new-password'}" placeholder="8 caractères minimum">
   <p class="err" role="alert" id="cR"></p>
   <button class="b1 w" type="submit" data-k="${first==='in'?'in':'new'}">${first==='in'?'Me connecter':'Créer mon compte'}</button>
-  <button class="lk ink" type="button" id="cS">${first==='in'?'Je n\'ai pas de compte':'J\'ai déjà un compte'}</button>${first==='in'?'<button class="lk ink" type="button" id="cF">Mot de passe oublié</button>':''}
-  <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère UZI pouvez y accéder.</p></form>`,'paper');
+  <button class="lk ink" type="button" id="cS">${first==='in'?'Je n\'ai pas de compte':'J\'ai déjà un compte'}</button>${first==='in'?'<button class="lk ink" type="button" id="cF">Mot de passe oublié</button>':''}${gate?'<button class="lk ink" type="button" id="cV">Visiter d\'abord</button>':''}
+  <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère UZI pouvez y accéder.</p></form>`,gate?'full welc':'paper');
   const q=s=>v.querySelector(s),R=q('#cR'),go=q('[type=submit]');
-  q('#cS').onclick=()=>{v.close();login(first==='in'?'new':'in')};
+  q('#cS').onclick=()=>{v.close();login(first==='in'?'new':'in',gate)};
+  const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');v.close()};
   const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:e});R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
   q('form').onsubmit=async e=>{e.preventDefault();const m=q('#cE').value.trim(),p=q('#cP').value,k=go.dataset.k;R.textContent='';
     if(!m||!p){R.textContent=m?SAY.MISSING_PASSWORD:SAY.MISSING_EMAIL;return}if(k==='new'&&p.length<8){R.textContent=SAY.WEAK_PASSWORD;return}

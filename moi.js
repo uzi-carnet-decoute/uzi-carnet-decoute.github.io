@@ -31,14 +31,14 @@ UZI.settings=()=>{
   ${m==='mien'?`<label class="fl" for="rN">Son nom</label><input id="rN" type="text" maxlength="24" value="${esc(U.name())}" placeholder="Ton prénom, ton blaze">`:''}
   ${U.cloud&&m!=='visite'?'<div id="rS"></div>':''}
   ${m==='origine'?`<div class="bx"><h3>${c?`${c} changement${c>1?'s':''} à envoyer à Claude`:'Tout est envoyé à Claude'}</h3><p>${c?U.cloud&&U.cloud.on?'Rien ne presse : tout est déjà sauvegardé. Envoie-les quand tu veux que les fiches soient complétées.':'Tes ajouts sont déjà dans ton carnet, sur cet appareil. Envoie-les pour que la fiche soit complétée et que tout soit sauvegardé en ligne.':'Tes prochains ajouts apparaîtront ici.'}</p>${c?'<button class="b1 w" id="rC">Envoyer à Claude</button>':''}</div>`:''}
-  ${m==='visite'?`<p>Regarde, fouille, pique des idées. Pour noter tes albums, ouvre le tien.</p><button class="b1 w" id="rO">Ouvrir mon carnet</button>${U.cloud?'<button class="lk ink" id="rL">J\'ai déjà un compte</button>':''}<button class="lk ink" id="rM">Ce carnet est le mien</button>`:`<div class="bx"><h3>${U.cloud?'Copie de secours':'Sauvegarde'}</h3><p>${U.cloud&&U.cloud.on?'Pour garder aussi un fichier chez toi.':m==='mien'?'Ton carnet vit dans ce navigateur. Exporte-le de temps en temps, et avant de changer de téléphone ou de supprimer l\'appli.':'Garde une copie de ce qui est sur cet appareil.'}</p><button class="b3" id="rE">Exporter</button><label class="b3" for="rI" tabindex="0">Importer</label><input id="rI" type="file" accept="application/json,.json" hidden></div>`}
+  ${m==='visite'?`<p>Regarde, fouille, pique des idées. Pour noter tes albums, ouvre le tien.</p><button class="b1 w" id="rO">Ouvrir mon carnet</button>${U.cloud?'<button class="lk ink" id="rL">J\'ai déjà un compte</button>':''}`:`<div class="bx"><h3>${U.cloud?'Copie de secours':'Sauvegarde'}</h3><p>${U.cloud&&U.cloud.on?'Pour garder aussi un fichier chez toi.':m==='mien'?'Ton carnet vit dans ce navigateur. Exporte-le de temps en temps, et avant de changer de téléphone ou de supprimer l\'appli.':'Garde une copie de ce qui est sur cet appareil.'}</p><button class="b3" id="rE">Exporter</button><label class="b3" for="rI" tabindex="0">Importer</label><input id="rI" type="file" accept="application/json,.json" hidden></div>`}
   ${m==='mien'?`<div class="bx"><h3>Autres carnets</h3><button class="b3" id="rV">Visiter le premier carnet UZI</button><button class="b3" id="rX">${U.cloud&&U.cloud.on?'Effacer de cet appareil':'Effacer mon carnet'}</button></div>`:''}
   <p class="err" role="alert" id="rR"></p></div>`,'paper');
   const q=s=>v.querySelector(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
   if(q('#rS'))U.cloud.mount(q('#rS'),v);on('#rL',()=>{v.close();U.cloud.login('in')});
   const rn=q('#rN');if(rn)rn.oninput=()=>{ls.set('uziName',rn.value.trim());setTitle()};
   on('#rC',async()=>{const t=U.message();let ok=false;if(navigator.share){try{await navigator.share({text:t});ok=true}catch(e){if(e&&e.name==='AbortError')return}}if(!ok){ok=await U.copy(t);if(ok)U.toast('Message copié','Colle-le dans notre conversation.')}if(ok){U.markSent();v.close();badge()}else q('#rR').textContent='La copie est bloquée ici. Ouvre UZI dans Safari et réessaie.'});
-  on('#rO',()=>{v.close();U.start()});on('#rM',()=>{U.setMode('origine');U.reload('Content de te revoir','Tes ajouts se font maintenant ici.',null)});
+  on('#rO',()=>{v.close();U.start()});
   on('#rV',()=>{U.setMode('visite');U.reload('Bonne visite','Ton carnet à toi n\'a pas bougé.','today')});
   on('#rE',()=>save(v));
   const fi=q('#rI');if(fi)fi.onchange=async()=>{try{const d=JSON.parse(await fi.files[0].text());if(d.app!=='uzi'||d.mode!==m||typeof d.data!=='object')throw 0;
@@ -60,16 +60,16 @@ document.querySelectorAll('.gear').forEach(g=>g.onclick=()=>UZI.settings());
 /* ---------- arrivée d'un nouveau ---------- */
 UZI.start=()=>{
   if(ls.get('uziAlbums',null)){U.setMode('mien');return U.reload('Te revoilà','Ton carnet est là où tu l\'as laissé.','today')}
-  const v=U.sheet(`<div class="wel"><p class="uzi">UZI</p><h2>Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Tu tires un album, tu l'écoutes en entier, tu gardes ce qu'il t'a fait. ${U.cloud?'Pas besoin de compte pour commencer.':'Pas de compte : ton carnet reste sur ton téléphone.'}</p>
+  if(U.cloud&&!U.cloud.on)return U.cloud.login('new',true);
+  const v=U.sheet(`<div class="wel"><p class="uzi">UZI</p><h2>Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Tu tires un album, tu l'écoutes en entier, tu gardes ce qu'il t'a fait. ${U.cloud?'Ton compte est prêt. Choisis comment commencer.':'Pas de compte : ton carnet reste sur ton téléphone.'}</p>
   <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou blaze">
-  <button class="b1 w" id="w1">Commencer avec 20 albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button><button class="lk" id="wV">Visiter d'abord</button>
-  ${U.cloud?'<button class="lk" id="wC">J\'ai déjà un compte</button>':''}${U.welcome?'<button class="lk" id="wM">C\'est déjà mon carnet</button>':''}</div>`,'full welc');
+  <button class="b1 w" id="w1">Commencer avec 20 albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button><button class="lk" id="wV">Visiter d'abord</button></div>`,'full welc');
   const q=s=>v.querySelector(s),go=async k=>{let p=[];if(k){const d=await U.data,by=new Map();[...d.Q].sort(()=>Math.random()-.5).forEach(a=>{const x=U.nq(a.artist);if(!by.has(x))by.set(x,a)});p=[...by.values()].slice(0,20)}
     if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return}
     ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.reload('Bienvenue','Tire ton premier album.','today')};
-  q('#w1').onclick=()=>go(1);q('#w0').onclick=()=>go(0);q('#wV').onclick=()=>{U.setMode('visite');v.close()};const wc=q('#wC');if(wc)wc.onclick=()=>{v.close();U.cloud.login('in')};const w=q('#wM');if(w)w.onclick=()=>{U.setMode('origine');U.reload('Content de te revoir','','today')};
+  q('#w1').onclick=()=>go(1);q('#w0').onclick=()=>go(0);q('#wV').onclick=()=>{U.setMode('visite');v.close()};
 };
-UZI.invite=()=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">Celui-ci<br>n'est pas à toi.</h2><p>Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Il n'y a pas de compte à créer.</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
+UZI.invite=()=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">Celui-ci<br>n'est pas à toi.</h2><p>Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
 
 /* ---------- partager : une image au format story ---------- */
 const loadI=s=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;if(/^https?:/.test(s))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ko;i.src=s});
@@ -94,7 +94,5 @@ UZI.share=async a=>{
 
 U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
 addEventListener('uzicloud',badge);
-/* bascule UZI / ICE : seulement sur le carnet d'origine, sur le site */
-if(U.mode==='origine'&&/github\.io$/.test(location.hostname)){const n=document.createElement('nav');n.className='vs';n.setAttribute('aria-label','Comparer les versions');n.innerHTML='<b aria-current="page">UZI</b><a href="ice/">ICE</a>';document.body.appendChild(n)}
 if(U.welcome)addEventListener('load',()=>UZI.start());
 })();
