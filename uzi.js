@@ -239,9 +239,10 @@ const pareil=(x,y)=>same(x,y)||twin(x,y)||!!(appleId(x)&&appleId(x)===appleId(y)
 /* une vieille copie d'Akimbo (« version longue » ou Video Deluxe) restée sur l'appareil laisse sa place à celle du carnet */
 function repare(Q){
   const k=mode==='mien'?'uziQueue':'uziQAdd',re=/\s*\(version longue\)$/i,l=ls.get(k,[]),bons=[];
-  const reste=l.map(x=>{if(!(!x.apple&&re.test(x.title))&&!/\/1623835651$/.test(x.apple||''))return x;
+  const reste=l.map(x=>{const longue=+x.minutes===52&&same({title:x.title.replace(re,''),artist:x.artist},{title:'Akimbo',artist:'Ziak'});
+    if(!longue&&!(!x.apple&&re.test(x.title))&&!/\/1623835651$/.test(x.apple||''))return x;
     const y=Q.find(q=>q.apple&&same(q,{title:x.title.replace(re,''),artist:x.artist}));
-    if(!y)return x;bons.push(y);return mode==='mien'?clean(y):null}).filter(Boolean);
+    if(!y||(longue&&+y.minutes===52))return x;bons.push(y);return mode==='mien'?clean(y):null}).filter(Boolean);
   if(!bons.length)return;
   ls.set(k,reste.filter((x,i)=>reste.findIndex(y=>same(x,y))===i));
   if(mode!=='mien')ls.set('uziQDel',ls.get('uziQDel',[]).filter(d=>!bons.some(y=>same(d,y))));
