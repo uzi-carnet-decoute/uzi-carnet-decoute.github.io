@@ -5,7 +5,7 @@ const root=document.documentElement.style,H=$('home');
 let L=[],Q=[],rolling=false,again=false;
 const today=dkey(),NOW=()=>new Date().getHours();
 const shuffle=x=>{x=[...x];for(let k=x.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[x[k],x[j]]=[x[j],x[k]]}return x};
-const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.classList.remove('col');return}U.palette(a).then(p=>{root.setProperty('--h1',p.dom);root.setProperty('--h2',p.acc);H.classList.add('col')})};
+const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.classList.remove('col');return}U.palette(a).then(p=>{root.setProperty('--h1',p.vdom);root.setProperty('--h2',p.vacc);H.classList.add('col')})};
 const picked=()=>{const p=U.pick();return p?[...Q,...L].find(a=>a.title===p.title&&(!p.artist||U.nq(a.artist)===U.nq(p.artist))):null};
 
 function render(){

@@ -20,7 +20,7 @@ function open(a){
   <div class="cta"><a class="b1" href="${esc(U.amLink(s))}" target="_blank" rel="noopener">Ouvrir Apple Music</a></div>
   <details class="buN"${s.note||s.fav?' open':''}><summary>Mes impressions à chaud</summary><textarea id="buNo" aria-label="Mes impressions" placeholder="Une phrase, un son, ce que ça te fait…">${esc(s.note)}</textarea><div id="buTr"></div></details>
   <button class="b1 end" id="buF">C'est fini, je note</button></div>`,'full bub');
-  U.palette(s).then(p=>{if(o){o.style.setProperty('--h1',p.dom);o.style.setProperty('--h2',p.acc)}});
+  U.palette(s).then(p=>{if(o){o.style.setProperty('--h1',p.vdom);o.style.setProperty('--h2',p.vacc)}});
   const $=q=>o.querySelector(q);
   $('#buP').onclick=()=>{if(s.run){s.acc=el();s.run=false;unlock()}else{s.start=Date.now();s.run=true;lock()}save();draw()};
   $('#buNo').oninput=e=>{s.note=e.target.value;save()};
