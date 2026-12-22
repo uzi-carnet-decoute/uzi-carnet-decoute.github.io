@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="../"><style>*{margin:0}body{background:#000;color:#fff;font:16px monospace;overflow:hidden}canvas{display:block}</style></head><body><p id="s">…</p>
+<script src="uzi.js?t=1"></script><script>
+const Q=new URLSearchParams(location.search),V=Q.get('v')||'run',S=t=>document.getElementById('s').textContent=t,D='https://api.deezer.com/',U=UZI,key=n=>n.toLowerCase().replace(/\s+/g,' ').trim();
+let q=Promise.resolve(),last=0,jn=0;const slot=()=>{q=q.then(()=>new Promise(r=>{const w=Math.max(0,last+112-Date.now());setTimeout(()=>{last=Date.now();r()},w)}));return q};
+const jp=async(p,t=0)=>{await slot();const d=await new Promise(ok=>{const n='cb'+(++jn),s=document.createElement('script');const e=v=>{clearTimeout(to);s.remove();ok(v)};window[n]=e;s.onerror=()=>e(null);const to=setTimeout(()=>e(null),9000);s.src=D+p+(p.includes('?')?'&':'?')+'output=jsonp&callback='+n;document.head.append(s)});if((!d||(d.error&&d.error.code===4))&&t<3){await new Promise(r=>setTimeout(r,1500));return jp(p,t+1)}return d||{}};
+const pool=async(l,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<l.length)await f(l[i++])}))};
+(async()=>{const d=await U.data,main=new Map(),G=new Map(),seen=new Set();
+ [...d.L,...d.Q].forEach(a=>{const t=a.title.toLowerCase();if(seen.has(t))return;seen.add(t);U.names(a.artist).forEach(n=>{const k=key(n);if(!main.has(k)||(!main.get(k).cover&&a.cover))main.set(k,a)})});
+ [...d.L,...d.Q].forEach(a=>(d.F[a.title]||[]).forEach(([t,g])=>g.forEach(n=>{const k=key(n);if(main.has(k))return;if(!G.has(k))G.set(k,{n,s:[]});G.get(k).s.push([t,a])})));
+ const ids=[...G.keys()].sort(),R=U.ls.get('pola',{});
+ if(V==='run'){const art=U.ls.get('polaA',{}),done=new Set();let c=0;
+  const song=async(t,a)=>{const id=t+'|'+a.artist;if(done.has(id))return;done.add(id);const m=U.names(a.artist)[0],r=await jp('search?limit=4&q='+encodeURIComponent(`artist:"${m}" track:"${t.replace(/[(\[].*$/,'').trim()}"`));const h=(r.data||[]).find(x=>U.nq(x.title).startsWith(U.nq(t).slice(0,8)))||(r.data||[])[0];if(!h)return;const k=await jp('track/'+h.id);(k.contributors||[]).forEach(x=>art[key(x.name)]=art[key(x.name)]||x.id)};
+  await pool(ids,8,async k=>{if(R[k]!==undefined){c++;return}for(const [t,a] of G.get(k).s.slice(0,3)){if(art[k])break;await song(t,a)}
+   if(art[k]){const r=await jp(`artist/${art[k]}/albums?limit=40`),l=(r.data||[]).filter(x=>/\/cover\/[0-9a-f]{32}\//.test(x.cover_xl||'')),b=l.sort((p,q)=>((q.record_type!=='single')-(p.record_type!=='single'))||(q.fans||0)-(p.fans||0))[0];R[k]=b?/\/cover\/([0-9a-f]{32})\//.exec(b.cover_xl)[1]:''}else R[k]='';
+   c++;if(c%10===0){U.ls.set('pola',R);U.ls.set('polaA',art)}S(`${c}/${ids.length} trouvés ${Object.values(R).filter(Boolean).length}`)});
+  U.ls.set('pola',R);U.ls.set('polaA',art);S(`FINI ${ids.length} trouvés ${Object.values(R).filter(Boolean).length}`);return}
+ document.getElementById('s').remove();
+ if(V==='data'){const B=new Uint8Array(ids.length*16);ids.forEach((k,i)=>{const h=R[k]||'';for(let j=0;j<16;j++)B[i*16+j]=h?parseInt(h.substr(j*2,2),16):0});const c=document.createElement('canvas'),W=600;c.width=1800;c.height=960;document.body.append(c);const x=c.getContext('2d');x.fillStyle='#fff';for(let i=0;i<B.length*8;i++)if(B[i>>3]>>(7-(i&7))&1)x.fillRect(i%W*3,(i/W|0)*3,3,3);document.title='PRET '+ids.length;return}
+ const all=[...main.keys(),...ids].sort(),T=64,C=28,P=+V.slice(1),rows=14,part=all.slice(P*C*rows,(P+1)*C*rows),c=document.createElement('canvas');c.width=C*T;c.height=rows*T;document.body.append(c);const x=c.getContext('2d');let ok=0;x.imageSmoothingQuality='high';
+ await pool(part,12,async k=>{const i=part.indexOf(k),g=G.get(k),srcs=main.has(k)?[U.thumb(main.get(k).cover,128)]:[R[k]?`https://cdn-images.dzcdn.net/images/cover/${R[k]}/120x120-000000-80-0-0.jpg`:'',U.thumb(g.s[0][1].cover,128)];
+  for(const s of srcs){if(!s)continue;const im=await new Promise(r=>{const m=new Image();m.dataset.ko=1;m.onload=()=>r(m);m.onerror=()=>r(null);setTimeout(()=>r(null),12000);m.src=s});if(im){x.drawImage(im,i%C*T,(i/C|0)*T,T,T);ok++;break}}});
+ document.title=`PRET ${ok}/${part.length} sur ${all.length}`;
+})();
+</script></body></html>
