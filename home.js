@@ -49,7 +49,9 @@ function chosen(a,anim){
   H.innerHTML=`<div class="day1 ${anim?'pop':''}"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
   <h1 class="t">${esc(a.title)}</h1><p class="lead">${esc(a.artist)}${a.year?', '+esc(a.year):''}${a.minutes?`<br>${a.minutes} minutes rien que pour toi.`:''}</p>
   <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button><button class="b2" id="hRe">Un autre</button></div>
-  <button class="lk" id="hDone">Je l'ai déjà écouté, je le note</button></div>`;
+  <p class="two"><a class="lk" id="hAm" href="${esc(U.amLink(a))}" target="_blank" rel="noopener">Apple Music</a><button class="lk" id="hDone">Déjà écouté, je le note</button></p></div>`;
+  // un album ajouté sans lien direct : on le retrouve en arrière-plan
+  if(!a.apple&&U.findable(a)&&navigator.onLine)U.details(a).then(d=>{if(!d.apple)return;a.apple=d.apple;try{U.db.patch(a,{apple:d.apple,...(d.artistId?{artistId:d.artistId}:{})})}catch(e){}const l=$('hAm');if(l)l.href=d.apple}).catch(()=>{});
   $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
 }
 /* 3 · écoute en cours */

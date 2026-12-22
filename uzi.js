@@ -96,14 +96,27 @@ async function dApple(a,id){
   const sec=Math.round(s.reduce((t,x)=>t+(x.trackTimeMillis||0),0)/1000),o={tracklist:s.map(x=>x.trackName)};
   if(sec){o.minutes=Math.round(sec/60);o.duration=hms(sec)}day0(o,c.releaseDate,a);
   if(c.primaryGenreName)o.genre=c.primaryGenreName;
-  if(c.copyright)o.label=c.copyright.replace(/^[℗©\s]*(\d{4})?\s*/,'').split(/,|under exclusive/i)[0].trim().slice(0,60);
+  if(c.collectionViewUrl)o.apple=c.collectionViewUrl.split('?')[0];if(c.copyright)o.label=c.copyright.replace(/^[℗©\s]*(\d{4})?\s*/,'').split(/,|under exclusive/i)[0].trim().slice(0,60);
   if(c.artworkUrl100&&!a.cover)o.cover=big(c.artworkUrl100);if(c.artistId)o.artistId=c.artistId;return o;
 }
 async function dDeezer(a){
   let id=a.dz;if(!id){const l=await deezer(`${a.artist} ${a.title}`),m=l.find(x=>nq(x.title)===nq(a.title)&&nq(a.artist).includes(nq(x.artist)));if(!m)throw new Error('introuvable');id=m.dz}
   const c=await jsonp(`${DZ}album/${id}?output=jsonp`);if(c.error)throw new Error('deezer');
   const t=((c.tracks||{}).data||[]),o={tracklist:t.map(x=>x.title)};if(c.duration){o.minutes=Math.round(c.duration/60);o.duration=hms(c.duration)}day0(o,c.release_date,a);
-  const g=((c.genres||{}).data||[])[0];if(g)o.genre=g.name;if(c.label)o.label=c.label;if(!a.cover&&c.cover_xl)o.cover=c.cover_xl;return o;
+  const g=((c.genres||{}).data||[])[0];if(g)o.genre=g.name;if(c.label)o.label=c.label;if(!a.cover&&c.cover_xl)o.cover=c.cover_xl;if(!a.apple){const l=await appleLink(a,c.upc);if(l)Object.assign(o,l)}return o;
+}
+/* un album trouvé par Deezer : on cherche son vrai lien Apple Music (code-barres, puis titre et artiste) */
+const within=(p,ms)=>Promise.race([p,new Promise((_,k)=>setTimeout(()=>k(new Error('délai')),ms))]);
+async function appleLink(a,upc){
+  const ok=r=>r&&r.collectionViewUrl?{apple:r.collectionViewUrl.split('?')[0],...(r.artistId?{artistId:r.artistId}:{})}:null;
+  if(upc)try{const d=await within(itunes(`lookup?country=fr&upc=${encodeURIComponent(String(upc).replace(/^0+/,''))}`),4000),l=ok((d.results||[]).find(r=>r.collectionId));if(l)return l}catch(e){}
+  try{const d=await within(itunes(`search?media=music&entity=album&country=fr&limit=15&term=${encodeURIComponent(a.artist+' '+a.title)}`),4000),l=ok((d.results||[]).find(r=>nq(strip(r.collectionName))===nq(a.title)&&(nq(r.artistName).includes(nq(names(a.artist)[0]))||nq(a.artist).includes(nq(r.artistName)))));if(l)return l}catch(e){}
+  return null;
+}
+/* tous les projets d'un artiste, à partir d'un de ses albums trouvés */
+async function disco(a){
+  if(a.dz){const r=await jsonp(`${DZ}album/${a.dz}?output=jsonp`),id=r.artist&&r.artist.id;if(!id)return[];const d=await jsonp(`${DZ}artist/${id}/albums?limit=100&output=jsonp`);return uniq((d.data||[]).filter(x=>x.record_type!=='single').map(x=>({dz:x.id,title:x.title,artist:r.artist.name,year:+String(x.release_date).slice(0,4)||'',cover:x.cover_xl||x.cover_big||''})))}
+  if(!a.artistId)return[];const d=await itunes(`lookup?country=fr&entity=album&limit=200&id=${a.artistId}`);return uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple));
 }
 const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
 const findable=a=>!!(a.dz||appleId(a)||(a.title&&a.artist));
@@ -126,6 +139,7 @@ async function compose(){
     Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!b.Q.some(y=>same(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
   L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
+  Q.forEach(a=>{if(!F[a.title]&&a.feats&&a.feats.length)F[a.title]=a.feats});
   if(mode!=='visite')[...L,...Q].forEach(a=>{if(a.artistId&&!A[a.artist])A[a.artist]=a.artistId});
   [...L,...Q].forEach(a=>{if(a.cover){coverTitle[a.cover]=a.title}});
   return{L,Q,F,A,ok:b.ok||mode==='mien'};
@@ -138,7 +152,7 @@ window.fetch=function(input,init){
   return data.then(d=>new Response(JSON.stringify(d[{albums:'L',queue:'Q',feats:'F',artists:'A'}[m[1]]]),{status:200,headers:{'Content-Type':'application/json'}}));
 };
 /* écritures */
-const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{})});
+const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{}),...(a.feats&&a.feats.length?{feats:a.feats}:{})});
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 const write=(k,v)=>{if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
@@ -157,6 +171,8 @@ const db={
   },
   queue(a){a=clean(a);if(mode==='mien')return write('uziQueue',[...ls.get('uziQueue',[]).filter(x=>!same(x,a)),a]);
     write('uziQDel',ls.get('uziQDel',[]).filter(x=>!same(x,a)));write('uziQAdd',[...ls.get('uziQAdd',[]).filter(x=>!same(x,a)),a])},
+  /* complète un album de la pile sans toucher au reste */
+  patch(a,p){const k=mode==='mien'?'uziQueue':'uziQAdd',l=ls.get(k,[]);if(!l.some(x=>same(x,a)))return false;write(k,l.map(x=>same(x,a)?clean({...x,...p}):x));return true},
   unqueue(a){if(mode==='mien')return write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,a)));
     const add=ls.get('uziQAdd',[]);if(add.some(x=>same(x,a)))write('uziQAdd',add.filter(x=>!same(x,a)));else write('uziQDel',[...ls.get('uziQDel',[]),{title:a.title,artist:a.artist}])}
 };
@@ -174,7 +190,7 @@ function markSent(){for(const k of['icePending','uziRe','uziQAdd','uziQDel'])ls.
 
 /* ---------- petits outils d'interface ---------- */
 let tt;function toast(a,b){const t=document.getElementById('toast');if(!t)return;t.innerHTML=`${esc(a)}${b?`<small>${esc(b)}</small>`:''}`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
-function reload(a,b,tab){try{sessionStorage.setItem('uziNext',JSON.stringify({a,b,tab}))}catch(e){}location.reload()}
+function reload(a,b,tab,artist){try{sessionStorage.setItem('uziNext',JSON.stringify({a,b,tab,artist}))}catch(e){}location.reload()}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();return ok}}
 const stack=[];
 function sheet(html,cls=''){
@@ -190,7 +206,7 @@ addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.lengt
   if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a[href],input,textarea,select,summary')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||a===o.firstChild)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}},true);
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
   get mode(){return mode},setMode(m){mode=m;ls.set('uziMode',m)},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   pick(){const p=ls.get('qpick',null);return p&&p.date===dkey()?p:null},setPick(a){ls.set('qpick',{date:dkey(),title:a.title,artist:a.artist})}};

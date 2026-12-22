@@ -221,3 +221,14 @@ body.tfil .vs{display:none}
 .fsheet .fplus{background:none;color:#141313;text-decoration:none}.fsheet .fplus.hot{background:var(--red);border-color:var(--red);color:var(--cream)}.fsheet h4 button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}.fsheet h4 em{font:inherit;color:var(--red)}
 .fsheet{padding-top:16px;border-top:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 26px #0002}.fleg i{width:18px}
 .fsheet .fplus,.fsheet .fplus.hot{margin:0;display:inline-flex;align-items:center;justify-content:center;height:44px;min-height:0;box-sizing:border-box;border-radius:99px;padding:0 17px}.fact{margin-top:12px}
+
+/* fouille : ajout et recherche */
+.exs{display:block}.exs .b1{width:100%;gap:10px}.exs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.exb h2{font:900 clamp(34px,9.5vw,60px)/.95 var(--sans);letter-spacing:-.04em;margin:0 0 16px}.exb{padding-top:36px}#exQ{margin-bottom:12px;scroll-margin-top:14px}
+.miss{grid-column:1/-1;padding:10px 0 26px}.miss p{margin:0 0 12px;font-size:17px}
+.ln.add{cursor:default}.ln.add em{font-size:13px;opacity:.65;font-weight:600}.pl{width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 11%,transparent);color:inherit;cursor:pointer}.pl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.pl[aria-pressed=true]{background:var(--red);color:#fff}
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 4px}.who b{font:900 26px/1 var(--sans);letter-spacing:-.04em}
+.abar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--red);color:var(--cream);font-weight:800;font-size:16px}.abar .b1{min-height:46px}
+.tall .ovc{display:flex;flex-direction:column}.tall .nt0{flex:1 0 auto}
+.hero .nav{margin:0 0 30px}.two{display:flex;justify-content:center;gap:18px;margin:10px 0 0}.two .lk{margin-top:0;display:inline-flex;align-items:center}
+.exb{min-height:100svh}

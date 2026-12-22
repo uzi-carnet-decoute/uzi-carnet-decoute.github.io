@@ -33,11 +33,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
 .mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1797943783">
-<link rel="stylesheet" href="arch.css?v=1797943783">
-<link rel="stylesheet" href="mur.css?v=1797943783">
-<link rel="stylesheet" href="fil.css?v=1797943783">
-<link rel="stylesheet" href="uzi.css?v=1797943783">
+<link rel="stylesheet" href="app.css?v=1797945435">
+<link rel="stylesheet" href="arch.css?v=1797945435">
+<link rel="stylesheet" href="mur.css?v=1797945435">
+<link rel="stylesheet" href="fil.css?v=1797945435">
+<link rel="stylesheet" href="uzi.css?v=1797945435">
 </head>
 <body>
 
@@ -114,14 +114,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <div class="stage" id="stage">
 <section class="hero" id="hero">
-  <div id="badge" class="badge"><p class="empty">Chargement du carnet…</p></div>
-  <p class="hint">Touche le badge pour le retourner.</p>
-  <div class="bacts" id="bacts"></div>
   <div class="nav">
     <button id="prev" aria-label="Écoute précédente">←</button>
     <span id="pos"></span>
     <button id="next" aria-label="Écoute suivante">→</button>
   </div>
+  <div id="badge" class="badge"><p class="empty">Chargement du carnet…</p></div>
+  <p class="hint">Touche le badge pour le retourner.</p>
+  <div class="bacts" id="bacts"></div>
 </section>
 </div>
 
@@ -277,11 +277,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 </div>
 <div class="view" data-v="explore">
 <div class="vh"><div class="wrap"><h1>Fouille.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></div>
-<div class="wrap exs"><input id="exQ" type="search" placeholder="Dans ta pile et ton carnet" aria-label="Chercher dans ta pile et ton carnet" autocomplete="off"><button class="b1" id="exAdd">Ajouter</button></div>
+<div class="wrap exs"><button class="b1" id="exAdd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter des albums</button></div>
 <button class="fildoor" id="exFil" type="button" aria-label="Ouvrir le fil"></button>
 <section class="zone" id="exZ"></section>
 <section class="wrap epo" id="exE"></section>
-<section class="wrap"><div class="exm" id="exM"></div><p class="exc" id="exC" aria-live="polite"></p><div class="gr" id="exL"></div><button class="b2 ink w" id="exP" hidden>Voir la suite</button></section>
+<section class="wrap exb"><h2>Tout ton carnet</h2><input id="exQ" type="search" placeholder="Un artiste, un album" aria-label="Chercher un artiste ou un album enregistré" autocomplete="off"><div class="exm" id="exM"></div><p class="exc" id="exC" aria-live="polite"></p><div class="gr" id="exL"></div><button class="b2 ink w" id="exP" hidden>Voir la suite</button></section>
 </div>
 <div class="view" data-v="recap">
 <div class="vh"><div class="wrap"><h1 id="moT">Ma trace.</h1><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><p id="vrS" hidden></p></div></div>
@@ -311,7 +311,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="toast" id="toast" role="status"></div>
 <span id="upd" hidden></span>
 
-<script src="uzi.js?v=1797943783"></script>
+<script src="uzi.js?v=1797945435"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -508,10 +508,10 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 
 }
 </script>
-<script src="app.js?v=1797943783"></script>
-<script src="bulle.js?v=1797943783"></script>
-<script src="explore.js?v=1797943783"></script>
-<script src="home.js?v=1797943783"></script>
-<script src="moi.js?v=1797943783"></script>
+<script src="app.js?v=1797945435"></script>
+<script src="bulle.js?v=1797945435"></script>
+<script src="explore.js?v=1797945435"></script>
+<script src="home.js?v=1797945435"></script>
+<script src="moi.js?v=1797945435"></script>
 </body>
 </html>

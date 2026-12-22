@@ -25,7 +25,7 @@ $('fx').addEventListener('click',()=>go(back));
 
 let L=[],Q=[];
 U.data.then(d=>{L=d.L;Q=d.Q;$('vcS').textContent=`${L.length} album${L.length>1?'s':''} écouté${L.length>1?'s':''}`});
-addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){if(n.tab)go(n.tab);setTimeout(()=>U.toast(n.a,n.b),500)}});
+addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){if(n.tab)go(n.tab);if(n.artist)U.data.then(()=>setTimeout(()=>U.artist(n.artist),350));setTimeout(()=>U.toast(n.a,n.b),500)}});
 
 /* ---------- noter une écoute ---------- */
 const words=n=>n>=9.5?'Classique':n>=8.5?'Énorme':n>=7?'Lourd':n>=5.5?'Pas mal':n>=4?'Moyen':n>=2?'Bof':'Pas pour moi';
