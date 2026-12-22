@@ -16,7 +16,7 @@ async function cacheFirst(req,name,max){
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const u=new URL(req.url),same=u.origin===location.origin;
-  if(same&&u.pathname.includes('/tools/'))return;
+  if(same&&/\/(tools|ice)\//.test(u.pathname))return;
   if(req.mode==='navigate'&&same){e.respondWith(netFirst(req,new Request('./index.html')));return}
   if(same&&u.pathname.includes('/data/')){e.respondWith(netFirst(req,new Request(u.pathname)));return}
   if(same&&/\.(js|css|png|jpg|jpeg|webp|svg|webmanifest)$/.test(u.pathname)){e.respondWith(cacheFirst(req,V));return}

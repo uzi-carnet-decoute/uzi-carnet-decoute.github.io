@@ -91,5 +91,7 @@ UZI.share=async a=>{
 };
 
 U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
+/* comparaison provisoire : seulement sur le carnet d'origine, sur le site */
+if(U.mode==='origine'&&/github\.io$/.test(location.hostname)){const n=document.createElement('nav');n.className='vs';n.setAttribute('aria-label','Comparer les versions');n.innerHTML='<b aria-current="page">UZI</b><a href="ice/">ICE</a>';document.body.appendChild(n)}
 if(U.welcome)addEventListener('load',()=>UZI.start());
 })();

@@ -199,3 +199,8 @@ h1,h2,h3,.uzi,.trn b,.tampon div{word-spacing:.1em}
 .nv output{min-width:0}
 .fildoor svg{height:auto;aspect-ratio:320/120}
 .tall .ovc{height:94svh}
+
+/* comparaison provisoire avec ICE */
+.vs{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:90;display:flex;padding:4px;border-radius:99px;background:#141313;box-shadow:0 0 0 1.5px #fff5,0 6px 18px #0006;font:800 14px/1 Archivo,Arial,sans-serif}.vs a,.vs b{display:grid;place-items:center;min-width:54px;min-height:40px;border-radius:99px;color:#f6f3ea;text-decoration:none;font-weight:800}.vs b{background:#f6f3ea;color:#141313}
+.lock .vs{display:none}
+body.tfil .vs{display:none}

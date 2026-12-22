@@ -1,0 +1,109 @@
+/* ---------- appli à onglets ---------- */
+:root{--tabh:66px}
+body{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+.view{display:none}
+.view.on{display:block;animation:vin .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vhead{border-bottom:2px solid var(--ink)}
+.vhead .wrap{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:16px}
+.vhead h1{margin:0;font-size:clamp(46px,13vw,96px)}
+.vhead .ice{margin-bottom:8px}
+.vhead p{margin:0 0 6px;font:400 13px "Courier Prime",monospace;color:var(--mute);text-align:right}
+footer{display:none}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--bg);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar nav{max-width:560px;margin:0 auto;height:var(--tabh);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+.tab{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:var(--mute);font:800 10px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.tab svg{width:25px;height:25px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
+.tab::after{content:"";position:absolute;top:-2px;left:28%;right:28%;height:3px;background:#c1121f;transform:scaleX(0);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.tab[aria-current="page"]::after{transform:scaleX(1)}
+.tab:active svg{transform:scale(.9)}
+.send{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+.send .bt{width:62px;height:62px;margin-top:-22px;border-radius:50%;background:#c1121f;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ink),0 8px 18px #c1121f66;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.send .bt svg{width:27px;height:27px;margin-left:2px}
+.send:active .bt{transform:scale(.92) rotate(-6deg)}
+.send span{margin-top:4px;font:800 10px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#c1121f}
+
+/* le fil dans son onglet */
+body.tfil #fil{bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+body.tfil #fx{display:none}
+body.tfil .fzoom{bottom:18px}
+body.tfil .fleg{bottom:20px}
+body.tfil .fsheet{padding-bottom:20px}
+
+/* ---------- fiche d'envoi ---------- */
+#send{position:fixed;inset:0;z-index:95;display:none;align-items:flex-end;justify-content:center;background:#0009;opacity:0;transition:opacity .25s}
+#send.on{display:flex}
+#send.show{opacity:1}
+.sc{position:relative;width:min(100%,520px);max-height:92vh;overflow-y:auto;background:var(--paper);color:#151515;border-radius:18px 18px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(60px);transition:transform .35s cubic-bezier(.2,1.1,.3,1);background-image:radial-gradient(ellipse at 20% 0%,#fffdf6 0,transparent 55%);-webkit-overflow-scrolling:touch}
+#send.show .sc{transform:none}
+@media(min-width:700px){#send{align-items:center}.sc{border-radius:14px}}
+.sc .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1.5px solid #1114;background:none;font-size:18px;color:#151515;cursor:pointer}
+.sc h3{margin:0 44px 4px 0;font:900 34px/1 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase}
+.sc .zsub{margin:0 0 16px;font:400 13px "Courier Prime",monospace;color:#151515a0}
+.fl{display:block;font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#c1121f;margin:16px 0 7px}
+.zalb{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1.5px solid #151515;background:#fffdf7;cursor:pointer;text-align:left;width:100%;color:#151515;font:inherit}
+.zalb .cv{width:64px;height:64px;background:#ddd6c6;display:grid;place-items:center;font:900 22px Archivo,sans-serif;color:#15151555}
+.zalb .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.zalb b{display:block;font:900 17px/1.1 Archivo,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.zalb small{display:block;font:400 15px "Shadows Into Light Two",cursive;margin-top:2px}
+.zalb em{font:800 11px Archivo,sans-serif;font-style:normal;letter-spacing:.04em;text-transform:uppercase;border-bottom:1.5px solid}
+.zpick{border:1.5px solid #151515;border-top:0;background:#fffdf7;max-height:280px;overflow-y:auto;display:none}
+.zpick.on{display:block}
+.zpick input{width:100%;box-sizing:border-box;border:0;border-bottom:1px dashed #1513;background:none;padding:12px;font:400 15px "Courier Prime",monospace;outline:none;color:#151515}
+.zpick button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #15151510;background:none;padding:8px 10px;text-align:left;cursor:pointer;color:#151515}
+.zpick button img,.zpick button i{width:40px;height:40px;object-fit:cover;background:#ddd6c6;display:block}
+.zpick button b{display:block;font:800 14px/1.15 Archivo,sans-serif}
+.zpick button span{font:400 12px "Courier Prime",monospace;opacity:.65}
+.zpick .td{background:#fff3c8}
+.zother{display:none;gap:8px;margin-top:8px}
+.zother.on{display:grid;grid-template-columns:1fr 1fr}
+.sc input[type=text],.sc input[type=date],.sc textarea{width:100%;box-sizing:border-box;border:1.5px solid #151515;background:#fffdf7;padding:11px 12px;font:400 16px "Courier Prime",monospace;color:#151515;border-radius:0;outline:none;-webkit-appearance:none}
+.sc textarea{min-height:96px;resize:vertical;font:400 20px/1.25 "Shadows Into Light Two",cursive}
+.sc input:focus,.sc textarea:focus{box-shadow:0 0 0 3px #c1121f33}
+.znote{display:flex;align-items:center;gap:14px}
+.znote output{flex:none;width:86px;text-align:center;font:400 46px/1 "Permanent Marker",cursive;color:#c1121f;transform:rotate(-4deg)}
+.znote output small{font-size:18px}
+.znote input{flex:1;accent-color:#c1121f;height:28px}
+.nn{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font:400 13px "Courier Prime",monospace;cursor:pointer}
+.nn input{accent-color:#151515;width:16px;height:16px}
+.zprev{margin-top:18px;background:#fffdf7;border:1.5px dashed #1515154d;padding:12px 14px;font:400 13px/1.5 "Courier Prime",monospace;white-space:pre-wrap;color:#151515cc}
+.zprev summary{cursor:pointer;font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#151515}
+.sact{display:flex;gap:10px;margin-top:18px}
+.sact button{flex:1;border:2px solid #151515;padding:14px 12px;font:900 14px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;border-radius:30px}
+.sact .go{background:#c1121f;border-color:#c1121f;color:#fff;box-shadow:0 6px 16px #c1121f55}
+.sact .cp{background:none;color:#151515;flex:.7}
+.hint2{margin:10px 0 0;font:400 12px "Courier Prime",monospace;color:#151515a0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;background:#151515;color:#f1ece1;padding:12px 18px;font:800 14px Archivo,sans-serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 10px 26px #0005}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast small{display:block;font:400 12px "Courier Prime",monospace;opacity:.75;margin-top:3px}
+#recap>h3{display:none}#recap{border-top:0!important}
+.view[data-v=carnet] .band{padding-top:30px}
+
+.vhead .wrap{flex-direction:column;align-items:flex-start;gap:6px}
+.vhead p{text-align:left;margin:0}
+.stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;width:min(100%,460px);border-top:2px solid var(--ink);margin-top:4px}
+.stats div{text-align:left!important;padding:12px 0 2px 14px;border-left:1.5px solid var(--line)}
+.stats div:first-child{border-left:0;padding-left:0}
+.stats b{font-size:clamp(34px,9vw,46px)!important}
+.stats span{display:block;margin-top:4px;font-size:12px!important;line-height:1.25}
+
+/* fenêtre du calendrier */
+.day.sel{outline:2.5px solid #c1121f;outline-offset:2px}
+.dpop{position:absolute;z-index:85;width:min(300px,calc(100vw - 20px));box-sizing:border-box;background:var(--paper);color:#151515;padding:12px 12px 8px;box-shadow:0 14px 34px #0006;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .2s,transform .25s cubic-bezier(.2,1.3,.4,1);background-image:radial-gradient(ellipse at 20% 0%,#fffdf6 0,transparent 55%)}
+.dpop.ab{transform:translateY(-6px) scale(.97)}
+.dpop.on{opacity:1;transform:none}
+.dpop::before{content:"";position:absolute;left:calc(var(--ax) - 8px);width:16px;height:16px;background:var(--paper);transform:rotate(45deg)}
+.dpop.bl::before{top:-7px}.dpop.ab::before{bottom:-7px}
+.dpop .dk{font:700 11px "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;color:#c1121f}
+.dpop .dn2{font:400 12px "Courier Prime",monospace;opacity:.6;margin:2px 0 8px}
+.dpop .dr{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:11px;align-items:center;width:100%;border:0;border-top:1px dashed #15151530;background:none;padding:8px 0;text-align:left;cursor:pointer;color:#151515}
+.dpop .dr img{width:52px;height:52px;object-fit:cover;box-shadow:0 3px 8px #0003;display:block}
+.dpop .dr b{display:block;font:900 14px/1.15 Archivo,sans-serif;letter-spacing:-.01em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dpop .dr small{display:block;font:400 16px/1.1 "Shadows Into Light Two",cursive;margin-top:2px}
+.dpop .dr:active{opacity:.6}
+.cal .day.has{display:block;text-align:left;font:inherit;font-size:13px;line-height:normal;color:inherit;padding:4px 6px}
+.cal .day.has span{position:absolute;left:2px;top:4px;line-height:1.4}
+.cal .day.has .ct{position:absolute;right:4px;bottom:4px;top:auto;left:auto;line-height:1.4}
