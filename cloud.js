@@ -1,8 +1,8 @@
-/* UZI · sauvegarde en ligne (Firebase, sans bibliothèque). Éteinte tant que key et project sont vides.
+/* UZI · sauvegarde en ligne (Firebase, sans bibliothèque).
    La clé est publique par nature : ce sont les règles de la base qui protègent chaque carnet.
    carnets/{uid} = {rev,n,s} ; si le carnet est long, la suite est dans carnets/{uid}/p/1, 2… */
 (()=>{
-const C=window.UZI_CLOUD||{key:'',project:''},U=UZI,{ls,esc,nq}=U,CUT=280000;
+const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project:'uzi-carnet'},U=UZI,{ls,esc,nq}=U,CUT=280000;
 if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;return}
 const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue'],ONE=['uziName','qpick','uziWall'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
