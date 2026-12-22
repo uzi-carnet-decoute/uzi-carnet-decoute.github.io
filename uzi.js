@@ -113,10 +113,13 @@ async function appleLink(a,upc){
   try{const d=await within(itunes(`search?media=music&entity=album&country=fr&limit=15&term=${encodeURIComponent(a.artist+' '+a.title)}`),4000),l=ok((d.results||[]).find(r=>nq(strip(r.collectionName))===nq(a.title)&&(nq(r.artistName).includes(nq(names(a.artist)[0]))||nq(a.artist).includes(nq(r.artistName)))));if(l)return l}catch(e){}
   return null;
 }
-/* tous les projets d'un artiste, à partir d'un de ses albums trouvés */
-async function disco(a){
-  if(a.dz){const r=await jsonp(`${DZ}album/${a.dz}?output=jsonp`),id=r.artist&&r.artist.id;if(!id)return[];const d=await jsonp(`${DZ}artist/${id}/albums?limit=100&output=jsonp`);return uniq((d.data||[]).filter(x=>x.record_type!=='single').map(x=>({dz:x.id,title:x.title,artist:r.artist.name,year:+String(x.release_date).slice(0,4)||'',cover:x.cover_xl||x.cover_big||''})))}
-  if(!a.artistId)return[];const d=await itunes(`lookup?country=fr&entity=album&limit=200&id=${a.artistId}`);return uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple));
+/* tous les projets d'un artiste. Des homonymes existent (il y a deux SCH) : on prend le plus suivi, sinon celui qui a le plus d'albums */
+async function disco(name,found=[]){
+  try{const d=await jsonp(`${DZ}search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),x=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan)[0];
+    if(x){const l=await jsonp(`${DZ}artist/${x.id}/albums?limit=100&output=jsonp`),r=uniq((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||''})));if(r.length)return r}}catch(e){}
+  const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
+  const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
+  return L.sort((p,q)=>q.length-p.length)[0]||[];
 }
 const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
 const findable=a=>!!(a.dz||appleId(a)||(a.title&&a.artist));

@@ -49,25 +49,29 @@ UZI.artist=n=>{
 /* ---------- ajouter des albums ---------- */
 UZI.add=(q0='')=>{
   if(U.mode==='visite')return U.invite();
-  const got=new Map(),jobs=new Set(),K=a=>nq(a.title)+'|'+nq(a.artist),before=new Set(all.flatMap(a=>U.names(a.artist).map(nq)));let R=[],n=0,t,who='',busy=false;
+  const got=new Map(),jobs=new Set(),K=a=>nq(a.title)+'|'+nq(a.artist),before=new Set(all.flatMap(a=>U.names(a.artist).map(nq)));let R=[],n=0,t,who='',cut=0,busy=false;
   const v=U.sheet(`<div class="nt0">${X()}<h2 class="hh">Remplis<br>ta pile.</h2><input id="aQ" type="search" placeholder="Artiste, titre ou lien" autocomplete="off" aria-label="Chercher un artiste ou un album à ajouter" value="${esc(q0)}"><div id="aL"></div></div><div class="abar" id="aB" hidden><span id="aN" aria-live="polite"></span><button type="button" class="b1" id="aOk">Terminé</button></div>`,'paper tall');
   const q=s=>v.querySelector(s);
   const stat=a=>got.has(K(a))?'on':L.some(x=>U.same(x,a))?'lu':Q.some(x=>U.same(x,a))?'la':'';
   const row=(a,i)=>{const s=stat(a);return `<div class="ln add">${img(a,150,'loading="lazy"')}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}${a.year?', '+esc(a.year):''}</small></span>${s==='lu'?'<em>Écouté</em>':s==='la'?'<em>Dans ta pile</em>':`<button type="button" class="pl" data-k="${i}" aria-pressed="${s==='on'}" aria-label="${s==='on'?'Retirer':'Ajouter'} ${esc(a.title)}"><svg viewBox="0 0 24 24" aria-hidden="true">${s==='on'?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M12 5v14M5 12h14"/>'}</svg></button>`}</div>`};
-  const draw=m=>{const left=R.filter(a=>!stat(a)).length;q('#aL').innerHTML=(who?`<div class="who"><b>${esc(who)}</b>${left>1?`<button type="button" class="lk ink" data-all>Tout ajouter (${left})</button>`:''}</div>`:'')+R.map(row).join('')+(m||'')+(q('#aQ').value.trim()&&!busy?'<button type="button" class="lk ink" data-m>Je ne le trouve pas, je l\'écris à la main</button>':'')};
+  const draw=m=>{const left=R.slice(0,cut||0).filter(a=>!stat(a)).length;q('#aL').innerHTML=(who?`<div class="who"><b>${esc(who)}</b>${left>1?`<button type="button" class="lk ink" data-all>Tout ajouter (${left})</button>`:''}</div>`:'')+R.map((a,i)=>(cut&&i===cut?'<div class="who"><b>Autres résultats</b></div>':'')+row(a,i)).join('')+(m||'')+(q('#aQ').value.trim()&&!busy?'<button type="button" class="lk ink" data-m>Je ne le trouve pas, je l\'écris à la main</button>':'')};
   const bar=()=>{q('#aB').hidden=!got.size;q('#aN').textContent=plur(got.size,'album ajouté','albums ajoutés')};
   const add=a=>{if(stat(a))return;try{U.db.queue(a)}catch(e){U.toast('Impossible d\'ajouter',e.message);return}got.set(K(a),a);
     const p=U.details(a).then(d=>{if(got.has(K(a)))U.db.patch(a,{minutes:d.minutes||0,genre:d.genre||a.genre,year:a.year||d.year||'',feats:U.featsOf(d),...(d.apple?{apple:d.apple}:{}),...(d.artistId?{artistId:d.artistId}:{})})}).catch(()=>{});jobs.add(p);p.finally(()=>jobs.delete(p))};
-  const run=()=>{const s=q('#aQ').value.trim(),me=++n;clearTimeout(t);who='';if(s.length<2){R=[];busy=false;q('#aL').innerHTML='<p class="none">Cherche un artiste pour voir tous ses projets, puis touche les + que tu veux.</p>';return}
+  const run=()=>{const s=q('#aQ').value.trim(),me=++n;clearTimeout(t);who='';cut=0;if(s.length<2){R=[];busy=false;q('#aL').innerHTML='<p class="none">Cherche un artiste pour voir tous ses projets, puis touche les + que tu veux.</p>';return}
     busy=true;R=[];draw('<p class="none">Recherche…</p>');
-    t=setTimeout(async()=>{try{let r=await U.search(s);if(me!==n)return;R=r;busy=false;draw(r.length?'':'<p class="none">Aucun album à ce nom.</p>');
-        const a=r.find(x=>nq(x.artist)===nq(s));if(a){const d=await U.disco(a).catch(()=>[]);if(me!==n||d.length<2)return;who=a.artist;R=d.sort((p,q)=>(q.year||0)-(p.year||0));draw()}
+    t=setTimeout(async()=>{try{
+        const dp=/^https?:/.test(s)?Promise.resolve([]):U.disco(s).catch(()=>[]);let r=[],ko=null;try{r=await U.search(s)}catch(x){ko=x}if(me!==n)return;
+        let d=await Promise.race([dp,new Promise(k=>setTimeout(()=>k(null),2500))]);if(me!==n)return;
+        const show=d=>{busy=false;if(d&&d.length>1){who=d[0].artist;const D=d.sort((p,q)=>(q.year||0)-(p.year||0));R=[...D,...r.filter(a=>!D.some(x=>U.same(x,a)))];cut=D.length}else{R=r;cut=0}draw(R.length?'':'<p class="none">Aucun album à ce nom.</p>')};
+        if(ko&&!(d&&d.length))throw ko;show(d);
+        if(d===null||(!d.length&&r.some(a=>nq(a.artist)===nq(s)))){d=d===null?await dp:[];if(!d.length)d=await U.disco(s,r).catch(()=>[]);if(me===n&&d.length>1&&!got.size)show(d)}
       }catch(e){if(me!==n)return;busy=false;draw(`<p class="none">${/github\.io$/.test(location.hostname)?'La recherche ne répond pas. Vérifie ta connexion, ou écris l\'album à la main.':'Le panneau à côté du chat ne peut pas chercher en ligne. <a href="https://uzi-carnet-decoute.github.io/" target="_blank" rel="noopener">Ouvre UZI sur le site</a>, ou écris l\'album à la main.'}</p>`)}},420)};
   q('#aQ').oninput=run;
   q('#aL').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('form'))return;
     if(b.dataset.k!=null){const a=R[+b.dataset.k],k=K(a);if(got.has(k)){U.db.unqueue(a);got.delete(k)}else add(a);const y=q('#aL').parentNode.parentNode.scrollTop;draw();bar();q('#aL').parentNode.parentNode.scrollTop=y;const f=q(`[data-k="${b.dataset.k}"]`);f&&f.focus({preventScroll:true});return}
-    if(b.dataset.all!=null){R.forEach(add);draw();bar();return}
-    if(b.dataset.m!=null){q('#aL').innerHTML=`<form class="man"><label class="fl" for="mT">Titre</label><input id="mT" type="text" required value="${esc(q('#aQ').value.trim())}"><label class="fl" for="mA">Artiste</label><input id="mA" type="text" required><button class="b1 w">Ajouter</button></form>`;q('form').onsubmit=ev=>{ev.preventDefault();const T=q('#mT').value.trim(),A=q('#mA').value.trim();if(!T||!A)return;add({title:T,artist:A});R=[{title:T,artist:A}];who='';draw();bar()}}};
+    if(b.dataset.all!=null){R.slice(0,cut).forEach(add);draw();bar();return}
+    if(b.dataset.m!=null){q('#aL').innerHTML=`<form class="man"><label class="fl" for="mT">Titre</label><input id="mT" type="text" required value="${esc(q('#aQ').value.trim())}"><label class="fl" for="mA">Artiste</label><input id="mA" type="text" required><button class="b1 w">Ajouter</button></form>`;q('form').onsubmit=ev=>{ev.preventDefault();const T=q('#mT').value.trim(),A=q('#mA').value.trim();if(!T||!A)return;add({title:T,artist:A});R=[{title:T,artist:A}];who='';cut=0;draw();bar()}}};
   q('#aOk').onclick=()=>v.close();
   v.onclose=async()=>{if(!got.size)return;U.toast('On range tes albums','Un instant.');await Promise.race([Promise.all([...jobs]),new Promise(r=>setTimeout(r,6000))]);
     const A=[...new Set([...got.values()].map(a=>U.names(a.artist)[0]))],fresh=A.filter(x=>!before.has(nq(x)));U.reload(plur(got.size,'album ajouté','albums ajoutés'),fresh.length?`${fresh.slice(0,2).join(' et ')} ${fresh.length>1?'ont leur':'a sa'} page.`:'Ta pile est à jour.','explore',A.length===1?A[0]:null)};
