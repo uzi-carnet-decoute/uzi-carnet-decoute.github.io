@@ -18,9 +18,12 @@ const fr=v=>String(v).replace('.',',');
 const names=s=>String(s||'').split(/\s*(?:,|&)\s*/).map(x=>x.trim()).filter(Boolean);
 
 /* ---------- mode ---------- */
-let mode=ls.get('uziMode',null);
-let welcome=false;
 const tab={get(k,d){try{const v=JSON.parse(sessionStorage.getItem('visite:'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{sessionStorage.setItem('visite:'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{sessionStorage.removeItem('visite:'+k)}catch(e){}}};
+// une visite ne dure que le temps de l'onglet : à la prochaine ouverture, écran d'arrivée (ou son propre carnet s'il existe)
+let mode=ls.get('uziMode',null);
+if(mode==='visite'){mode=ls.get('uziAlbums',null)?'mien':null;if(mode)ls.set('uziMode',mode);else ls.del('uziMode')}
+if(tab.get('on',0))mode='visite';
+let welcome=false;
 if(!mode){if(!/github\.io$/.test(location.hostname)){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
 
 /* ---------- pochettes ---------- */
@@ -228,7 +231,7 @@ addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.lengt
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
 window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,featsOf,welcome,
-  get mode(){return mode},setMode(m){mode=m;ls.set('uziMode',m)},get open(){return stack.length},
+  get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
   get live(){return mode==='visite'?tab:ls},
