@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><title>lot2</title><p id=s>0</p><div id=o></div><script src="../uzi.js?lot=2"></script><script>
-const add=o=>{const q=document.createElement('p');q.textContent=JSON.stringify(o);document.getElementById('o').appendChild(q)};
-const D=[[13,384944177,'SKIIPACK','Huntrill'],[58,6703305,'MZ Music, Vol. 2','MZ'],[72,530820072,'95 monde libre','Mairo'],[73,318264937,'Akimbo','Ziak']];
-(async()=>{for(const [k,dz,title,artist] of D){try{const d=await UZI.details({dz,title,artist,cover:'x'}),c=await UZI.jsonp('https://api.deezer.com/album/'+dz+'?output=jsonp');add([k,c.title,c.artist.name,(c.contributors||[]).map(x=>x.name),c.release_date,c.nb_tracks,Math.round(c.duration/60),d.apple||'',d.artistId||'',c.cover_xl,UZI.featsOf(d)])}catch(e){add([k,'KO',String(e)])}}
-for(const [k,id] of [[22,869723142],[44,1443481622]]){try{const a={title:'',artist:'',apple:'https://music.apple.com/fr/album/x/'+id},d=await UZI.details(a);add([k,d.apple,d.released,d.minutes,d.artistId,d.cover,d.tracklist.length,UZI.featsOf(d)])}catch(e){add([k,'KO',String(e)])}}
-const e=await UZI.jsonp("https://api.deezer.com/search/album?limit=5&output=jsonp&q="+encodeURIComponent("jok'air jok'pololo"));for(const x of (e.data||[]).slice(0,2)){const c=await UZI.jsonp('https://api.deezer.com/album/'+x.id+'?output=jsonp');add([63,c.title,c.artist.name,c.nb_tracks,Math.round(c.duration/60),c.tracks.data.map(t=>t.title)])}
-document.getElementById('s').textContent='FINI'})()
-</script>

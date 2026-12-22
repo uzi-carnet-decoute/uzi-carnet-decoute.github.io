@@ -161,10 +161,10 @@ let gate=Promise.resolve();
 const calm=()=>{const g=gate;gate=g.then(()=>new Promise(r=>setTimeout(r,125)));return g};
 const dz=(p,n=0)=>calm().then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1));throw new Error('deezer')}return d});
 const Tk=new Map();
-function inside(id){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
+function inside(id){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco5',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');
+const WEEK=6048e5,DK='uziDisco6',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponse déjà connue, ou null */
 function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;return d}
@@ -195,6 +195,7 @@ async function missing(name,mine,o={}){
     C=C.filter(x=>{const i=x.i,a=x.a;
       if(!real(i))return no(x,'trop court');
       if(i.by.length&&!i.by.includes(k)&&!i.by.some(b=>names(b).map(nq).includes(k)))return no(x,'invité');
+      if(i.de&&i.de!==k&&i.ft.includes(k)&&!has.has(x.c))return no(x,'invité sur l\'album d\'un autre');
       if(!has.has(x.c)&&(o.all||[]).some(b=>core(b.title)===x.c&&names(b.artist).some(y=>i.by.includes(nq(y)))))return no(x,'déjà là sous un autre nom');
       x.live=/\b(live|unplugged|en concert)\b/i.test(a.title)&&!has.has(x.c);x.s=new Set(i.t);x.neuf=fresh(x,seen);
       if(/chopped|[s$]crewed|slowed|sped up|instrumental|a ?cappella/i.test(a.title)&&cov(i.t,seen)>=.6)return no(x,'mêmes sons, juste ralentis ou sans voix');return true});
@@ -233,6 +234,8 @@ const getJ=(u,d)=>net(u,{cache:'no-store'}).then(r=>r.ok?r.json():d).catch(()=>d
 let base=null;
 const loadBase=()=>base||(base=Promise.all([getJ('data/albums.json',null),getJ('data/queue.json',[]),getJ('data/feats.json',{}),getJ('data/artists.json',{})]).then(([L,Q,F,A])=>({ok:!!L,L:L||[],Q,F,A})));
 const featsOf=a=>(a.tracklist||[]).map(t=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)[)\]]/i.exec(t);return m?[t.replace(m[0],'').trim(),names(m[1])]:null}).filter(Boolean);
+/* le même album rangé depuis dans le carnet, même si le crédit y est plus complet (« Caballero & JeanJass ») */
+const pareil=(x,y)=>same(x,y)||twin(x,y)||!!(appleId(x)&&appleId(x)===appleId(y));
 async function compose(){
   const b=await loadBase();let L,Q,F={...b.F},A={...b.A};
   if(mode==='mien'){L=ls.get('uziAlbums',[]);Q=ls.get('uziQueue',[]);F={}}
@@ -242,7 +245,7 @@ async function compose(){
     if(b.ok){const left=P.filter(p=>!b.L.some(x=>same(x,p)));if(left.length!==P.length){ls.set('icePending',left);P=left}}
     const re=ls.get('uziRe',[]),add=ls.get('uziQAdd',[]),del=ls.get('uziQDel',[]);
     L=[...b.L,...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
-    Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!b.Q.some(y=>same(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
+    Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>![...b.Q,...b.L].some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
   L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
   Q.forEach(a=>{if(!F[a.title]&&a.feats&&a.feats.length)F[a.title]=a.feats});
