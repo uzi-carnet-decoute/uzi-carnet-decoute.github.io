@@ -236,8 +236,19 @@ const loadBase=()=>base||(base=Promise.all([getJ('data/albums.json',null),getJ('
 const featsOf=a=>(a.tracklist||[]).map(t=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)[)\]]/i.exec(t);return m?[t.replace(m[0],'').trim(),names(m[1])]:null}).filter(Boolean);
 /* le même album rangé depuis dans le carnet, même si le crédit y est plus complet (« Caballero & JeanJass ») */
 const pareil=(x,y)=>same(x,y)||twin(x,y)||!!(appleId(x)&&appleId(x)===appleId(y));
+/* une vieille copie « (version longue) » sans lien, restée sur l'appareil, laisse sa place à l'album complet du carnet */
+function repare(Q){
+  const k=mode==='mien'?'uziQueue':'uziQAdd',re=/\s*\(version longue\)$/i,l=ls.get(k,[]),bons=[];
+  const reste=l.map(x=>{if(x.apple||!re.test(x.title))return x;
+    const y=Q.find(q=>q.apple&&same(q,{title:x.title.replace(re,''),artist:x.artist})&&(q.minutes||0)>=(x.minutes||0));
+    if(!y)return x;bons.push(y);return mode==='mien'?clean(y):null}).filter(Boolean);
+  if(!bons.length)return;
+  ls.set(k,reste.filter((x,i)=>reste.findIndex(y=>same(x,y))===i));
+  if(mode!=='mien')ls.set('uziQDel',ls.get('uziQDel',[]).filter(d=>!bons.some(y=>same(d,y))));
+}
 async function compose(){
   const b=await loadBase();let L,Q,F={...b.F},A={...b.A};
+  if(mode!=='visite')repare(b.Q);
   if(mode==='mien'){L=ls.get('uziAlbums',[]);Q=ls.get('uziQueue',[]);F={}}
   else if(mode==='visite'){L=b.L;Q=b.Q}
   else{
