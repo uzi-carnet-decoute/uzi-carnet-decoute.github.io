@@ -135,14 +135,14 @@ function selectNode(n,pg=0){page=pg;const l=links(n),L=l.slice(pg*PER,pg*PER+PER
 function selectEdge(e){sheetEdge(e);focus(e.a,[e.b],[e])}
 
 /* fiches */
-const li=(a,t,s)=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${U.img(a,150,'loading="lazy"')}</div><div><b>${esc(t)}</b><small>${esc(s)}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}<a href="${esc(U.amLink(a))}" target="_blank" rel="noopener">Apple Music</a></div></div></li>`;
+const li=(a,t,s)=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${U.img(a,150,'loading="lazy"')}</div><div><b>${esc(t)}</b><small>${esc(s)}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}${U.mus(a)}</div></div></li>`;
 function openSheet(h,acts,more){const s=$('fsheet');s.classList.remove('full');s.innerHTML=`<button class="sx" type="button" aria-label="Fermer">×</button>${h}<div class="fact">${acts}${more?'<button type="button" class="fplus" id="fMore" aria-expanded="false">Détails</button>':''}</div>${more?`<div class="fmc">${more}</div>`:''}`;s.scrollTop=0;s.querySelector('.sx').onclick=back;
   const p=$('fMore');if(p)p.onclick=()=>{const f=s.classList.toggle('full');p.setAttribute('aria-expanded',f);p.textContent=f?'Réduire':'Détails'};$('fil').classList.add('sheet')}
 function closeSheet(){$('fil').classList.remove('sheet')}
 function sheetNode(n,l,pg){
-  const tot=Math.ceil(l.length/PER),ok=n.albums.filter(a=>a.ok).length,id=ART[n.id],url=id?'https://music.apple.com/fr/artist/'+id:'https://music.apple.com/fr/search?term='+encodeURIComponent(n.name);
+  const tot=Math.ceil(l.length/PER),ok=n.albums.filter(a=>a.ok).length,id=ART[n.id];
   openSheet(`<h4>${esc(n.name)}</h4><p class="ss">${l.length} lien${l.length>1?'s':''}${n.albums.length?`, ${ok} album${ok>1?'s':''} écouté${ok>1?'s':''} sur ${n.albums.length}`:', croisé en invité'}</p>`,
-    `${tot>1?`<button type="button" class="fplus hot" id="fNext">Suivants (${pg+1}/${tot})</button>`:''}${n.main?'<button type="button" class="fplus" id="fArt">Page artiste</button>':''}<a class="fplus" href="${url}" target="_blank" rel="noopener">Apple Music</a>`,
+    `${tot>1?`<button type="button" class="fplus hot" id="fNext">Suivants (${pg+1}/${tot})</button>`:''}${n.main?'<button type="button" class="fplus" id="fArt">Page artiste</button>':''}${U.musA(n.name,id,{c:'fplus'})}`,
     `${l.length?`<div class="fsec">Relié à</div><div class="fchips">${l.map((x,i)=>`<button type="button" data-l="${i}" class="${x.o.main?'main':''}">${esc(x.o.name)}${x.e.p.length>1?`<b>×${x.e.p.length}</b>`:''}</button>`).join('')}</div>`:''}${n.albums.length?`<div class="fsec">Dans ton carnet</div><ul class="fpl">${[...n.albums].sort((a,b)=>(b.year||0)-(a.year||0)).map(a=>li(a,a.title,a.year||'')).join('')}</ul>`:''}`);
   const x=$('fNext'),a=$('fArt');if(x)x.onclick=()=>selectNode(n,(pg+1)%tot);if(a)a.onclick=()=>U.artist(n.name);$('fsheet').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>selectEdge(l[+b.dataset.l].e));
 }

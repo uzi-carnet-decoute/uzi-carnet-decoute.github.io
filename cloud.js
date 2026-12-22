@@ -4,7 +4,7 @@
 (()=>{
 const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project:'uzi-carnet'},U=UZI,{ls,esc,nq}=U,CUT=280000;
 if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;return}
-const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue'],ONE=['uziName','qpick','uziWall'],KEYS=[...LISTS,...ONE];
+const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue'],ONE=['uziName','qpick','uziWall','uziApp'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 let me=ls.get('uziCloud',null),state=me?(me.off?'off':'wait'):'none',busy=null,again=false,timer,t0=Date.now(),last=0;

@@ -1,4 +1,4 @@
-/* UZI · la bulle : l'écoute plein écran. L'état survit si on part sur Apple Music. */
+/* UZI · la bulle : l'écoute plein écran. L'état survit si on part dans son appli de musique. */
 (()=>{
 const U=UZI,{esc,img}=U,K='uziBulle';
 let s=null,o=null,tick=0,wake=null;
@@ -16,7 +16,7 @@ function open(a){
   <div class="butop"><button class="ic" data-x aria-label="Réduire la bulle"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><span id="buEnd"></span><button class="ic" id="buQ" aria-label="Arrêter cette écoute"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="orb" id="buOrb"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="r0" cx="100" cy="100" r="96"/><circle class="r1" id="buR" cx="100" cy="100" r="96" pathLength="100"/></svg><button id="buP" aria-label="Pause ou reprise">${img(s,1000)}<i></i></button></div>
   <h2>${esc(s.title)}</h2><p class="ar">${esc(s.artist)}</p><p class="tm" id="buT"></p>
-  <div class="cta"><a class="b1" href="${esc(U.amLink(s))}" target="_blank" rel="noopener">Ouvrir Apple Music</a></div>
+  <div class="cta">${U.mus(s,{c:'b1',p:'Ouvrir ',v:'Lancer l\'album'})}</div>
   <details class="buN"${s.note||s.fav?' open':''}><summary>Mes impressions à chaud</summary><textarea id="buNo" aria-label="Mes impressions" placeholder="Une phrase, un son, ce que ça te fait…">${esc(s.note)}</textarea><div id="buTr"></div>${vis()?'<p class="sm">Tu visites : rien n\'est gardé après.</p>':''}</details>
   <button class="b1 end" id="buF">${vis()?'C\'est fini':'C\'est fini, je note'}</button></div>`,'full bub');
   U.palette(s).then(p=>{if(o){o.style.setProperty('--h1',p.vdom);o.style.setProperty('--h2',p.vacc)}});

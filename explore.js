@@ -36,7 +36,7 @@ UZI.album=(a,o={})=>{
   <p class="ar">${U.names(m.artist).map(n=>`<button class="lk ink" data-a="${esc(n)}">${esc(n)}</button>`).join(' ')}</p><p class="inf">${[m.year,m.minutes?m.minutes+' min':'',m.genre].filter(Boolean).map(esc).join(', ')}${l?`<br>Écouté le ${U.fdate(l.date)}${(l.re||[]).map(r=>`<br>Réécouté le ${U.fdate(r.date)}${r.rating!=null?`, ${U.fr(r.rating)}/10`:''}`).join('')}`:q?'<br>Dans ta pile':''}</p>
   ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
   <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button><button class="b3" data-d="share">Partager</button>${loc?'<button class="b3" data-d="edit">Modifier</button><button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
-  <a class="b3" href="${esc(U.amLink(m))}" target="_blank" rel="noopener">Apple Music</a></div><p class="err" role="alert"></p><section class="tls" id="alT"></section></div>`,'paper');
+  ${U.mus(m,{c:'b3'})}</div><p class="err" role="alert"></p><section class="tls" id="alT"></section></div>`,'paper');
   const T=v.querySelector('#alT'),lt=t=>{T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${l&&l.fav_track&&U.nq(x)===U.nq(l.fav_track)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
     ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
   m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
@@ -74,7 +74,7 @@ UZI.artist=(n,y0=0)=>{
   const con={};const add=(x,t)=>{if(nq(x)===k)return;const c=nq(x);(con[c]=con[c]||{n:x,t:[]}).t.push(t)};
   all.forEach(a=>{const an=U.names(a.artist),main=an.some(x=>nq(x)===k);if(main)an.forEach(x=>add(x,a.title));(F[a.title]||[]).forEach(([t,g])=>{if(main)g.forEach(x=>add(x,t));else if(g.some(x=>nq(x)===k)){an.forEach(x=>add(x,t))}})});
   const C=Object.values(con).sort((a,b)=>b.t.length-a.t.length||a.n.localeCompare(b.n,'fr')),lead=ok[0]||mine[0];
-  const id=ART[n]||(Object.entries(ART).find(([x])=>nq(x)===k)||[])[1],url=id?'https://music.apple.com/fr/artist/'+id:'https://music.apple.com/fr/search?term='+encodeURIComponent(n);
+  const id=ART[n]||(Object.entries(ART).find(([x])=>nq(x)===k)||[])[1];
   const minutes=ok.reduce((s,a)=>s+(+a.minutes||0),0),yrs={};mine.forEach(a=>(yrs[a.year||'Sans date']=yrs[a.year||'Sans date']||[]).push(a));
   const left=mine.filter(a=>!heard(a)),best=[...R].sort((a,b)=>b.rating-a.rating)[0],long=Math.max(...n.split(/\s+/).map(x=>x.length));
   const v=U.sheet(`<div class="art"><header>${X()}<div class="fan">${mine.slice(0,5).reverse().map((a,i,z)=>`<i style="--k:${i-(z.length-1)/2}" class="${heard(a)?'':'no'}">${img(a,300)}</i>`).join('')}</div><h2 style="--l:${Math.max(5,long)}">${esc(n)}</h2><p>${mine.length?`${ok.length} sur ${mine.length} écouté${ok.length>1?'s':''}`:'Croisé en invité'}</p>${mine.length?`<div class="gau"><i style="width:${ok.length/mine.length*100}%"></i></div>`:''}</header>
@@ -83,7 +83,7 @@ UZI.artist=(n,y0=0)=>{
   ${mine.length?`<h3>Au fil des années</h3><div class="yl">${Object.keys(yrs).sort((a,b)=>b-a).map(y=>`<div class="yr"><b>${y}</b><div>${yrs[y].map(a=>`<button data-t="${all.indexOf(a)}" class="${heard(a)?'':'no'}">${img(a,300,'loading="lazy"')}<span>${esc(a.title)}</span><small>${heard(a)?(a.rating!=null?U.fr(a.rating)+'/10':'écouté'):'à écouter'}</small></button>`).join('')}</div></div>`).join('')}</div>`:''}
   <section class="mq" id="aMq"></section>
   ${C.length?`<h3>Sur la même route</h3><div class="tr cx">${C.slice(0,30).map(c=>`<button data-a="${esc(c.n)}">${esc(c.n)}${c.t.length>1?` <b>${c.t.length}</b>`:''}</button>`).join('')}</div>`:''}
-  <div class="acts">${left.length&&U.mode!=='visite'?`<button class="b1" id="aGo">${left.length>1?'Tirer un de ses albums':'Écouter son album'}</button>`:''}<a class="b3" href="${url}" target="_blank" rel="noopener">Apple Music</a></div></div></div>`,'full artp');
+  <div class="acts">${left.length&&U.mode!=='visite'?`<button class="b1" id="aGo">${left.length>1?'Tirer un de ses albums':'Écouter son album'}</button>`:''}${U.musA(n,id,{c:'b3'})}</div></div></div>`,'full artp');
   if(lead)U.palette(lead).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   /* ses albums et EP qui ne sont ni écoutés ni dans la pile */
   const S=adder(),M=v.querySelector('#aMq'),head='<h3>Pas encore dans ton carnet</h3>';let D=[],open=false;

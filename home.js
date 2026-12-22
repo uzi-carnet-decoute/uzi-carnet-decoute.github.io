@@ -52,12 +52,12 @@ function chosen(a,from){
   H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
   <h1 class="t">${esc(a.title)}</h1><p class="lead">${esc(a.artist)}${a.year?', '+esc(a.year):''}${a.minutes?`<br>${a.minutes} minutes rien que pour toi.`:''}</p>
   <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button><button class="b2" id="hRe">Un autre</button></div>
-  <p class="two"><a class="lk" id="hAm" href="${esc(U.amLink(a))}" target="_blank" rel="noopener">Apple Music</a><button class="lk" id="hDone">Déjà écouté, je le note</button></p></div>`;
+  <p class="two">${U.mus(a,{c:'lk',id:'hAm'})}<button class="lk" id="hDone">Déjà écouté, je le note</button></p></div>`;
   if(from){const c=$('hCov'),r=c.getBoundingClientRect();c.style.background=`center/cover url("${from.src}")`;c.style.transformOrigin='0 0';
     c.animate([{transform:`translate(${from.r.left-r.left}px,${from.r.top-r.top}px) scale(${from.r.width/r.width})`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
     [...c.parentNode.children].slice(1).forEach((e,k)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:90+k*50,easing:'ease-out',fill:'backwards'}))}
   // un album ajouté sans lien direct : on le retrouve en arrière-plan
-  if(!a.apple&&U.findable(a)&&navigator.onLine)U.details(a).then(d=>{if(!d.apple)return;a.apple=d.apple;try{U.db.patch(a,{apple:d.apple,...(d.artistId?{artistId:d.artistId}:{})})}catch(e){}const l=$('hAm');if(l)l.href=d.apple}).catch(()=>{});
+  if(!a.apple&&U.findable(a)&&navigator.onLine)U.details(a).then(d=>{if(!d.apple)return;a.apple=d.apple;try{U.db.patch(a,{apple:d.apple,...(d.artistId?{artistId:d.artistId}:{})})}catch(e){}const l=$('hAm');if(l)U.musMaj(l,a)}).catch(()=>{});
   $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
 }
 /* 3 · écoute en cours */
@@ -102,7 +102,7 @@ function memory(){
   let a,k;for(const [d,l] of M){a=L.find(x=>ago(x)===d);if(a){k=l;break}}
   if(!a){const c=L.filter(x=>ago(x)>=2&&x.rating>=8);if(c.length){a=c[U.hash(today)%c.length];k=`Il y a ${ago(a)} jours`}}
   if(!a){S.hidden=true;return}S.hidden=false;
-  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,600)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}<a class="b3" href="${esc(U.amLink(a))}" target="_blank" rel="noopener">Le remettre</a></div>`;
+  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,600)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}${U.mus(a,{c:'b3',f:'Le remettre'})}</div>`;
   U.palette(a).then(p=>{S.style.setProperty('--m1',p.dom);S.style.setProperty('--m2',p.acc)});$('memB').onclick=()=>U.album(a);
 }
 U.data.then(d=>{L=d.L;Q=d.Q;render();time();memory()});
