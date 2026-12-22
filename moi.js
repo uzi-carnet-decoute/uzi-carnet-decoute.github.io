@@ -34,6 +34,7 @@ UZI.settings=()=>{
   ${m==='visite'?`<p>Regarde, fouille, pique des idées. Pour noter tes albums, ouvre le tien.</p><button class="b1 w" id="rO">Ouvrir mon carnet</button>${U.cloud?'<button class="lk ink" id="rL">J\'ai déjà un compte</button>':''}`:`<div class="bx"><h3>${U.cloud?'Copie de secours':'Sauvegarde'}</h3><p>${U.cloud&&U.cloud.on?'Pour garder aussi un fichier chez toi.':m==='mien'?'Ton carnet vit dans ce navigateur. Exporte-le de temps en temps, et avant de changer de téléphone ou de supprimer l\'appli.':'Garde une copie de ce qui est sur cet appareil.'}</p><button class="b3" id="rE">Exporter</button><label class="b3" for="rI" tabindex="0">Importer</label><input id="rI" type="file" accept="application/json,.json" hidden></div>`}
   ${m==='mien'?`<div class="bx"><h3>Autres carnets</h3><button class="b3" id="rV">Visiter le premier carnet UZI</button>${U.cloud&&U.cloud.on?'':'<button class="b3" id="rX">Effacer mon carnet</button>'}</div>`:''}
   <div class="bx"><h3>Comment ça marche</h3><button class="b3" id="rG">Revoir le guide</button><button class="b3" id="rI2">Installer UZI</button></div>
+  <div class="bx"><h3>Tes données</h3><button class="b3" data-infos>Confidentialité et mentions légales</button></div>
   <p class="err" role="alert" id="rR"></p></div>`,'paper');
   const q=s=>v.querySelector(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
   if(q('#rS'))U.cloud.mount(q('#rS'),v);on('#rL',()=>{v.close();U.cloud.login('in')});
@@ -66,7 +67,7 @@ UZI.start=()=>{
   <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou blaze">
   <button class="b1 w" id="w1">Choisir mes 20 premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button><button class="lk" id="wV">Visiter d'abord</button></div>`,'full welc');
   const q=s=>v.querySelector(s),go=p=>{if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return 'Quitte la navigation privée et réessaie.'}
-    ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.reload('Bienvenue','Tire ton premier album.','today')};
+    ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.hit&&U.hit('carnet-ouvert');U.reload('Bienvenue','Tire ton premier album.','today')};
   q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
 };
 UZI.invite=(h,p)=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">${h||"Celui-ci<br>n'est pas à toi."}</h2><p>${p||`Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.`}</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};

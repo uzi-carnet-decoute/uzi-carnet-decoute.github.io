@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* personne sur cet appareil : tout reste caché derrière l'écran d'arrivée (même règle que dans uzi.js) */
 try{var m=JSON.parse(localStorage.getItem('uziMode'));if(/github\.io$/.test(location.hostname)&&!sessionStorage.getItem('visite:on')&&(!m||m==='visite'&&!localStorage.getItem('uziAlbums')))document.documentElement.classList.add('seuil')}catch(e){}</script>
-<style>html.seuil{background:#c8102e}.seuil body{visibility:hidden;background:#c8102e}.seuil .welc,.seuil #toast{visibility:visible}.seuil .ov{opacity:1;transition:none}.seuil .ovc{transform:none;transition:none}</style>
+<style>html.seuil{background:#c8102e}.seuil body{visibility:hidden;background:#c8102e}.seuil .welc,.seuil .legv,.seuil #toast{visibility:visible}.seuil .ov{opacity:1;transition:none}.seuil .ovc{transform:none;transition:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -52,12 +52,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="arch.css?v=1797950543">
 <link rel="stylesheet" href="mur.css?v=1797961682">
 <link rel="stylesheet" href="fil.css?v=1797947739">
-<link rel="stylesheet" href="uzi.css?v=1797967925">
+<link rel="stylesheet" href="uzi.css?v=1797974564">
 </head>
 <body>
 <!-- en tête de page : l'écran d'arrivée est construit avant que le reste ne s'affiche -->
 <script src="uzi.js?v=1797973042"></script>
-<script src="cloud.js?v=1797959847"></script>
+<script src="cloud.js?v=1797974354"></script>
 
 <div class="view on" data-v="today">
 <section class="hero0"><div class="htop"><span class="uzi">UZI</span><button class="bulb" type="button" aria-label="Comment marche UZI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.8h4M8.8 14.6A6.3 6.3 0 1 1 15.2 14.6c-.6.5-.9 1.1-.9 1.8v1.1H9.7v-1.1c0-.7-.3-1.3-.9-1.8z"/></svg></button><span class="serie"><b id="sS">–</b> <span id="sSl">jours d'affilée</span></span><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
@@ -510,6 +510,7 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 <script src="home.js?v=1797961682"></script>
 <script src="pile.js?v=1797957030"></script>
 <script src="guide.js?v=1797969175"></script>
-<script src="moi.js?v=1797961682"></script>
+<script src="moi.js?v=1797974354"></script>
+<script src="infos.js?v=1797974564"></script>
 </body>
 </html>

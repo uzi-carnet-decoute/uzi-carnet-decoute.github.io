@@ -127,18 +127,18 @@ function login(first,gate){
   const v=U.sheet(`<form class="${gate?'wel gate':'nt0'}" novalidate>${gate?'<p class="uzi">UZI</p>':X}<h2 class="hh">${first==='in'?'Retrouve<br>ton carnet.':gate?'Un album par jour.<br>Ta bulle.<br>Une trace.':'Ne perds<br>plus rien.'}</h2><p>Un compte gratuit, et ton carnet te suit sur tous tes appareils.</p>
   <label class="fl" for="cE">Ton adresse mail</label><input id="cE" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(me?me.email:'')}">
   <label class="fl" for="cP">Mot de passe</label><input id="cP" type="password" autocomplete="${first==='in'?'current-password':'new-password'}" placeholder="8 caractères minimum">
-  <p class="err" role="alert" id="cR"></p>
+  ${first==='in'?'':'<label class="ck"><input id="cA" type="checkbox"><span>J\'ai 15 ans ou plus, ou l\'accord d\'un parent.</span></label>'}<p class="err" role="alert" id="cR"></p>
   <button class="b1 w" type="submit" data-k="${first==='in'?'in':'new'}">${first==='in'?'Me connecter':'Créer mon compte'}</button>
   <button class="lk ink" type="button" id="cS">${first==='in'?'Je n\'ai pas de compte':'J\'ai déjà un compte'}</button>${first==='in'?'<button class="lk ink" type="button" id="cF">Mot de passe oublié</button>':''}${gate?'<button class="lk ink" type="button" id="cV">Visiter d\'abord</button>':''}
-  <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère UZI pouvez y accéder.</p></form>`,gate?'full welc':'paper');
+  <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère UZI pouvez y accéder.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></form>`,gate?'full welc':'paper');
   const q=s=>v.querySelector(s),R=q('#cR'),go=q('[type=submit]');
   q('#cS').onclick=()=>{v.close();login(first==='in'?'new':'in',gate)};
   const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
   const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:e});R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
   q('form').onsubmit=async e=>{e.preventDefault();const m=q('#cE').value.trim(),p=q('#cP').value,k=go.dataset.k;R.textContent='';
-    if(!m||!p){R.textContent=m?SAY.MISSING_PASSWORD:SAY.MISSING_EMAIL;return}if(k==='new'&&p.length<8){R.textContent=SAY.WEAK_PASSWORD;return}
+    if(!m||!p){R.textContent=m?SAY.MISSING_PASSWORD:SAY.MISSING_EMAIL;return}if(k==='new'&&p.length<8){R.textContent=SAY.WEAK_PASSWORD;return}if(k==='new'&&!q('#cA').checked){R.textContent='Coche la case sur ton âge pour continuer.';return}
     const t=go.textContent;go.disabled=true;go.textContent='Un instant…';
-    try{const md=await enter(k,m,p);v.close();if(!md)return U.start();U.reload(k==='new'?'Ton carnet est à l\'abri':'Te revoilà',k==='new'?'Il se sauvegarde tout seul.':'Tout est revenu.','today')}
+    try{const md=await enter(k,m,p);if(k==='new'&&U.hit)U.hit('compte-cree');v.close();if(!md)return U.start();U.reload(k==='new'?'Ton carnet est à l\'abri':'Te revoilà',k==='new'?'Il se sauvegarde tout seul.':'Tout est revenu.','today')}
     catch(x){R.textContent=me&&x.code==='SYNC'?'Tu es connecté, mais ton carnet n\'a pas pu se sauvegarder. Réessaie dans un instant.':say(x);go.disabled=false;go.textContent=t}};
 }
 /* se déconnecter : tout part en ligne d'abord, puis le carnet quitte l'appareil. S'il reste le moindre changement non sauvegardé, on ne retire rien */
