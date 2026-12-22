@@ -53,7 +53,7 @@ function palette(a){
   const vif=acc=>{const [r,g,b]=acc,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!mx||d/mx<.18)return RED;
     let h=((mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360;if(h>=342||h<=20)return RED;const or=h<74;if(or)h=20+(h-20)*.16;
     return{dom:rgb(fitL(h,or?.95:.88,or?.135:.095,.42)),acc:rgb(fitL((h+8)%360,.97,or?.42:.34,.64)),raw:rgb(acc)}};
-  const back=()=>{if(hx){const n=parseInt(hx[1],16),c=[n>>16,n>>8&255,n&255];return pack(c,c)}
+  const back=()=>{if(hx){const n=parseInt(hx[1],16),c=[n>>16,n>>8&255,n&255],o=pack(c,c),q=/^#([0-9a-f]{6})$/i.exec(a.vif||'');if(q){const m=parseInt(q[1],16),v=vif([m>>16,m>>8&255,m&255]);o.vdom=v.dom;o.vacc=v.acc}return o}
     const f=(n,l)=>{const q=(n+h/30)%12;return 255*(l-.45*Math.min(l,1-l)*Math.max(-1,Math.min(q-3,9-q,1)))};const c=[f(0,.45),f(8,.45),f(4,.45)];return pack(c,c)};
   return PC[k]=new Promise(res=>{if(!k)return res(back());const im=new Image();im.dataset.ko=1;if(/^https?:/.test(k))im.crossOrigin='anonymous';
     im.onload=()=>{try{const c=document.createElement('canvas'),n=40;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data,B={};let t=[0,0,0];
