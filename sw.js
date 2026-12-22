@@ -1,6 +1,6 @@
 /* UZI · mode hors ligne : réseau d'abord pour la page et les données, cache sinon */
-const V='uzi-v1',IMG='uzi-img-v1';
-const CORE=['./','./index.html','./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./manifest.webmanifest','./uzi-192.png','./uzi-180.png'];
+const V='uzi-v2',IMG='uzi-img-v1';
+const CORE=['./','./index.html','./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./manifest.webmanifest','./logo-192.png','./logo-180.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!==IMG).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 const timeout=(p,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('lent')),ms);p.then(r=>{clearTimeout(t);ok(r)},e=>{clearTimeout(t);ko(e)})});
