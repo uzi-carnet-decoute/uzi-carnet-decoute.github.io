@@ -7,7 +7,7 @@ const C=[
  ['Un album<br>par jour.','Pas de playlist, pas de zapping. Tu écoutes un album en entier et tu gardes une trace de ce qu\'il t\'a fait.',1],
  ['Tire<br>ton album.','Touche « Tirer un album » : ça défile, ça s\'arrête, et UZI a choisi pour toi dans ta pile. C\'est ton album du jour.',2],
  ['Remplis<br>ta pile.','Dans Fouille, touche « Ajouter des albums », cherche un artiste, puis touche les + que tu veux. Pas d\'idée ? « Remplir ma pile pour moi » t\'en propose 10 ou 20 selon tes envies.',3],
- ['Complète<br>tes artistes.','Dans Fouille, touche « Artistes » et ouvre une page. En bas, tu trouves ses albums et EP qui ne sont pas encore dans ton carnet, avec un + pour chacun. « !! » à côté d\'un nom ? Il reste des projets à ajouter.',4],
+ ['Complète<br>tes artistes.','Dans Fouille, touche « Artistes » et ouvre une page. En bas, tu trouves ses albums et EP qui ne sont pas encore dans ton carnet, avec un + pour chacun. « !! » à côté d\'un nom ? Il reste des projets, ou une version plus longue.',4],
  ['Entre dans<br>ta bulle.','Touche « Entrer dans ma bulle », puis lance l\'album dans Apple Music. Le cercle avance avec toi, et tu notes tes impressions à chaud.',5],
  ['Note ce que<br>ça t\'a fait.','Une note, ton son préféré, quelques mots. Un album écouté ailleurs ? Le bouton rouge « Noter » est toujours là.',6],
  ['Garde<br>ta trace.','Calendrier, archives, mur, fil des artistes, relevé : tout se remplit au fur et à mesure. Et ce n\'est pas tout. UZI a d\'autres fonctions, on te laisse les découvrir par toi-même.',7]];

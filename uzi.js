@@ -164,10 +164,10 @@ const Tk=new Map();
 function inside(id){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco4',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');
+const WEEK=6048e5,DK='uziDisco5',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponse déjà connue, ou null */
-function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!has.has(core(a.title)));d.sure=c.s;return d}
+function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;return d}
 /* un son déjà entendu, même écrit un peu autrement */
 const got=(S,x)=>{if(S.has(x))return true;if(x.length<6)return false;for(const y of S){const[a,b]=x.length<y.length?[x,y]:[y,x];if(a.length>=6&&a.length>=b.length*.7&&b.startsWith(a)&&!/^\d/.test(b.slice(a.length)))return true}return false};
 const cov=(t,S)=>t.length?t.filter(x=>got(S,x)).length/t.length:0;
@@ -196,7 +196,8 @@ async function missing(name,mine,o={}){
       if(!real(i))return no(x,'trop court');
       if(i.by.length&&!i.by.includes(k)&&!i.by.some(b=>names(b).map(nq).includes(k)))return no(x,'invité');
       if(!has.has(x.c)&&(o.all||[]).some(b=>core(b.title)===x.c&&names(b.artist).some(y=>i.by.includes(nq(y)))))return no(x,'déjà là sous un autre nom');
-      x.live=/\b(live|unplugged|en concert)\b/i.test(a.title)&&!has.has(x.c);x.s=new Set(i.t);x.neuf=fresh(x,seen);return true});
+      x.live=/\b(live|unplugged|en concert)\b/i.test(a.title)&&!has.has(x.c);x.s=new Set(i.t);x.neuf=fresh(x,seen);
+      if(/chopped|[s$]crewed|slowed|sped up|instrumental|a ?cappella/i.test(a.title)&&cov(i.t,seen)>=.6)return no(x,'mêmes sons, juste ralentis ou sans voix');return true});
     /* 1 · versions longues d'un album du carnet : une seule par album, celle qui a le plus de sons en plus */
     const ups=new Map(),rest=[];
     C.forEach(x=>{if(x.live)return rest.push(x);
@@ -217,7 +218,7 @@ async function missing(name,mine,o={}){
       if(cov(x.i.t,S)>=.6)return plus.push(x);keep.push(x);x.i.t.forEach(t=>S.add(t))});
     /* 3 · surtout des sons connus, mais quelques-uns que tu n'as nulle part */
     plus.sort((p,q)=>fresh(q,S).length-fresh(p,S).length).forEach(x=>{const n=fresh(x,S);if(n.length<2)return no(x,'mêmes sons que le carnet');x.plus=n.length;x.vu=cov(x.i.t,seen)>=.6;keep.push(x);n.forEach(t=>S.add(t))});
-    D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,n:x.i.n,...(x.plus?{plus:x.plus,vu:x.vu}:{})}))];
+    D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,...(mine.some(b=>nq(b.title)===nq(x.a.title))?{title:x.a.title+' (version longue)'}:{}),n:x.i.n,...(x.plus?{plus:x.plus,vu:x.vu}:{})}))];
   }
   D.sort((p,q)=>!!q.up-!!p.up||(q.year||0)-(p.year||0));D.sure=!!l.sure;
   if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure};ls.set(DK,M)}

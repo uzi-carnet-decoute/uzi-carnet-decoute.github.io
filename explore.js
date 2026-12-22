@@ -53,7 +53,6 @@ UZI.album=(a,o={})=>{
     }catch(x){v.querySelector('.err').textContent=x.message}});
 };
 
-UZI.audit=(n,log)=>{const x=arts.find(a=>a.n===n);return U.missing(n,x.a,{...echo(n),log})};UZI.arts=()=>ready.then(()=>arts);
 /* ses sons déjà présents chez les autres : un feat sur un album du carnet n'est pas un projet qui manque */
 const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(x=>nq(x)===k))s.push(t)}));return{sons:s,all}};
 
