@@ -61,12 +61,18 @@ U.signale=(quoi,de,ref)=>{
   const q=s=>v.querySelector(s),B=[...v.querySelectorAll('.sgr button')];let r='';
   B.forEach(b=>b.onclick=()=>{r=b.textContent;B.forEach(x=>x.setAttribute('aria-pressed',x===b));q('.err').textContent=''});
   /* jamais de nom, d'adresse ni de note : seulement ce qu'on signale et le type de téléphone */
-  const texte=()=>[`UZI, à corriger : ${r||'Autre chose'}`,de&&`Sur : ${de}`,ref&&`Repère : ${ref}`,q('#sgT').value.trim(),quoi==='site'?`Appareil : ${/iPhone|iPad/.test(navigator.userAgent)?'iPhone ou iPad':/Android/.test(navigator.userAgent)?'Android':'ordinateur'}`:''].filter(Boolean).join('\n');
+  const appareil=()=>/iPhone|iPad/.test(navigator.userAgent)?'iPhone ou iPad':/Android/.test(navigator.userAgent)?'Android':'Ordinateur';
+  const quoiR=()=>r&&r!=='Autre chose'?r:'Autre chose à signaler',idee=()=>r==='Une idée';
+  /* à Claude : court. Par mail : du texte seul (un lien mailto ne permet ni couleur ni image), donc aéré, le problème tout en haut */
+  const texte=()=>{const d=q('#sgT').value.trim();
+    if(moi)return[`UZI, à corriger : ${r||'Autre chose'}`,de&&`Sur : ${de}`,ref&&`Repère : ${ref}`,d,quoi==='site'?`Appareil : ${appareil()}`:''].filter(Boolean).join('\n');
+    return[`${idee()?'💡':'🚨'}  ${quoiR().toUpperCase()}`,de&&`${{clip:'🎬',artiste:'🎤',album:'💿'}[quoi]||'📍'}  ${de}`,d&&`💬  « ${d} »`,ref&&`🔗  Pour vérifier :\n${ref}`,quoi==='site'?`📱  ${appareil()}`:'',`━━━━━━━━━━\nEnvoyé depuis UZI. Tu peux ajouter une capture d'écran avant d'envoyer.`].filter(Boolean).join('\n\n')};
+  const objet=()=>{const x=quoiR(),m=x[0].toLowerCase()+x.slice(1);return`${idee()?'💡':'🚨'} ${de?`${de.length>60?de.slice(0,59)+'…':de} : ${m}`:`UZI : ${m}`}`};
   const pret=()=>{if(r||q('#sgT').value.trim())return true;q('.err').textContent='Choisis ce qui cloche, ou écris-le.';return false};
   const copie=async()=>{const ok=await U.copy(texte());if(ok){v.close();U.toast('Message copié',moi?'Colle-le dans notre conversation.':'Tu peux le coller où tu veux.')}else q('.err').textContent='La copie est bloquée ici.'};
-  q('#sgE').onclick=async()=>{if(!pret())return;const t=texte(),E=encodeURIComponent,titre=`À corriger : ${de||r||'UZI'}`.slice(0,100);
+  q('#sgE').onclick=async()=>{if(!pret())return;const t=texte(),E=encodeURIComponent,titre=objet();
     if(moi){if(navigator.share){try{await navigator.share({text:t});v.close();U.toast('Merci','C\'est parti.');return}catch(e){if(e&&e.name==='AbortError')return}}return copie()}
-    if(MAIL)location.href=`mailto:${MAIL}?subject=${E(titre)}&body=${E(t)}`;else window.open(`${PAGE}/new?title=${E(titre)}&body=${E(t)}`,'_blank','noopener');
+    if(MAIL)location.href=`mailto:${MAIL}?subject=${E(titre)}&body=${E(t.replace(/\n/g,'\r\n'))}`;else window.open(`${PAGE}/new?title=${E(titre)}&body=${E(t)}`,'_blank','noopener');
     v.close()};
   const c=q('#sgC');if(c)c.onclick=()=>{if(pret())copie()};
   return v;
