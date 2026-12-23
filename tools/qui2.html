@@ -8,14 +8,16 @@ const dz=async p=>{for(let i=0;i<4;i++){try{const d=await U.jsonp('https://api.d
 /* à quel artiste Apple appartient chaque album du carnet */
 const ids=[...new Set(all.map(a=>U.appleId(a)).filter(Boolean))],own={};
 for(let i=0;i<ids.length;i+=100){P.textContent='carnet '+i;const d=await it('lookup?country=fr&id='+ids.slice(i,i+100).join(','));((d||{}).results||[]).forEach(r=>{if(r.collectionId)own[r.collectionId]=[r.artistId,r.artistName]});await dors(2500)}
-const R={},E=[];let n=0;const K=Object.keys(G).slice(104);
+const R={},E=[];let n=0;const K=["leto", "gale", "guiggow", "guy2bezbar", "lyele", "maes", "mig", "michael jackson", "sch", "zek", "xanax", "aelpeacha", "vidji", "jack many", "mz", "alkpote", "h jeunecrack", "slimka", "la kadrilla", "bbp", "mike will made it", "dj scream", "dj kenn aon", "grems", "son of kick", "simbad", "thehashclique", "lomepal", "oglounis", "robdbloc", "dafliky", "cerrone"];
 for(const k of K){n++;P.textContent=`${n}/${K.length} ${k} ${E.length}`;
   const mine=all.filter(a=>U.names(a.artist).some(x=>nq(x)===k)),c={};mine.forEach(a=>{const o=own[U.appleId(a)];if(o)(c[o[0]]=c[o[0]]||[o[1],0])[1]++});
   const nom=Object.keys(ART).find(x=>nq(x)===k),id=nom?ART[nom]:0,r={id,c,ap:[],d:[]};R[k]=r;
   if(G[k].d.length===0&&0)continue;
   const cand=[...new Set([id,...Object.keys(c).filter(i=>nq(c[i][0])===k).map(Number)].filter(Boolean))];
+  if(!cand.length){const v=G[k].d[0],n=v?v.artist:(mine[0]?U.names(mine[0].artist).find(x=>nq(x)===k):k),h=await it('search?country=fr&media=music&entity=musicArtist&limit=50&term='+encodeURIComponent(n));await dors(2300);
+    const e=((h||{}).results||[]).filter(x=>nq(x.artistName)===k);r.h=e.map(x=>[x.artistId,x.artistName,x.primaryGenreName]);cand.push(...e.slice(0,5).map(x=>x.artistId))}
   for(const i of cand){const d=await it(`lookup?country=fr&entity=album&limit=200&id=${i}`);await dors(2300);if(!d){E.push(k);continue}
-    const a=d.results.find(x=>x.wrapperType==='artist');r.ap.push([i,a?a.artistName:'',a?a.primaryGenreName:'',d.results.filter(x=>x.wrapperType==='collection').map(x=>[x.collectionId,x.collectionName,+String(x.releaseDate).slice(0,4),x.trackCount,x.primaryGenreName,(x.copyright||'').slice(0,40),x.artistName])])}
+    const a=d.results.find(x=>x.wrapperType==='artist');r.ap.push([i,a?a.artistName:'',a?a.primaryGenreName:'',d.results.filter(x=>x.wrapperType==='collection').map(x=>[x.collectionId,x.collectionName,+String(x.releaseDate).slice(0,4),x.trackCount,x.primaryGenreName])])}
   for(const a of G[k].d){if(!a.dz)continue;const d=await dz('album/'+a.dz);await dors(110);r.d.push([a.dz,d?d.label:'?',d?((d.genres||{}).data||[]).map(x=>x.name).join('/'):'',d?(d.contributors||[]).map(x=>x.name+'#'+x.id).join(','):'',d?d.upc:'',d?((d.artist||{}).id):0])}
 }
 const b=new TextEncoder().encode(JSON.stringify(R)),z=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
