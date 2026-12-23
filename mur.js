@@ -21,15 +21,31 @@ function colle(A){
   const nb=Math.max(2,Math.round(n*(n<20?.4:n<70?.2:.12)));[...P].sort((x,y)=>U.hash(x.a.title+'k')-U.hash(y.a.title+'k')).slice(0,nb).forEach((p,i)=>p.k=i%2?'scotch b':'scotch');
   return{P,H};
 }
-/* 2 · bloc : emboîté bord à bord, sans aucun trou */
+/* 2 · bloc : emboîté bord à bord. Les dernières pochettes changent un peu de taille pour que le bas tombe toujours juste */
 function bloc(A){
-  const n=A.length,mob=W<700,C=(mob?[6,8,10,12]:[10,14,18,24])[n<16?0:n<40?1:n<90?2:3],u=W/C,R=[...A].reverse(),g=[],P=[];
-  const free=(x,y,s)=>{if(x+s>C)return false;for(let j=y;j<y+s;j++)for(let i=x;i<x+s;i++)if(g[j]&&g[j][i])return false;return true};
-  const put=(x,y,s)=>{for(let j=y;j<y+s;j++){g[j]=g[j]||[];for(let i=x;i<x+s;i++)g[j][i]=1}};
-  const next=()=>{for(let y=0;;y++)for(let x=0;x<C;x++)if(!(g[y]&&g[y][x]))return[x,y]};
-  R.forEach(a=>{const w=wt(a);let s=w>=.9?4:w>=.65?3:w>=.38?2:n<16?2:1;const [x,y]=next();while(s>1&&!free(x,y,s))s--;put(x,y,s);P.push({a,x:x*u,y:y*u,w:s*u})});
-  for(let y=0;y<g.length;y++)for(let x=0;x<C;x++)if(!g[y][x]){let e=x;while(e<C&&!g[y][e]){g[y][e]=1;e++}P.push({c:P[(x+y)%Math.max(1,R.length)].a,x:x*u,y:y*u,w:(e-x)*u,h:u})}
-  return{P,H:g.length*u};
+  const n=A.length,mob=W<700,R=[...A].reverse(),C=(mob?[6,8,10,12]:[10,14,18,24])[n<16?0:n<40?1:n<90?2:3],u=W/C;
+  const pref=R.map(a=>{const w=wt(a);return w>=.9?4:w>=.65?3:w>=.38?2:n<16?2:1}),S=[],h=Array(C).fill(0);
+  /* h : la hauteur déjà remplie de chaque colonne. On pose toujours au point le plus haut, à gauche */
+  const trou=()=>{let x=0;for(let i=1;i<C;i++)if(h[i]<h[x])x=i;let l=1;while(x+l<C&&h[x+l]===h[x])l++;return[x,l]};
+  const pose=(x,s)=>{const y=h[x];for(let i=x;i<x+s;i++)h[i]+=s;return y},ote=(x,s)=>{for(let i=x;i<x+s;i++)h[i]-=s};
+  let fin=null;
+  if(!mob&&n<4)return{P:R.map((a,i)=>({a,x:i*W/3,y:0,w:W/3})),H:W/3};
+  for(let q=Math.min(n,14);q<=Math.min(n,Math.max(14,C*2))&&!fin;q=q<n?Math.min(n,q+4):n+1){
+    S.length=0;h.fill(0);
+    for(let k=0;k<n-q;k++){const[x,l]=trou(),s=Math.min(pref[k],l);S.push([x,pose(x,s),s])}
+    const base=Math.max(...h);let best=1e9;
+    for(let T=Math.max(1,base);T<=base+Math.max(6,C);T++){
+      let tours=0,V=[],aire=h.reduce((t,v)=>t+T-v,0);
+      const go=(k,cost)=>{if(cost>=best||++tours>6000)return;const m=q-k;if(!m){if(!aire){best=cost;fin=V.map(v=>[...v])}return}
+        if(aire<m)return;const[x,l]=trou(),mx=Math.min(l,T-h[x]);if(mx<1)return;const p=pref[n-q+k],o=[];for(let s=1;s<=mx;s++)o.push(s);o.sort((a,b)=>Math.abs(a-p)-Math.abs(b-p)||b-a);
+        for(const s of o){if(aire-s*s<m-1)continue;const y=pose(x,s);V.push([x,y,s]);aire-=s*s;go(k+1,cost+(s-p)**2);aire+=s*s;V.pop();ote(x,s)}};
+      go(0,0)}
+  }
+  /* parmi les dernières posées, les mieux notées prennent les plus grandes places */
+  if(fin){const d=S.length,q=R.slice(d).sort((a,b)=>wt(b)-wt(a));[...fin.keys()].sort((a,b)=>fin[b][2]-fin[a][2]).forEach((k,i)=>R[d+k]=q[i]);const Z=[...S,...fin];return{P:Z.map(([x,y,s],k)=>({a:R[k],x:x*u,y:y*u,w:s*u})),H:Math.max(...Z.map(([,y,s])=>y+s))*u}}
+  /* à défaut : des rangées pleines */
+  const c=Math.max(1,Math.round(Math.sqrt(n*(mob?1:2)))),l=Math.ceil(n/c),Z=[];let y=0;for(let r=0,k=0;r<l;r++){const m=Math.floor(n/l)+(r<n%l?1:0),w=W/m;for(let i=0;i<m;i++)Z.push({a:R[k++],x:i*w,y,w});y+=w}
+  return{P:Z,H:y};
 }
 /* 3 · noyau : tes meilleurs au centre, tout s'agglutine autour */
 function noyau(A){
@@ -51,9 +67,8 @@ function draw(anim){
   const {P,H}={colle,bloc,noyau}[sty](A),ms=Math.min(120,3200/P.length);
   mb.style.height=Math.round(H)+'px';mb.classList.toggle('an',!!anim);
   const seq=new Map(A.map((a,i)=>[a,i]));
-  mb.innerHTML=P.map((p,i)=>{const st=`left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${(p.w+.4).toFixed(1)}px;height:${((p.h||p.w)+.4).toFixed(1)}px;--r:${(p.r||0).toFixed(1)}deg;z-index:${p.z||1};animation-delay:${Math.round((p.a?seq.get(p.a):A.length)*ms)}ms`;
-    return p.a?`<button type="button" class="${p.k||''}" data-n="${seq.get(p.a)}" title="${esc(p.a.title)}" aria-label="${esc(p.a.title)}, ${esc(p.a.artist)}" style="${st}">${U.img(p.a,p.w>190?600:p.w>90?300:150,'loading="lazy"')}</button>`:`<i data-c="${seq.get(p.c)}" style="${st}"></i>`}).join('');
-  mb.querySelectorAll('i[data-c]').forEach(e=>U.palette(A[+e.dataset.c]).then(p=>e.style.background=p.acc));
+  mb.innerHTML=P.map((p,i)=>{const st=`left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${(p.w+.4).toFixed(1)}px;height:${((p.h||p.w)+.4).toFixed(1)}px;--r:${(p.r||0).toFixed(1)}deg;z-index:${p.z||1};animation-delay:${Math.round(seq.get(p.a)*ms)}ms`;
+    return`<button type="button" class="${p.k||''}" data-n="${seq.get(p.a)}" title="${esc(p.a.title)}" aria-label="${esc(p.a.title)}, ${esc(p.a.artist)}" style="${st}">${U.img(p.a,p.w>190?600:p.w>90?300:150,'loading="lazy"')}</button>`}).join('');
   mb.onclick=e=>{const b=e.target.closest('[data-n]');if(b)U.album(A[+b.dataset.n])};
   $('mbcount').textContent=den?`Aperçu : tes ${L.length} écoutes et ${A.length-L.length} albums de ta pile, pour voir le mur se remplir.`:'Plus la note est haute, plus la pochette est grande.';
 }
