@@ -358,6 +358,9 @@ window.fetch=function(input,init){
 };
 /* écritures */
 const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{}),...(a.feats&&a.feats.length?{feats:a.feats}:{})});
+/* la note et l'avis se modifient pendant 24 h après leur ajout, ensuite ils restent la trace du jour.
+   Les fiches d'avant cette règle ont 24 h à partir de sa mise en ligne */
+const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
 const CACHES=['uziVideos','spinePal2','uziTitres','uziDisco7','uziNeuf','uziDz','uziNum'];
@@ -366,7 +369,7 @@ const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error
 const db={
   local:a=>mode==='mien'||ls.get('icePending',[]).some(x=>same(x,a)),
   listen(a){
-    const e={date:a.date,released:'',label:'',duration:'',origin:'',tracklist:[],genre:'',...a,rating:a.rating==null?null:a.rating,cover:a.cover||''};delete e.id;delete e.re;delete e.dz;
+    const e={date:a.date,released:'',label:'',duration:'',origin:'',tracklist:[],genre:'',...a,at:Date.now(),rating:a.rating==null?null:a.rating,cover:a.cover||''};delete e.id;delete e.re;delete e.dz;
     if(mode==='origine'){e.pending=true;e.sentAt=Date.now();e.producers=e.producers||'À compléter'}
     const L=ls.get(K(),[]).filter(x=>!same(x,e));write(K(),[...L,e]);
     if(mode==='mien')write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,e)));
@@ -431,7 +434,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,nu,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,nu,reste,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

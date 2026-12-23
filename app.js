@@ -38,17 +38,20 @@ UZI.note=(a,o={})=>{
   if(U.mode==='visite')return U.invite();
   if(!a)return choose();
   const old=L.find(x=>U.same(x,a)),re=old&&!o.edit,src=o.edit?old:a;
+  /* passé 24 h, la note et l'avis sont figés : il ne reste que la date et le préféré à corriger */
+  const ms=o.edit?U.reste(old):0,fige=o.edit&&!ms,h=Math.floor(ms/36e5),dit=h>1?`${h} h`:h?'1 h':`${Math.max(1,Math.ceil(ms/6e4))} min`;
   const dk='uziDraft:'+nq(a.title+' '+a.artist),d={...(o.edit?{rating:src.rating,fav_track:src.fav_track,note:src.note,date:src.date}:{}),...(o.edit?{}:ls.get(dk,{})),...(o.note?{note:o.note}:{}),...(o.fav_track?{fav_track:o.fav_track}:{})};
   /* la date proposée : le jour où la bulle a commencé, sinon aujourd'hui */
   const jour=o.date||dkey();
   let tr=(o.tracks&&o.tracks.length?o.tracks:(src.tracklist&&src.tracklist.length?src.tracklist:(old&&old.tracklist)||[])),det=null;
   const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="nh">${img(a,300)}<div><h2>${esc(a.title)}</h2><p>${esc(a.artist)}${re?`<br><b>Déjà écouté le ${U.fdate(old.date)}</b>`:''}</p></div></div>
-  <div class="nv"><output id="nO"></output><span id="nW"></span></div>
+  ${fige?`<p class="nfi">${old.rating!=null?`Ta note, ${fr(old.rating)}/10, et ton avis restent`:'Ton avis reste'} comme le jour où tu l'as écouté. Tu as changé d'avis ? Touche « Je l'ai réécouté ».</p>`:o.edit?`<p class="nfi">Encore ${dit} pour changer ta note et ton avis.</p>`:''}
+  <div${fige?' hidden':''}><div class="nv"><output id="nO"></output><span id="nW"></span></div>
   <input id="nR" type="range" min="0" max="10" step="0.5" value="${d.rating==null?5:d.rating}" aria-label="Ma note sur 10">
-  <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Je ne le note pas</label>
+  <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Je ne le note pas</label></div>
   <label class="fl" for="nF">Mon préféré</label><input id="nF" type="text" value="${esc(d.fav_track)}" placeholder="Le son qui t'a marqué" autocomplete="off"><div class="tr" id="nT"></div>
-  <label class="fl" for="nA">Mon avis</label><textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea>
+  <div${fige?' hidden':''}><label class="fl" for="nA">Mon avis</label><textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea></div>
   <label class="fl" for="nD">Écouté le</label><input id="nD" type="date" max="${dkey()}" value="${esc(d.date||jour)}">
   <button class="b1 w" id="nS">${o.edit?'Enregistrer':re?'Ajouter cette réécoute':'Mettre dans mon carnet'}</button><p class="err" id="nE" role="alert"></p></div>`,'paper');
   const q=s=>v.querySelector(s);
@@ -70,7 +73,7 @@ UZI.note=(a,o={})=>{
     if(dp&&!det)await Promise.race([dp,new Promise(r=>setTimeout(r,2500))]);
     if(!v.isConnected||!v.classList.contains('show'))return;
     try{
-      if(o.edit)U.db.edit(old,p);
+      if(o.edit){if(fige){delete p.rating;delete p.note}U.db.edit(old,p)}
       else if(re)U.db.again(old,p);
       else{const{start,acc,run,day,tracks,fav,sent,...b}=a;U.db.listen({...b,...(tr.length?{tracklist:tr}:{}),...(det||{}),title:a.title,artist:a.artist,cover:a.cover||(det&&det.cover)||'',year:a.year||(det&&det.year)||'',...p})}
     }catch(e){q('#nE').textContent=e.message;q('#nS').disabled=false;q('#nS').textContent=bt;return}
