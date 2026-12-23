@@ -23,7 +23,7 @@ function choose(){
   H.innerHTML=`<h1>${NOW()<18?'Quel album<br>aujourd\'hui ?':'Un album<br>ce soir ?'}</h1>
   <div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"></div></div>
   <div class="cta"><button class="b1" id="roll">Tirer un album</button></div>
-  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.${U.mode!=='visite'&&U.serie(L.flatMap(U.jours)).joker?'<br>Hier a sauté, mais ton joker garde ta série.':''}</p>${Q.length<8?'<button class="lk" id="hFill">Remplir ma pile</button>':''}`;
+  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.${U.mode!=='visite'&&U.serie(L.flatMap(U.jours)).joker?'<br>Hier a sauté, mais ton joker garde ta série.':''}${U.surprise(L.length)?`<br>${U.surprise(L.length)}`:''}</p>${Q.length<8?'<button class="lk" id="hFill">Remplir ma pile</button>':''}`;
   if($('hFill'))$('hFill').onclick=()=>U.fill();
   lay(null);$('roll').onclick=roll;
 }
@@ -35,9 +35,13 @@ function lay(win){
   $('track').style.transform=`translateX(${off(win?1:2)}px)`;
 }
 function off(k){const r=$('reel'),t=$('track').children[0],w=t.offsetWidth;return -(k*(w+12)+w/2-r.clientWidth/2)}
+/* le tout premier tirage : un artiste choisi au départ, et un album pas trop long. Ensuite, le hasard */
+function premier(z){
+  if(U.mode!=='mien'||L.length)return z;const D=new Set(U.ls.get('uziDepart',[]).map(U.nq)),a=z.filter(x=>U.names(x.artist).some(n=>D.has(U.nq(n)))),c=l=>l.filter(x=>x.minutes>=20&&x.minutes<=50);
+  if(c(a).length)return c(a);if(a.length)return[...a].sort((p,q)=>(p.minutes||99)-(q.minutes||99)).slice(0,3);return c(z).length?c(z):z}
 function roll(){
   if(rolling||!Q.length)return;rolling=true;
-  const p0=picked(),C=Q.filter(a=>a!==p0),z=C.length?C:Q,w=z[Math.random()*z.length|0];lay(w);
+  const p0=picked(),C=Q.filter(a=>a!==p0),z=C.length?C:Q,bon=premier(z),w=bon[Math.random()*bon.length|0];lay(w);
   // pendant que ça tourne, on prépare la grande pochette et ses couleurs : à l'arrêt, plus rien à attendre
   const big=new Image();big.dataset.ko=1;big.src=w.cover?U.thumb(w.cover,1000):U.gen(w);if(big.decode)big.decode().catch(()=>{});U.palette(w);
   const t=$('track'),tile=t.children[target],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,8 +79,8 @@ function inBubble(b){
 function finished(d){
   const a=d[d.length-1];tint(a);const rj=(a.re||[]).filter(r=>r.date===today).pop(),note=rj&&a.date!==today?rj.rating:a.rating,vis=U.mode==='visite';
   H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}${note!=null?`<span class="nt">${U.fr(note)}</span>`:''}</button>
-  <h1 class="t">${vis?'Écouté<br>aujourd\'hui.':d.length>1?`${d.length} albums<br>aujourd'hui.`:'C\'est fait<br>pour aujourd\'hui.'}</h1><p class="lead">${esc(a.title)}, ${esc(a.artist)}</p>
-  <div class="cta"><button class="b1" id="hGo">Voir le badge</button>${Q.length?`<button class="b2" id="hRe">${vis?'Tirer un album':'Encore un'}</button>`:vis?'':'<button class="b2" id="hFill">Remplir ma pile</button>'}</div></div>`;if($('hFill'))$('hFill').onclick=()=>U.fill();
+  <h1 class="t">${vis?'Écouté<br>aujourd\'hui.':d.length>1?`${d.length} albums<br>aujourd'hui.`:'C\'est fait<br>pour aujourd\'hui.'}</h1><p class="lead">${esc(a.title)}, ${esc(a.artist)}${!vis&&U.surprise(L.length)?`<br><span class="sm">${U.surprise(L.length)}</span>`:''}</p>
+  <div class="cta">${vis?'<button class="b1" id="hGo">Voir le badge</button>':'<button class="b1" id="hSh">Partager</button>'}${Q.length?`<button class="b2" id="hRe">${vis?'Tirer un album':'Encore un'}</button>`:vis?'':'<button class="b2" id="hFill">Remplir ma pile</button>'}</div>${vis?'':'<p class="two"><button class="lk" id="hGo">Voir le badge</button></p>'}</div>`;if($('hSh'))$('hSh').onclick=()=>U.share(rj&&a.date!==today?{...a,...rj}:a);if($('hFill'))$('hFill').onclick=()=>U.fill();
   $('hCov').onclick=()=>U.album(a);$('hGo').onclick=()=>$('stage').scrollIntoView({behavior:'smooth'});const r=$('hRe');if(r)r.onclick=()=>{again=true;const w=picked();w&&!L.includes(w)?chosen(w):choose()};
 }
 UZI.today=a=>{const b=U.live.get('uziBulle',null);if(b&&!U.same(b,a))U.toast('Ta bulle est encore ouverte','Termine-la ou arrête-la pour passer à '+a.title+'.');U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};

@@ -198,7 +198,7 @@ function epoques(){
   $('exE').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const d=+b.dataset.e;dec=dec===d?null:d;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.e===dec));view='albums';draw();if(dec!=null)$('exM').scrollIntoView({behavior:'smooth',block:'start'})};
 }
 function door(){
-  const S=$('exFil');if(!all.some(a=>(F[a.title]||[]).length||U.names(a.artist).length>1)){S.hidden=true;return}
+  const S=$('exFil');if(S.classList.contains('ferme'))return;if(!all.some(a=>(F[a.title]||[]).length||U.names(a.artist).length>1)){S.hidden=true;return}
   S.innerHTML='<span class="fdt"><b>Le fil.</b><small id="fdN">Qui a fait un son avec qui ?</small></span><canvas id="fdC" aria-hidden="true"></canvas><span class="b1">Dérouler le fil</span>';S.onclick=()=>ICEtab('fil');
   U.load('fil.js').then(()=>ICEfil.preview($('fdC'))).then(r=>{if(r)$('fdN').textContent=`${r.n} artistes, ${r.e} connexions. Qui a fait un son avec qui ?`}).catch(()=>{});
 }

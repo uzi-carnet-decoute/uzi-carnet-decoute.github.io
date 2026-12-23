@@ -130,7 +130,7 @@ UZI.pick20=save=>{
     box.innerHTML=`<div class="pq mid"><div class="pqh"><button class="lk" type="button" data-b>Retour</button></div><h2>Plutôt quoi ?</h2>${[['connu','Les classiques','Ceux dont tout le monde parle.'],['neuf','Les nouveautés','Sortis ces deux dernières années.'],['pepite','Les pépites','Moins connus, à découvrir.'],['mix','Un peu de tout','Tu verras bien.']].map(([k,t,s])=>`<button type="button" class="pc2" data-kd="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>`;
     box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b!=null)return artists();if(b.dataset.kd)end([...S.values()],b.dataset.kd,kind)};
   }
-  function end(l,k,back){top();propose(box,()=>first(l,k),{title:'Tes premiers<br>albums.',save,back:()=>{box.onclick=null;back()}})}
+  function end(l,k,back){top();ls.set('uziDepart',l.map(a=>a.name));propose(box,()=>first(l,k),{title:'Tes premiers<br>albums.',save,back:()=>{box.onclick=null;back()}})}
   artists();
 };
 

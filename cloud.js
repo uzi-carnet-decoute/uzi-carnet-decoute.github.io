@@ -116,7 +116,7 @@ function sync(){
     .finally(()=>{busy=null;if(again){again=false;soon()}});
 }
 /* tout ce qui appartient à la personne quitte l'appareil */
-function vider(){KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt'].forEach(del0);
+function vider(){KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart'].forEach(del0);
   try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 const sale=()=>!eq(local(),pickB())&&setOf(local())!==setOf(pickB());
 const soon=()=>{if(me&&!me.off){clearTimeout(timer);timer=setTimeout(auto,900)}};

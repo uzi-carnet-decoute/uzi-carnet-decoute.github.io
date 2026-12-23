@@ -187,7 +187,7 @@ function gold(){const p=U.pick(),c=$('fgold'),a=p&&G.albums.find(x=>x.title===p.
   c.onclick=()=>{if(c.classList.contains('act'))return back();stop();const l=links(n).filter(x=>x.e.p.some(q=>q.al===a)).slice(0,PER);sheetNode(n,links(n),0);focus(n,l.map(x=>x.o),l.map(x=>x.e));c.classList.add('act')}}
 
 function setMode(m){M.mode=m;ls.set('filMode',m);M.reset();document.querySelectorAll('.fseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
-const ready=Promise.all([U.data,fetch('data/fil.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,p])=>{for(const k in d.A)ART[key(k)]=d.A[k];G=build(d.L,d.Q,d.F,p);
+const ready=Promise.all([U.data,fetch('data/fil.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,p])=>{for(const k in d.A)ART[key(k)]=d.A[k];/* un carnet perso a sa propre toile : les places du premier carnet l'éclateraient */G=build(d.L,d.Q,d.F,U.mode==='mien'?{}:p);
   const cv=$('filsvg');M=View(cv,{pad:()=>{const b=document.querySelector('.fbar');return[(b?b.offsetHeight:90)+6,12,16,12]},stat:s=>{const v=M.mode==='all'?G.nodes.length:G.nodes.filter(n=>n.ok).length;$('filstat').textContent=s<v?`${v} artistes. Zoome pour lire chaque polaroid.`:`${v} artistes`}});M.mode=ls.get('filMode','all')});
 function open(){opened=true;const F=$('fil');F.classList.add('on');document.documentElement.style.overflow='hidden';
   ready.then(()=>{if(!opened)return;

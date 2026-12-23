@@ -11,7 +11,7 @@ const C=[
  ['Ne rate<br>rien.','Sur Aujourd\'hui, « Vient de sortir » te montre les nouveaux albums et clips de tes artistes. Leurs clips et interviews sont aussi sur leur page. Rien ne se lance tant que tu n\'as pas dit oui.',8],
  ['Entre dans<br>ta bulle.','Touche « Entrer dans ma bulle », puis lance l\'album dans ton appli de musique. Le cercle avance avec toi, et tu notes tes impressions à chaud.',5],
  ['Note ce que<br>ça t\'a fait.','Une note, ton son préféré, quelques mots. Un album écouté ailleurs ? Le bouton rouge « Noter » est toujours là.',6],
- ['Garde<br>ta trace.','Calendrier, archives, mur, fil des artistes, relevé : tout se remplit au fur et à mesure. Un jour raté par semaine ne casse pas ta série. Et ce n\'est pas tout. UZI a d\'autres fonctions, on te laisse les découvrir par toi-même.',7]];
+ ['Garde<br>ta trace.','Calendrier et archives se remplissent au fur et à mesure, et des surprises se débloquent à 3, 5 et 10 albums notés. Un jour raté par semaine ne casse pas ta série.',7]];
 const N=C.length;
 const steps=k=>k==='ios'?[`Ouvre cette page dans <b>Safari</b>.`,`Touche <b>Partager</b> ${I.share} en bas de l'écran. Tu ne le vois pas ? Il est derrière les trois points.`,`Descends et touche <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.`]:[`Ouvre cette page dans <b>Chrome</b>.`,`Touche les <b>trois points</b> ${I.dots} en haut à droite.`,`Touche <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>, puis confirme.`];
 UZI.guide=(at=0)=>{if(at<0)at=N;

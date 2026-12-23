@@ -75,6 +75,7 @@ UZI.note=(a,o={})=>{
       else{const{start,acc,run,day,tracks,fav,sent,...b}=a;U.db.listen({...b,...(tr.length?{tracklist:tr}:{}),...(det||{}),title:a.title,artist:a.artist,cover:a.cover||(det&&det.cover)||'',year:a.year||(det&&det.year)||'',...p})}
     }catch(e){q('#nE').textContent=e.message;q('#nS').disabled=false;q('#nS').textContent=bt;return}
     if(!o.edit)ls.del(dk);const b=ls.get('uziBulle',null);if(b&&U.same(b,a))U.bulleEnd();
+    if(!o.edit&&!re)U.palier&&U.palier(L.length+1);
     const st=document.createElement('div');st.className='tampon';st.style.cssText=v.style.cssText;st.innerHTML=`<div>${o.edit?'Corrigé':re?'Réécouté':'Écouté'}<b>${U.fdate(p.date,false)}</b></div>`;document.body.appendChild(st);
     setTimeout(()=>U.reload(a.title,o.edit?'Ta fiche est à jour.':re?'Ta réécoute est dans le carnet.':'C\'est dans ton carnet.','today'),1150);
   };
