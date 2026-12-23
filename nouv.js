@@ -41,7 +41,7 @@ function montre(){
   const c=U.live.get(NK,null),vu=a=>L.some(x=>U.same(x,a)||U.twin(x,a)),pile=a=>Q.find(x=>U.same(x,a)||U.twin(x,a));
   const A=((c&&c.A)||[]).filter(a=>frais(a.d)&&!vu(a)).sort((p,q)=>q.d<p.d?-1:q.d>p.d?1:0);
   const V=U.clipsNeufs(((c&&c.V)||[]).filter(v=>frais(v.r.d))).sort((p,q)=>q.c.d<p.c.d?-1:q.c.d>p.c.d?1:0);
-  if(!A.length&&!V.length){S.hidden=true;S.innerHTML='';return}
+  if((!A.length&&!V.length)||(!L.length&&!Q.length)){S.hidden=true;S.innerHTML='';return}
   const une=A[0]||null,uv=une?null:V[0],ra=A.slice(une?1:0).map(a=>({a})),rv=V.slice(uv?1:0).map(v=>({v})),
     /* les 5 premières lignes mélangent : des albums, mais toujours 2 clips ou interviews s'il y en a */
     na=Math.max(3,5-rv.length),R=[...ra.slice(0,na),...rv.slice(0,Math.max(2,5-ra.length)),...ra.slice(na),...rv.slice(Math.max(2,5-ra.length))],k=plus?R.length:R.length>6?5:R.length;

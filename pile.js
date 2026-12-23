@@ -103,7 +103,7 @@ function propose(box,make,{title,save,back}){
 /* ---------- le départ : trois artistes, une envie ---------- */
 const WALL={rf:4,ru:3,po:3,rb:2,ro:2,al:2,el:2,ch:2,la:1,af:1,me:1,ja:1};
 UZI.pick20=save=>{
-  const v=U.sheet('<div class="pqb"></div>','full welc'),box=v.querySelector('.pqb'),S=new Map();let wall=[],shown=new Set(),n=0,t;
+  const v=U.sheet('<div class="pqb"></div>','full welc'),box=v.querySelector('.pqb'),S=new Map();v.setAttribute('aria-label','Tes premiers albums');let wall=[],shown=new Set(),n=0,t;
   const top=()=>{v.firstChild.scrollTop=0};
   function artists(){
     top();box.innerHTML=`<div class="pq"><div class="pqh"><button class="lk" type="button" data-b>Retour</button><button class="lk" type="button" data-skip>Passer</button></div><h2>Touche 3 artistes<br>que tu aimes.</h2><input type="search" id="pqA" placeholder="Chercher un artiste" autocomplete="off" aria-label="Chercher un artiste"><div id="pqR"></div><div class="pg" id="pqW"></div><button class="lk" type="button" data-more>Voir d'autres artistes</button></div><div class="abar"><span aria-live="polite"></span><button type="button" class="b1" data-go>Continuer</button></div>`;
@@ -112,7 +112,9 @@ UZI.pick20=save=>{
     const draw=()=>{const extra=[...S.values()].filter(a=>!wall.some(w=>nq(w.name)===nq(a.name)));q('#pqW').innerHTML=[...extra,...wall].map(a=>`<button type="button" class="pqt ar" data-n="${esc(a.name)}" aria-pressed="${S.has(nq(a.name))}">${a.al?img(a.al,300):img({title:a.name},300)}${OKI}<b>${esc(a.name)}</b></button>`).join('')};
     const more=async()=>{const C=await CAT(),by={};mix(C.filter(a=>!a.p&&!shown.has(nq(a.artist)))).forEach(a=>{const l=by[a.s]=by[a.s]||[];if(!l.some(x=>nq(x.artist)===nq(a.artist)))l.push(a)});
       const add=mix(Object.entries(WALL).flatMap(([s,k])=>(by[s]||[]).slice(0,k))).filter((a,i,z)=>z.findIndex(b=>nq(b.artist)===nq(a.artist))===i);add.forEach(a=>shown.add(nq(a.artist)));wall=[...wall,...add.map(a=>({name:a.artist,al:a}))];if(!box.contains(q('#pqW')||null))return;draw();if(!add.length)q('[data-more]').hidden=true};
-    const toggle=a=>{const k=nq(a.name);S.has(k)?S.delete(k):S.size<5?S.set(k,a):U.toast('Cinq, c\'est déjà bien','Retires-en un pour changer.');draw();bar()};
+    const toggle=a=>{const k=nq(a.name);S.has(k)?S.delete(k):S.size<5?S.set(k,a):U.toast('Cinq, c\'est déjà bien','Retires-en un pour changer.');
+      /* la pochette touchée change d'état sur place : redessiner tout le mur ferait clignoter les images */
+      const b=wall.some(w=>nq(w.name)===k)&&[...q('#pqW').children].find(x=>nq(x.dataset.n)===k);if(b)b.setAttribute('aria-pressed',S.has(k));else draw();bar()};
     q('#pqA').oninput=()=>{const s=q('#pqA').value.trim(),me=++n;clearTimeout(t);if(s.length<2){q('#pqR').innerHTML='';return}
       t=setTimeout(async()=>{let r=null;try{r=(await dz('search/artist?limit=12&q='+encodeURIComponent(s))).data||[]}catch(e){}if(me!==n||!q('#pqR'))return;
         if(!r){const C=await CAT(),k=nq(s);r=[...new Set(C.map(a=>a.artist))].filter(x=>nq(x).includes(k)).slice(0,6).map(name=>({name}))}
