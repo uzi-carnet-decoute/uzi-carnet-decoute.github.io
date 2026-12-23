@@ -66,12 +66,13 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
   const b=e.target.closest&&e.target.closest('[data-clip]');if(!b)return;e.stopPropagation();
   const w=VUS.get(b.dataset.clip);if(!w)return;const{c,n}=w;
   const nom=[c.iv?c.s||'':c.c||n,c.iv?'Avec '+n:c.c?'Avec '+n+(c.g?', '+c.g:''):c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', ').replace(/, Avec /g,', avec '),t=`${X}<h2 class="hh">${esc(c.t)}</h2><p class="mup">${esc(nom)}</p>`;
+  const sg=U.bSig('clip',`${c.t}, ${c.c||n}${c.a?', '+c.a:''}`,dehors(c,n));
   /* rien ne se lance au premier toucher : sinon ça coupe le son en cours */
   U.sheet(ici(c)?`<div class="nt0 ecr">${t}
   <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${E(c.y)}?playsinline=1&rel=0" title="${esc(c.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <a class="b3" href="${dehors(c,n)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></div>`
+  <a class="b3" href="${dehors(c,n)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a>${sg}</div>`
   :`<div class="nt0 ecr">${t}${c.k?'':`<div class="yt vo">${vue(c)}</div>`}
   <p class="none">${ou(c)==='Apple Music'?'La lecture démarre dès l\'ouverture et coupe ce que tu écoutes.':`Ça s'ouvre dans ${ou(c)}.`}</p>
-  <div class="acts"><a class="b1" href="${esc(dehors(c,n))}" target="_blank" rel="noopener">${ou(c)==='Apple Music'?'Lancer sur':'Ouvrir'} ${ou(c)}</a><button type="button" class="b3" data-x>Pas maintenant</button></div></div>`,'paper');
+  <div class="acts"><a class="b1" href="${esc(dehors(c,n))}" target="_blank" rel="noopener">${ou(c)==='Apple Music'?'Lancer sur':'Ouvrir'} ${ou(c)}</a><button type="button" class="b3" data-x>Pas maintenant</button></div>${sg}</div>`,'paper');
 },true);
 })();

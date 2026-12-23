@@ -38,7 +38,7 @@ UZI.album=(a,o={})=>{
   <p class="ar">${U.names(m.artist).map(n=>`<button class="lk ink" data-a="${esc(n)}">${esc(n)}</button>`).join(' ')}</p><p class="inf">${[m.year,m.minutes?m.minutes+' min':'',m.genre].filter(Boolean).map(esc).join(', ')}${l?`<br>Écouté le ${U.fdate(l.date)}${(l.re||[]).map(r=>`<br>Réécouté le ${U.fdate(r.date)}${r.rating!=null?`, ${U.fr(r.rating)}/10`:''}`).join('')}`:q?'<br>Dans ta pile':''}</p>
   ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
   <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button><button class="b3" data-d="share">Partager</button>${loc?'<button class="b3" data-d="edit">Modifier</button><button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
-  ${U.mus(m,{c:'b3'})}</div><p class="err" role="alert"></p><div id="alC"></div><section class="tls" id="alT"></section></div>`,'paper');
+  ${U.mus(m,{c:'b3'})}</div><p class="err" role="alert"></p><div id="alC"></div><section class="tls" id="alT"></section>${U.bSig('album',m.title+', '+m.artist,m.apple||'')}</div>`,'paper');
   const T=v.querySelector('#alT'),lt=t=>{U.clipsAlbum(v.querySelector('#alC'),m,t,!!l,L.concat(Q),ART);T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${l&&l.fav_track&&U.nq(x)===U.nq(l.fav_track)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
     ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
   m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
@@ -94,7 +94,7 @@ UZI.artist=(n,y0=0)=>{
   <div id="aCl"></div>
   <section class="mq" id="aMq"></section>
   ${C.length?`<h3>Sur la même route</h3><div class="tr cx">${C.slice(0,30).map(c=>`<button data-a="${esc(c.n)}">${esc(c.n)}${c.t.length>1?` <b>${c.t.length}</b>`:''}</button>`).join('')}</div>`:''}
-  <div class="acts">${left.length&&U.mode!=='visite'?`<button class="b1" id="aGo">${left.length>1?'Tirer un de ses albums':'Écouter son album'}</button>`:''}${U.musA(n,id,{c:'b3'})}</div></div></div>`,'full artp');
+  <div class="acts">${left.length&&U.mode!=='visite'?`<button class="b1" id="aGo">${left.length>1?'Tirer un de ses albums':'Écouter son album'}</button>`:''}${U.musA(n,id,{c:'b3'})}</div>${U.bSig('artiste',n)}</div></div>`,'full artp');
   if(lead)U.palette(lead).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   /* ses albums et EP qui ne sont ni écoutés ni dans la pile */
   const S=adder(),M=v.querySelector('#aMq'),head='<h3>Pas encore dans ton carnet</h3>';let D=[],open=false;

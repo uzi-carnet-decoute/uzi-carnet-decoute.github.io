@@ -1,4 +1,4 @@
-/* UZI · confidentialité, mentions légales et compteur de visites */
+/* UZI · confidentialité, mentions légales, compteur de visites et « Signaler » */
 (()=>{
 const U=UZI,{ls}=U;
 const MAIL='';           // adresse de contact : à remplir, elle remplace alors la page publique ci-dessous
@@ -42,6 +42,36 @@ U.infos=()=>{
   const b=v.querySelector('#inC');if(b){const d=()=>{b.textContent=ls.get('uziNonCompte',0)===1?'Me compter à nouveau':'Ne pas me compter'};d();b.onclick=()=>{ls.get('uziNonCompte',0)===1?ls.del('uziNonCompte'):ls.set('uziNonCompte',1);d()}}
   return v;
 };
+/* ---------- signaler une erreur ----------
+   Un bouton [data-sig] dit de quoi on parle : data-sig = clip, artiste, album ou site ; data-de = le nom affiché ; data-ref = le lien ou le numéro pour s'y retrouver.
+   Premier carnet : le message part à Claude. Les autres : par mail si MAIL est rempli, sinon par la page de contact (publique) ou en le copiant */
+const RAISONS={
+  clip:['Ce n\'est pas le bon artiste','La vidéo ne marche pas','Le titre ou la date est faux','Autre chose'],
+  artiste:['Un album n\'est pas de lui','Il manque un album','Un clip ou une interview n\'a rien à faire là','Autre chose'],
+  album:['Une info est fausse','Mauvaise pochette ou mauvais lien','Les titres ne sont pas les bons','Autre chose'],
+  site:['Quelque chose ne marche pas','C\'est mal affiché','Une idée','Autre chose']};
+U.bSig=(quoi,de='',ref='',nom='Signaler une erreur')=>`<button type="button" class="lk sig" data-sig="${quoi}" data-de="${U.esc(de)}" data-ref="${U.esc(ref)}">${nom}</button>`;
+U.signale=(quoi,de,ref)=>{
+  const moi=U.mode==='origine',L=RAISONS[quoi]||RAISONS.site;
+  const v=U.sheet(`<div class="nt0 sgn">${X}<h2 class="hh">${quoi==='site'?'Dis-nous tout':'Qu\'est-ce qui<br>cloche ?'}</h2>${de?`<p class="mup">${U.esc(de)}</p>`:''}
+  <div class="sgr" role="group" aria-label="Le problème">${L.map(x=>`<button type="button" class="b3" aria-pressed="false">${x}</button>`).join('')}</div>
+  <label class="fl" for="sgT">Un détail ? (si tu veux)</label><textarea id="sgT" maxlength="600"></textarea>
+  ${moi||MAIL?'':'<p class="none">« Envoyer » ouvre la page de contact d\'UZI. Elle est publique et demande un compte GitHub : n\'y mets rien de personnel. Sinon, copie le message et donne-le à la personne qui t\'a montré UZI.</p>'}
+  <button type="button" class="b1 w" id="sgE">${moi?'Envoyer à Claude':'Envoyer'}</button>${moi?'':'<button type="button" class="b3 w" id="sgC">Copier le message</button>'}<p class="err" role="alert"></p></div>`,'paper');
+  const q=s=>v.querySelector(s),B=[...v.querySelectorAll('.sgr button')];let r='';
+  B.forEach(b=>b.onclick=()=>{r=b.textContent;B.forEach(x=>x.setAttribute('aria-pressed',x===b));q('.err').textContent=''});
+  /* jamais de nom, d'adresse ni de note : seulement ce qu'on signale et le type de téléphone */
+  const texte=()=>[`UZI, à corriger : ${r||'Autre chose'}`,de&&`Sur : ${de}`,ref&&`Repère : ${ref}`,q('#sgT').value.trim(),quoi==='site'?`Appareil : ${/iPhone|iPad/.test(navigator.userAgent)?'iPhone ou iPad':/Android/.test(navigator.userAgent)?'Android':'ordinateur'}`:''].filter(Boolean).join('\n');
+  const pret=()=>{if(r||q('#sgT').value.trim())return true;q('.err').textContent='Choisis ce qui cloche, ou écris-le.';return false};
+  const copie=async()=>{const ok=await U.copy(texte());if(ok){v.close();U.toast('Message copié',moi?'Colle-le dans notre conversation.':'Tu peux le coller où tu veux.')}else q('.err').textContent='La copie est bloquée ici.'};
+  q('#sgE').onclick=async()=>{if(!pret())return;const t=texte(),E=encodeURIComponent,titre=`À corriger : ${de||r||'UZI'}`.slice(0,100);
+    if(moi){if(navigator.share){try{await navigator.share({text:t});v.close();U.toast('Merci','C\'est parti.');return}catch(e){if(e&&e.name==='AbortError')return}}return copie()}
+    if(MAIL)location.href=`mailto:${MAIL}?subject=${E(titre)}&body=${E(t)}`;else window.open(`${PAGE}/new?title=${E(titre)}&body=${E(t)}`,'_blank','noopener');
+    v.close()};
+  const c=q('#sgC');if(c)c.onclick=()=>{if(pret())copie()};
+  return v;
+};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sig]');if(b){e.preventDefault();e.stopPropagation();U.signale(b.dataset.sig,b.dataset.de,b.dataset.ref)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-infos]');if(b){e.preventDefault();U.infos()}});
 /* lien direct : uzi-carnet-decoute.github.io/#infos */
 const lien=()=>{if(location.hash==='#infos'){history.replaceState(null,'',location.pathname+location.search);U.infos()}};
