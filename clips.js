@@ -36,7 +36,7 @@ const ici=c=>c.y&&!c.o;
 const ou=c=>c.k?'TikTok':c.y||!chezApple(c)?'YouTube':'Apple Music';
 const chezApple=c=>c.iv||ls.get('uziApp',U.mode==='origine'?'apple':'')==='apple';
 const dehors=(c,n)=>c.k?c.k:c.y?'https://www.youtube.com/watch?v='+E(c.y):chezApple(c)?c.u:'https://www.youtube.com/results?search_query='+E(`${c.c||n} ${c.t} clip officiel`);
-const sous=c=>[c.s||'',c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||''].filter(Boolean).join(', ')+(ici(c)?'':'<br>Sur '+ou(c));
+const sous=c=>[c.s||'',c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||''].filter(Boolean).join(', ').replace(/, Avec /g,', avec ')+(ici(c)?'':'<br>Sur '+ou(c));
 const vue=c=>c.k?'':`<img class="vi" src="${c.y?`https://i.ytimg.com/vi/${E(c.y)}/hqdefault.jpg`:esc(c.i)+'/480x480bb.jpg'}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 /* l'image officielle du clip ; si elle ne charge pas, la pochette de l'album ou ses couleurs restent dessous */
 const carte=(c,n,al)=>`<button type="button" class="clp" data-clip="${esc(cle(c))}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}${vue(c)}<i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${sous(c)}</small></button>`;
@@ -63,7 +63,7 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
   if(r){e.stopPropagation();r.outerHTML=r.dataset.reste.split(' ').map(k=>{const v=VUS.get(k);return v?carte(v.c,v.n):''}).join('');return}
   const b=e.target.closest&&e.target.closest('[data-clip]');if(!b)return;e.stopPropagation();
   const w=VUS.get(b.dataset.clip);if(!w)return;const{c,n}=w;
-  const nom=[c.iv?c.s||'':c.c||n,c.iv?'Avec '+n:c.c?'Avec '+n+(c.g?', '+c.g:''):c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', '),t=`${X}<h2 class="hh">${esc(c.t)}</h2><p class="mup">${esc(nom)}</p>`;
+  const nom=[c.iv?c.s||'':c.c||n,c.iv?'Avec '+n:c.c?'Avec '+n+(c.g?', '+c.g:''):c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', ').replace(/, Avec /g,', avec '),t=`${X}<h2 class="hh">${esc(c.t)}</h2><p class="mup">${esc(nom)}</p>`;
   /* rien ne se lance au premier toucher : sinon ça coupe le son en cours */
   U.sheet(ici(c)?`<div class="nt0 ecr">${t}
   <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${E(c.y)}?playsinline=1&rel=0" title="${esc(c.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>

@@ -1,4 +1,0 @@
-<!doctype html><meta charset=utf-8><pre id=o>...</pre><script>
-(async()=>{const l=(await(await fetch('oe.json?'+Date.now())).json()),R=[];let ko=0;
-for(let i=0;i<l.length;i+=6)R.push(...await Promise.all(l.slice(i,i+6).map(y=>fetch('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+y).then(async r=>{if(!r.ok)return y+'|'+r.status;const d=await r.json();return y+'|'+d.author_name+'|'+d.author_url.split('/').pop()+'|'+d.title}).catch(e=>{ko++;return y+'|bloqué'}))));
-o.textContent='FINI '+R.join('\n')})()</script>
