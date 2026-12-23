@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><pre id=o>...</pre><div id=z></div><script>
-const o=document.getElementById('o'),z=document.getElementById('z'),R=[];
-const un=(k,c)=>new Promise(ok=>{const f=document.createElement('iframe');f.width=320;f.height=200;f.allow='autoplay';f.referrerPolicy='strict-origin-when-cross-origin';
- f.src='https://www.youtube-nocookie.com/embed/'+c.y+'?enablejsapi=1&autoplay=1&mute=1&origin='+encodeURIComponent(location.origin);
- let t='',e='',s=[];const h=m=>{if(m.source!==f.contentWindow)return;let d;try{d=JSON.parse(m.data)}catch(_){return}if(d.event==='onError')e=d.info;const i=d.info||{};if(i.videoData&&i.videoData.title)t=i.videoData.title;if(i.playerState!=null)s.push(i.playerState);if(i.videoData&&i.videoData.errorCode)e=i.videoData.errorCode};
- addEventListener('message',h);const p=setInterval(()=>{f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*');if(e){fin()}},300);const fin=()=>{clearInterval(p);removeEventListener('message',h);f.remove();R.push([k,c.t,t,e||'ok',[...new Set(s)].join('')].join(' | '));ok()};setTimeout(()=>f.isConnected&&fin(),5000);z.append(f)});
-(async()=>{const d=await(await fetch('../data/clips.json?'+Date.now())).json(),l=Object.entries(d).flatMap(([k,v])=>v.map(c=>[k,c]));for(let i=0;i<l.length;i+=4)await Promise.all(l.slice(i,i+4).map(x=>un(...x)));o.textContent='FINI\n'+R.join('\n')})();
-</script>
