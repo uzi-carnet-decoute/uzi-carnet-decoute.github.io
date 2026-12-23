@@ -134,7 +134,9 @@ UZI.pick20=save=>{
       if(d.n!=null){const k=nq(d.n);return toggle(S.get(k)||wall.find(w=>nq(w.name)===k))}
       if(d.k!=null){const x=q('#pqR')._l[+d.k];n++;q('#pqA').value='';q('#pqR').innerHTML='';
         const k=nq(x.name),w=wall.find(w=>nq(w.name)===k),o=S.get(k),a={name:x.name,id:x.id,al:x.al||(w||{}).al};if(w)w.al=a.al;
-        if(o&&o.id!==x.id)S.delete(k);if(!S.has(k))toggle(a);draw();return}
+        if(o&&o.id!==x.id)S.delete(k);if(!S.has(k))toggle(a);draw();
+        /* touché avant que sa pochette n'arrive : elle se pose dès qu'elle est là */
+        if(!a.al&&x.id)visage(x.id).then(v=>{if(!v)return;a.al=v;if(w)w.al=v;if(q('#pqW'))draw()}).catch(()=>{});return}
       if(d.more!=null)return more();if(d.b!=null)return v.close();if(d.skip!=null)return end([],'mix',artists);if(d.go!=null&&S.size)return kind()};
     if(wall.length)draw();else more();bar();
   }
