@@ -29,7 +29,7 @@ $('fx').addEventListener('click',()=>go(back));
 
 let L=[],Q=[];
 U.data.then(d=>{L=d.L;Q=d.Q;$('vcS').textContent=`${L.length} album${L.length>1?'s':''} écouté${L.length>1?'s':''}`});
-addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){const s=n.at;if(s){Object.assign(pos,s.pos);if(s.ex&&U.exState)U.exState(s.ex)}if(n.tab){pos[n.tab]=0;if(n.tab!==cur)go(n.tab)}else if(s){if(s.cur!==cur)go(s.cur);U.data.then(()=>setTimeout(()=>scrollTo(0,s.pos[s.cur]||0),80))}if(n.artist)U.data.then(()=>setTimeout(()=>U.artist(n.artist),350));if(n.a)setTimeout(()=>U.toast(n.a,n.b),500)}});
+addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){const s=n.at;if(s){Object.assign(pos,s.pos);if(s.ex&&U.exState)U.exState(s.ex)}if(n.tab){pos[n.tab]=0;if(n.tab!==cur)go(n.tab);else for(const t of[0,80])setTimeout(()=>scrollTo(0,0),t)}else if(s){if(s.cur!==cur)go(s.cur);U.data.then(()=>setTimeout(()=>scrollTo(0,s.pos[s.cur]||0),80))}if(n.artist)U.data.then(()=>setTimeout(()=>U.artist(n.artist),350));if(n.a)setTimeout(()=>U.toast(n.a,n.b),500)}});
 
 /* ---------- noter une écoute ---------- */
 const words=n=>n>=9.5?'Classique':n>=8.5?'Excellent':n>=7?'Très bon':n>=5.5?'Pas mal':n>=4?'Moyen':n>=2?'Décevant':'Pas pour moi';
