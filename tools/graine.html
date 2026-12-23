@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff;font:16px sans-serif}canvas{display:block;position:absolute;left:0;top:0}</style><p id="p">départ</p>
+<script>const brut=window.fetch.bind(window)</script>
+<script src="../uzi.js?g=1"></script>
+<script>(async()=>{
+const J=f=>brut('../data/'+f+'.json?g='+Date.now()).then(r=>r.json()),[L,Q,F,ART]=await Promise.all(['albums','queue','feats','artists'].map(J)),U=UZI,nq=U.nq,all=[...L,...Q],G=new Map(),P=document.getElementById('p');
+localStorage.removeItem('uziDisco7');await U.graine();const V={};
+all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!G.has(k))G.set(k,{n,a:[]});G.get(k).a.push(a)}));
+const R={},E=[];let i=0;const N=[...G.values()];
+const un=async x=>{const s=[],k=nq(x.n);all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(y=>nq(y)===k))s.push(t)}));
+  const r=[],id=(Object.entries(ART).find(([y])=>nq(y)===k)||[])[1];const d=await U.missing(x.n,x.a,{sons:s,all,id,log:(a,w,i)=>{if(/pas sûr/.test(w))r.push([a.dz,a.title,a.year,i.lb,i.n,i.by.slice(0,4).join(', ')])}});if(r.length)V[k]=r;await new Promise(z=>setTimeout(z,1500));R[k]={t:Date.now(),x:s.length,o:[...new Set(x.a.map(a=>U.core(a.title)))],d,s:!!d.sure,...(r.length?{r:r.map(x=>x[0])}:{})}};
+for(const x of N){P.textContent=`${++i}/${N.length} ${x.n} erreurs:${E.length}`;try{await un(x)}catch(e){E.push(x)}}
+const E2=[];await new Promise(z=>setTimeout(z,30000*!!E.length));for(const x of E){try{await un(x)}catch(e){E2.push(x.n)}}
+const b=new TextEncoder().encode(JSON.stringify({R,V})),z=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+/* le fichier, dessiné en noir et blanc par carrés de 2 px : 3 couches de couleur, 1 bit chacune */
+const W=innerWidth>>1,H=innerHeight>>1,c=document.createElement('canvas');c.width=W*2;c.height=H*2;document.body.appendChild(c);const g=c.getContext('2d'),D=new Uint8Array(z.length+4);new DataView(D.buffer).setUint32(0,z.length);D.set(z,4);
+const bit=n=>n<D.length*8?D[n>>3]>>(7-(n&7))&1:0;for(let y=0,n=0;y<H;y++)for(let x=0;x<W;x++){const v=[bit(n++),bit(n++),bit(n++)].map(q=>q*255);g.fillStyle=`rgb(${v})`;g.fillRect(x*2,y*2,2,2)}
+document.title='FINI '+Object.keys(R).length+' octets '+z.length+'/'+(W*H*3>>3)+' ratés '+E2.join(', ');
+})()</script>

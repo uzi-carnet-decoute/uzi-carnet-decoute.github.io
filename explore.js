@@ -54,7 +54,7 @@ UZI.album=(a,o={})=>{
 };
 
 /* ses sons déjà présents chez les autres : un feat sur un album du carnet n'est pas un projet qui manque */
-const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(x=>nq(x)===k))s.push(t)}));return{sons:s,all}};
+const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(x=>nq(x)===k))s.push(t)}));return{sons:s,all,id:ART[n]||(Object.entries(ART).find(([x])=>nq(x)===k)||[])[1]}};
 
 /* ---------- « !! » : cet artiste a des projets à ajouter. Ça pulse tant qu'on n'a pas ouvert sa page ---------- */
 const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>arts.find(x=>nq(x.n)===nq(n));
