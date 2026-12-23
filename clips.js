@@ -19,11 +19,13 @@ function pomme(r,n){
   const moi=r.s||N.some(x=>nq(x)===k),g=[...(moi?N:[]),...(ft?U.names(ft):[])].filter((x,i,z)=>nq(x)!==k&&z.findIndex(y=>nq(y)===nq(x))===i);
   return{m:r.m,t:r.t.replace(FT,''),a,d:r.d,i:r.i,u:r.u,g:et(g),c:moi?'':r.n,f:r.f};
 }
+/* « chez Untel » d'un côté, « avec Untel » de l'autre : le même clip */
+const chez=(p,q)=>{const g=nq(q.g);return U.names(p.c).some(n=>g.includes(nq(n)))};
 /* Apple + YouTube, sans doublon. Le même clip des deux côtés : on garde YouTube (il se lit ici) avec la date d'Apple */
 function liste(n,v){
   const A=(v||[]).slice().sort((p,q)=>q.e-p.e).map(r=>pomme(r,n)).filter(c=>!c.c||!U.libre||U.libre(U.names(c.c)[0])),R=[];
   (T[nq(n)]||[]).forEach(c=>R.push({...c}));
-  A.forEach(c=>{const s=R.find(x=>!x.iv===!c.iv&&(c.iv?x.m===c.m||x.t===c.t&&x.a===c.a:nu(x.t)===nu(c.t)&&(!x.c===!c.c||!x.c)));
+  A.forEach(c=>{const s=R.find(x=>!x.iv===!c.iv&&(c.iv?x.m===c.m||x.t===c.t&&x.a===c.a:nu(x.t)===nu(c.t)&&(!x.c===!c.c||!x.c||chez(x,c))));
     if(!s)R.push(c);else if(!s.m){s.m=c.m;s.a=s.a||c.a;s.d=c.d;s.g=s.g||c.g}});
   R.forEach(c=>VUS.set(cle(c),{c,n}));
   const o=c=>c.d||(c.a?c.a+'-06':'0');return R.sort((p,q)=>o(q)<o(p)?-1:o(q)>o(p)?1:0);
