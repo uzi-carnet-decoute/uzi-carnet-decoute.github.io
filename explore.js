@@ -24,7 +24,7 @@ function adder(){
 const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splice(i,1)};
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){
-  index();U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
+  index();prevoir(1500);U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
   if(!built)return;const y=scrollY,n=shown;if(dec==null)epoques();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
 }
 
@@ -61,12 +61,16 @@ const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=
 function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(vk)])];U.live.set('uziVu',V);mark(n)}
 function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;const d=U.known(x.n,x.a,echo(x.n));
   document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{if(b.dataset.a!==x.n)return;const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(vk(a))))})}
-/* on ne cherche que pour les artistes à l'écran, un par un */
+/* d'abord les artistes à l'écran, puis d'avance ceux qu'on ne connaît pas encore : les « !! » sont là avant qu'on ouvre la page */
 let wait=[],busyA=false,ko=0;const tried=new Set();
 const eye='IntersectionObserver'in window?new IntersectionObserver(es=>{es.forEach(e=>{const n=e.target.dataset.a;if(e.isIntersecting){if(!wait.includes(n)&&!tried.has(n))wait.unshift(n)}else wait=wait.filter(x=>x!==n)});next()},{rootMargin:'120px'}):null;
-async function next(){if(busyA||ko>2||!navigator.onLine)return;const n=wait.shift();if(!n)return;const x=find(n);if(!x||(U.libre&&!U.libre(n)))return next();
-  busyA=true;tried.add(n);try{await U.missing(n,x.a,echo(n));ko=0;mark(n)}catch(e){ko++;tried.delete(n)}busyA=false;next()}
+async function next(){if(busyA||ko>2||!navigator.onLine)return;const n=wait.shift()||avance.shift();if(!n)return;const x=find(n);if(!x||tried.has(n)||(U.libre&&!U.libre(n)))return next();
+  busyA=true;tried.add(n);try{await U.missing(n,x.a,{...echo(n),lo:true});ko=0;mark(n)}catch(e){ko++;tried.delete(n)}busyA=false;next()}
 const watch=()=>{if(!eye)return;eye.disconnect();wait=[];document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{mark(b.dataset.a);eye.observe(b)})};
+
+let avance=[],tA;
+const prevoir=ms=>{clearTimeout(tA);tA=setTimeout(()=>{const c=navigator.connection;if(U.mode==='visite'||(c&&c.saveData))return;
+  avance=[...arts].sort((p,q)=>q.a.length-p.a.length).filter(x=>!tried.has(x.n)&&(!U.libre||U.libre(x.n))&&!U.known(x.n,x.a,echo(x.n))).slice(0,30).map(x=>x.n);next()},ms)};
 
 /* ---------- page artiste ---------- */
 UZI.artist=(n,y0=0)=>{
@@ -95,7 +99,11 @@ UZI.artist=(n,y0=0)=>{
   const rows=()=>{const u=D.filter(a=>a.up).length,R=D.slice(u),l=open||R.length<11?R:R.slice(0,8),vis=U.mode==='visite';
     M.innerHTML=(u?`<h3>Versions plus longues</h3><p class="none">${vis?'Dans ton propre carnet, tu peux prendre la version longue.':'Elles ont des sons que ta version n\'a pas.'}</p>${D.slice(0,u).map(line).join('')}`:'')
     +(R.length?head+`<p class="none">${vis?'Dans ton propre carnet, un + les met dans ta pile.':'Touche + pour les mettre dans ta pile.'}</p>${l.map((a,x)=>line(a,x+u)).join('')}${R.length>l.length?`<button type="button" class="lk ink" data-all>Voir les ${R.length-l.length} autres</button>`:''}`:u?'':head+`<p class="none">${mine.length?'Rien d\'autre à ajouter. Tu as déjà tous ses projets.':'Aucun projet trouvé à ce nom.'}</p>`)};
-  const look=()=>{M.innerHTML=head+'<p class="none">Je cherche ses autres projets…</p>';U.missing(n,mine,{...echo(n),tick:(a,b)=>{const p=b>8&&M.querySelector('.none');if(p)p.textContent=`Je vérifie ses projets, son par son… ${a} sur ${b}`}}).then(d=>{D=d;seen(n,d);rows()}).catch(()=>{M.innerHTML=head+'<p class="none">Je n\'arrive pas à les chercher. Vérifie ta connexion.</p><button type="button" class="b3" data-re>Réessayer</button>'})};
+  const look=()=>{const o=U.known(n,mine,echo(n));
+    if(o){D=o;seen(n,o);rows();if(!o.vieux)return;
+      /* la réponse date : elle reste affichée, et ne change que si rien n'a été touché entre-temps */
+      return U.missing(n,mine,echo(n)).then(d=>{if(S.got.size||!v.isConnected||JSON.stringify(d)===JSON.stringify(D))return;D=d;seen(n,d);rows()}).catch(()=>{})}
+    M.innerHTML=head+'<p class="none">Je cherche ses autres projets…</p>';U.missing(n,mine,{...echo(n),tick:(a,b)=>{const p=b>8&&M.querySelector('.none');if(p)p.textContent=`Je vérifie ses projets, son par son… ${a} sur ${b}`}}).then(d=>{D=d;seen(n,d);rows()}).catch(()=>{M.innerHTML=head+'<p class="none">Je n\'arrive pas à les chercher. Vérifie ta connexion.</p><button type="button" class="b3" data-re>Réessayer</button>'})};
   look();
   v.addEventListener('click',e=>{const t=e.target.closest('button[data-t]'),A=e.target.closest('[data-a]'),b=e.target.closest('#aMq button');
     if(b){const d=b.dataset;if(d.re!=null)look();if(d.all!=null){open=true;rows()}if(d.o!=null){const a=D[+d.o];U.album(a,{swap:short(a),add:()=>{if(!S.got.has(KA(a)))tog(a);rows()}})}
@@ -193,7 +201,7 @@ function build(){
 function index(){const s=new Set();all=[...L,...Q].filter(a=>{const k=nq(a.title+'|'+a.artist);if(s.has(k))return false;s.add(k);return true});
   const m=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!m.has(k))m.set(k,{n,a:[],ok:0});const x=m.get(k);x.a.push(a);if(heard(a))x.ok++}));arts=[...m.values()].sort((p,q)=>nq(p.n).localeCompare(nq(q.n),'fr')||p.n.localeCompare(q.n,'fr'))}
 /* L et Q sont les mêmes listes que dans les autres pages : un ajout se voit partout */
-const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index()});
+const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index();U.graine().then(()=>{if(built)watch();prevoir(2500)})});
 /* où on en est dans la liste, pour y revenir après un rechargement */
 UZI.exState=s=>{if(!s)return{view,dec,sort,q:$('exQ').value,shown};view=s.view;dec=s.dec;sort=s.sort;$('exQ').value=s.q||'';back0=s.shown||0};
 let back0=0;

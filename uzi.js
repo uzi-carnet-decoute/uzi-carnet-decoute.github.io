@@ -142,12 +142,12 @@ const core=t=>num(nq(String(t||'').replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]
 const twin=(a,b)=>num(nq(a.title))===num(nq(b.title))&&names(a.artist).some(x=>names(b.artist).some(y=>nq(x)===nq(y)));
 /* known : ses albums déjà dans le carnet ; entre homonymes, ils disent lequel est le bon */
 /* tout : garder aussi les éditions qui portent le même titre */
-async function disco(name,found=[],known=[],tout=false){
+async function disco(name,found=[],known=[],tout=false,lo=false){
   let vu=false;
-  try{const d=await dz(`search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
-      O=await Promise.all(H.map(x=>dz(`artist/${x.id}/albums?limit=100&output=jsonp`).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];vu=O.every(Boolean);
+  try{const d=await dz(`search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`,0,lo),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
+      O=await Promise.all(H.map(x=>dz(`artist/${x.id}/albums?limit=100&output=jsonp`,0,lo).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];vu=O.every(Boolean);
     if(best){const{x,l}=best;let r=(tout?x=>x:uniq)((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));/* un « EP » d'un seul son est un single */
-      const S=await Promise.all(r.map(a=>a.ep?inside(a.dz).then(real).catch(()=>true):true));r=r.filter((a,i)=>S[i]);if(r.length){r.sure=best.k>0;return r}}}catch(e){}
+      const S=await Promise.all(r.map(a=>a.ep?inside(a.dz,lo).then(real).catch(()=>true):true));r=r.filter((a,i)=>S[i]);if(r.length){r.sure=best.k>0;return r}}}catch(e){}
   const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
   const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
   const R=L.sort((p,q)=>q.length-p.length)[0]||[];R.vide=vu&&!R.length;return R;
@@ -157,17 +157,25 @@ async function disco(name,found=[],known=[],tout=false){
    On retire : moins de trois vrais sons, les projets où il n'est qu'invité, et ce dont les sons sont déjà dans le carnet. */
 const VER='feat|ft|avec|with|prod|remix|mix|edit|version|instrumental|acapella|a cappella|sped|speed|slowed|reverb|screwed|chopped|remaster(?:ed|isé)?|explicit|bonus|live|c&s|extended|radio';
 const son=t=>{const x=String(t||'').replace(/f\*+k/ig,'fuck').replace(/s\*+t/ig,'shit').replace(/b\*+h/ig,'bitch').replace(/n\*+a/ig,'nigga'),y=x.replace(new RegExp('\\s*[([](?:[^)\\]]*[\\s.&])?(?:'+VER+')(?=[\\s.)\\]:&])[^)\\]]*[)\\]]','ig'),'').replace(new RegExp('\\s+-\\s+[^-]*\\b(?:'+VER+')\\b[^-]*$','i'),'');return num(nq(y)||nq(x)).replace(/ /g,'')};
-let gate=Promise.resolve();
-const calm=()=>{const g=gate;gate=g.then(()=>new Promise(r=>setTimeout(r,125)));return g};
-const dz=(p,n=0)=>calm().then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1));throw new Error('deezer')}return d});
+/* deux files : la page ouverte passe toujours devant la vérification d'avance (lo) */
+const F1=[],F2=[];let occ=false;
+const pomp=()=>{if(occ)return;const r=F1.shift()||F2.shift();if(!r)return;occ=true;r();setTimeout(()=>{occ=false;pomp()},125)};
+const calm=lo=>new Promise(r=>{(lo?F2:F1).push(r);pomp()});
+const dz=(p,n=0,lo=false)=>calm(lo).then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1,lo));throw new Error('deezer')}return d});
 const Tk=new Map();
-function inside(id){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
+function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco6',memo=()=>ls.get(DK,{});ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');
+const WEEK=6048e5,DK='uziDisco6',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
-/* réponse déjà connue, ou null */
-function known(name,mine,o={}){const c=memo()[nq(name)],has=new Set(mine.map(a=>core(a.title)));if(!c||Date.now()-c.t>WEEK||c.x!==(o.sons||[]).length||c.o.some(x=>!has.has(x)))return null;const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;return d}
+/* réponses préparées d'avance pour les artistes du premier carnet : { artiste : {t,x,o,d,s} } */
+const graine=()=>net('data/manque.json').then(r=>r.ok?r.json():{}).then(g=>{GR=g||{}}).catch(()=>{});
+/* réponse déjà connue, ou null. Une réponse qui date s'affiche quand même (vieux) : on la revérifie derrière */
+function known(name,mine,o={}){
+  const has=new Set(mine.map(a=>core(a.title))),k=nq(name),tout=x=>x.o.every(c=>has.has(c));let c=memo()[k],g=0;
+  if(!c){c=GR[k];g=1;if(!c||(mode==='mien'&&!tout(c)))return null}
+  const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
+  d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return d}
 /* un son déjà entendu, même écrit un peu autrement */
 const got=(S,x)=>{if(S.has(x))return true;if(x.length<6)return false;for(const y of S){const[a,b]=x.length<y.length?[x,y]:[y,x];if(a.length>=6&&a.length>=b.length*.7&&b.startsWith(a)&&!/^\d/.test(b.slice(a.length)))return true}return false};
 const cov=(t,S)=>t.length?t.filter(x=>got(S,x)).length/t.length:0;
@@ -182,13 +190,13 @@ async function yours(a,V){
 }
 /* Résultat : ses projets absents (la version la plus complète) ; up = version longue d'un album que tu as déjà ; plus = nombre de sons que tu n'as pas */
 async function missing(name,mine,o={}){
-  const old=known(name,mine,o);if(old&&!o.log)return old;
-  const log=o.log||(()=>{}),l=await disco(name,mine,mine,true);if(!l.length&&mine.length&&!l.vide)throw new Error('réseau');
+  const old=known(name,mine,o);if(old&&!old.vieux&&!o.log)return old;
+  const log=o.log||(()=>{}),l=await disco(name,mine,mine,true,o.lo);if(!l.length&&mine.length&&!l.vide)throw new Error('réseau');
   const has=new Set(mine.map(a=>core(a.title))),k=nq(name);let D=[],ok=true;
   if(l.length&&!l[0].dz){const m=new Map();l.forEach(a=>{const c=core(a.title);if(!has.has(c)&&!m.has(c))m.set(c,a)});D=[...m.values()]}
   else if(l.length){
     let z=0;const Z=l.length+mine.length,tick=p=>p.finally(()=>o.tick&&o.tick(++z,Z));
-    let C=(await Promise.all(l.map(a=>tick(inside(a.dz).then(i=>({a,i,c:core(a.title)}),()=>{ok=false;return null}))))).filter(Boolean);
+    let C=(await Promise.all(l.map(a=>tick(inside(a.dz,o.lo).then(i=>({a,i,c:core(a.title)}),()=>{ok=false;return null}))))).filter(Boolean);
     if(!C.length)throw new Error('réseau');
     const own=await Promise.all(mine.map(a=>tick(yours(a,C.filter(x=>x.c===core(a.title))).catch(()=>{ok=false;return{t:[],min:0}}).then(y=>({a,...y,s:new Set(y.t)})))));
     const seen=new Set([...own.flatMap(x=>x.t),...(o.sons||[]).map(son)]),no=(x,w)=>{log(x.a,w,x.i);return false},fresh=(x,S)=>x.i.t.filter(t=>!got(S,t));
@@ -336,7 +344,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
