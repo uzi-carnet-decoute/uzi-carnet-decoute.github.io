@@ -36,7 +36,8 @@
 "ben plg":[
 {"y":"5uZVcnjBxq4","t":"Ton Âme"},
 {"y":"yi2sZnkyU6w","t":"Minimum"},
-{"y":"JqlGtYL8cmU","t":"PAS CERTIFIÉ","c":"CYRILmp4"}],
+{"y":"JqlGtYL8cmU","t":"PAS CERTIFIÉ","c":"CYRILmp4"},
+{"y":"EvVc2SWE-Sk","t":"Paraît que les miracles n'existent pas"}],
 "caballero":[
 {"y":"hJzgtMkolj8","t":"Tchernobyl","g":"JeanJass et Kaaris"},
 {"y":"rv5PLylcqjg","t":"Rose Orangé"},
@@ -48,11 +49,19 @@
 {"y":"hJzgtMkolj8","t":"Tchernobyl","g":"Caballero et Kaaris"},
 {"y":"zJPhYfSev8E","t":"Pas souvent","c":"rob"}],
 "mairo":[
-{"y":"YbNVtFrnrGs","t":"Nonante-Huit","c":"DI-MEH"}],
+{"y":"YbNVtFrnrGs","t":"Nonante-Huit","c":"DI-MEH"},
+{"y":"STnnHjXvsGY","t":"paramount"},
+{"y":"eTm7tZy5pM4","t":"dope","g":"Hopital"},
+{"y":"PVrHw5c35zU","t":"Catenaccio","g":"H JeuneCrack"},
+{"y":"X4UCLRi7o1g","t":"SECOND SOUFFLE","g":"neophron"}],
 "jungle jack":[
 {"y":"lCMPwfIR8jc","t":"Champagne Violet","g":"JeanJass"},
 {"y":"QhSyLyzYiBs","t":"Châteldon","g":"JeanJass"},
-{"y":"GPaVMdPcdVk","t":"Son Calme","c":"robdbloc"}],
+{"y":"GPaVMdPcdVk","t":"Son Calme","c":"robdbloc"},
+{"y":"6BBJNn8MfR8","t":"PUNK RECORDS","g":"Hologram Lo'"},
+{"y":"gJLPecdMLAA","t":"L'ÉCOLE DE L'EST","g":"Hologram Lo'"},
+{"y":"MOOXiae7ZBA","t":"VEGAPUNK"},
+{"y":"WHnfsFMWeJA","t":"JUNGLE PACK"}],
 "disiz":[
 {"y":"iNxGWllVN9Q","t":"try try try","g":"Kid Cudi"},
 {"y":"bbJhu00Ekuk","t":"amsterdam"},
@@ -68,7 +77,11 @@
 "la feve":[
 {"y":"5Fj-VIslrFc","t":"Ingé son","c":"Kekra","g":"Alpha Wann"},
 {"y":"JLmo5FfscCk","t":"TROPHÉE","c":"TARIK AZZOUZ"},
-{"y":"h3yLG723cLg","t":"COMME MOI","c":"Skefre"}],
+{"y":"h3yLG723cLg","t":"COMME MOI","c":"Skefre"},
+{"y":"Lz4pu2MLYeE","t":"2026"},
+{"y":"59rzbrsPE6U","t":"LOYAL"},
+{"y":"mvgWWSQ5kKQ","t":"RS CARBON","g":"1PLIKÉ140"},
+{"y":"rdBwnJ2eY4o","t":"Finis Les"}],
 "sch":[
 {"y":"X6bXkv7Opg4","t":"Baden Baden","g":"GIMS"},
 {"y":"vYH67L1x5qk","t":"Ça ira"},
@@ -78,7 +91,11 @@
 {"y":"umhA_HhwN6c","t":"LIF"}],
 "laylow":[
 {"y":"uySt9siZ_5w","t":"Démons","c":"Joanna"},
-{"y":"WxNQaLv9vsk","t":"À La Vie À La Mort","c":"Aladin 135"}],
+{"y":"WxNQaLv9vsk","t":"À La Vie À La Mort","c":"Aladin 135"},
+{"y":"Ta-3VizBGtQ","t":"TRINITYVILLE"},
+{"y":"b3LdIMB7RnI","t":"POIZON"},
+{"y":"MwAHtDqT4lM","t":"MALADRESSE"},
+{"y":"a9zPVsdeIaM","t":"10'"}],
 "luv resval":[
 {"y":"fmttOmYMm6Q","t":"Tout s'en va"},
 {"y":"MM4ORLs05YA","t":"Cette fille"},
@@ -123,5 +140,149 @@
 {"y":"ogw3wdonGjY","t":"NEYMAR JR","g":"SDM"},
 {"y":"ZQGAFVSIxGw","t":"PARFUM"},
 {"y":"PpApvrTM9bg","t":"FUM22 NOCIVE"},
-{"y":"tRScW2IGPXo","t":"4RM / CALIFORNIA"}]
+{"y":"tRScW2IGPXo","t":"4RM / CALIFORNIA"}],
+"ashe 22":[
+{"y":"XdkEkbviqHk","t":"DÉGRADÉ","g":"Freeze Corleone"}],
+"freeze corleone":[
+{"y":"NREvaS5qzyE","t":"Cartier","g":"Ashe 22"},
+{"y":"XdkEkbviqHk","t":"DÉGRADÉ","c":"ASHE 22"}],
+"b b jacques":[
+{"y":"ld6nA5OjWcQ","t":"BLACKBIRD"},
+{"y":"azkmdBw_Pxo","t":"Mirage"}],
+"bu hi":[
+{"y":"0lomEjl6qW4","t":"What we doing ?! / Qu'est-ce qu'on fait ?!","g":"Quavo"},
+{"y":"jV_wQkU2hKk","t":"Parachute"},
+{"y":"UVb0j3fbL_Q","t":"Batman"},
+{"y":"wrOknv2CJc8","t":"IMMORTELS"},
+{"y":"Xs3DT7diEvU","t":"Majeur"},
+{"y":"dMWPDz4aAAM","t":"AFTERPARTY"},
+{"y":"gXOnr0yaVz4","t":"Pocket"}],
+"baby neelou":[
+{"y":"Ls8SOBUvRZ4","t":"EUROSTAR"},
+{"y":"flhV0wTh7z4","t":"ROCKY & NAST","g":"Prince Waly"}],
+"beendo z":[
+{"y":"QCR5025Mk_U","t":"MENTALITÉ","g":"AMK"},
+{"y":"tHTg9JM8eHI","t":"Crypto"},
+{"y":"DKDl3J3eed4","t":"QUITTER LA PARTIE"},
+{"y":"lZnWusciZo8","t":"POTO"},
+{"y":"HuLmNO6RRG8","t":"Monopole","g":"La TTVLM"},
+{"y":"JW70i8Jshis","t":"PERFORMANCE","g":"Mig"}],
+"dakeez":[
+{"y":"HqQvKKfi0d4","t":"100K"},
+{"y":"jhnL7OoVFIQ","t":"Feelings"},
+{"y":"_XTo-LsHSDI","t":"Purple Way"},
+{"y":"qNxQ3DAPn24","t":"Prouve-moi","g":"Yewesky"},
+{"y":"thx4wM_w99Q","t":"J'OUBLIERAI"},
+{"y":"DXYsl60GTQA","t":"AMOUR & SACRIFICE PART.II"}],
+"darryl zeuja":[
+{"y":"OySji_OGxbE","t":"Z"},
+{"y":"UvwtDyRMCmE","t":"ZDAR"}],
+"houdi":[
+{"y":"VgXayQ08lM8","t":"MONACO"},
+{"y":"Hplmb1uoS74","t":"BELLE CHANSON"},
+{"y":"vAJuWVF6wZY","t":"RAP CONSCIENT"},
+{"y":"9N7_Qt0R-NU","t":"SUNSEX"},
+{"y":"DDhHPOaRmM0","t":"DIAMOND"},
+{"y":"sNhZGZNjOA4","t":"MÉDICALE"},
+{"y":"TqlN4iv3yog","t":"AILLEURS"},
+{"y":"5rtou-Ves2Q","t":"BRUME","g":"Stony Stone"}],
+"stony stone":[
+{"y":"5rtou-Ves2Q","t":"BRUME","c":"HOUDI"},
+{"y":"4HQogZDhotw","t":"Aquamoto","g":"Legendes Industries"}],
+"hologram lo":[
+{"y":"6BBJNn8MfR8","t":"PUNK RECORDS","g":"Jungle Jack"},
+{"y":"gJLPecdMLAA","t":"L'ÉCOLE DE L'EST","g":"Jungle Jack"},
+{"y":"U8-mwFYlcGA","t":"tarif groupé","g":"Huntrill et Tedax Max"},
+{"y":"rU82POjeqxg","t":"Le Jour De La Signature","g":"Huntrill"}],
+"huntrill":[
+{"y":"U8-mwFYlcGA","t":"tarif groupé","g":"Hologram Lo' et Tedax Max"},
+{"y":"rU82POjeqxg","t":"Le Jour De La Signature","g":"Hologram Lo'"}],
+"jamso":[
+{"y":"DW2vT-53o_0","t":"OVERDOSE","g":"Kosei"},
+{"y":"k8xqhsIe2RE","t":"CANAÏ","g":"Kosei"}],
+"kosei":[
+{"y":"DW2vT-53o_0","t":"OVERDOSE","g":"Jamso"},
+{"y":"k8xqhsIe2RE","t":"CANAÏ","g":"Jamso"}],
+"jeune lion":[
+{"y":"S4OJxZL5dMw","t":"DIEU"},
+{"y":"jO3CWETkYGA","t":"SOUL"}],
+"jeune morty":[
+{"y":"tz7w0EeQuhg","t":"Univers"},
+{"y":"ZVpmQFUezRc","t":"VIBRE","c":"Lyele"}],
+"lyele":[
+{"y":"ZVpmQFUezRc","t":"VIBRE","g":"Jeune Morty"}],
+"keeqaid":[
+{"y":"8c_HF-Yfb48","t":"Massa"},
+{"y":"BE5yGSzs7Js","t":"Remix"}],
+"khali":[
+{"y":"Hra3x9wprZw","t":"LE MONDE EST À TOI"},
+{"y":"QobF8-bUXhY","t":"FREE"},
+{"y":"gYSQMertR3c","t":"BOTTEGA"}],
+"la rumeur":[
+{"y":"2T3cEEWkm2Y","t":"Nord Sud Est Ouest","c":"Ekoué"},
+{"y":"pcEOAo2meT4","t":"Sous les pavés la rage","c":"Ekoué"}],
+"la rvfleuze":[
+{"y":"XVfy95GcG1M","t":"ATL","g":"Gazo","c":"La Mano 1.9"},
+{"y":"jdyAA9WoMAA","t":"Draymond Green","c":"Shippeur"},
+{"y":"hmfpEAEvLR0","t":"RASTA","c":"HIMRA"}],
+"le seize":[
+{"y":"Fmc8TinjUmM","t":"Merlin"},
+{"y":"6vhx3v4JPg4","t":"Scaphandre (OANNES)"},
+{"y":"mV0kwlNLxmA","t":"Road music (1976)"}],
+"lesram":[
+{"y":"_Qb2rTemOqw","t":"Rotation","g":"Alpha Wann"}],
+"hopital":[
+{"y":"eTm7tZy5pM4","t":"dope","g":"Mairo"}],
+"neophron":[
+{"y":"X4UCLRi7o1g","t":"SECOND SOUFFLE","g":"Mairo"}],
+"mig":[
+{"y":"u0R7yOewyWs","t":"Nurmagomedov"},
+{"y":"yI9M-3Jp5KA","t":"Waze","g":"Timal"},
+{"y":"dTRqvsNSBHs","t":"La ligne"},
+{"y":"Hiteru6_kcQ","t":"Tous les jours","g":"Naza"},
+{"y":"JKXYAWruyQo","t":"Elle 2.0"}],
+"oboy":[
+{"y":"m7PWcYws8Ds","t":"Mélodie"},
+{"y":"lEfkziQSmZI","t":"Cabeza"}],
+"gapman":[
+{"y":"1LNjelC0IEk","t":"21","g":"8ruki"},
+{"y":"idE63SpUo2M","t":"B.A.B"},
+{"y":"x7fkHp13taQ","t":"Step","g":"Ashe 22"},
+{"y":"_Wz7zjkZ6IM","t":"CREW","g":"Binks Beatz"},
+{"y":"-6kHYA1iJ7o","t":"Piège"},
+{"y":"AwFmXVhSO3I","t":"Bosseur2nuit (version longue)"}],
+"william":[
+{"y":"Y-DFtWz1ZB4","t":"CROCO"},
+{"y":"ohjULSBGbSg","t":"HAUSSMANN"}],
+"tonytoxik":[
+{"y":"M-ke5Vs7Wp8","t":"J'pue l'RAP","g":"Nodja"},
+{"y":"9lj-XGXziiA","t":"Ça paraît pas","g":"Nodja et Biyiway"}],
+"dafliky":[
+{"y":"DXtmhmuUi1Y","t":"1311"},
+{"y":"sJHOix34Ggs","t":"POWER"},
+{"y":"i23UOdYCBsQ","t":"EXTERIEUR"},
+{"y":"TNrS_issa2M","t":"Young Thug","c":"Zequin"}],
+"oglounis":[
+{"y":"X2TasPAh9LI","t":"IMAGINE LE PRIX + DE NÎMES","g":"Johnny Ola"}],
+"johnny ola":[
+{"y":"X2TasPAh9LI","t":"IMAGINE LE PRIX + DE NÎMES","g":"OgLounis"}],
+"slimka":[
+{"y":"ojUub2p-bhg","t":"HEADSHOT"},
+{"y":"4R2OySA73rQ","t":"Uber x Black","c":"DI-MEH"}],
+"robdbloc":[
+{"y":"KfIpMZpZXOk","t":"Rien ne change"},
+{"y":"sYQybZ8LdEA","t":"Faux Départs"},
+{"y":"F1uB-FBq8qQ","t":"pourquoi"},
+{"y":"oMUY0mKXTvs","t":"Long Beach","g":"EDGE"},
+{"y":"m79mAPFp30g","t":"Thoiry"},
+{"y":"LmTWSFzwHFs","t":"Movie"},
+{"y":"eR0btjDZx5I","t":"Grove Street"},
+{"y":"GPaVMdPcdVk","t":"Son Calme","g":"Jungle Jack"},
+{"y":"zJPhYfSev8E","t":"Pas souvent","g":"JeanJass"}],
+"la kadrilla":[
+{"y":"U-Hojhi6xII","t":"Mal de crâne"},
+{"y":"v71MLFNaMRk","t":"VERNIS"},
+{"y":"yypun6pBCw4","t":"10 RONI","g":"Criminls"},
+{"y":"cfVZFV1kHJg","t":"A3","c":"3ARBI"},
+{"y":"dakdA0H52GQ","t":"SIM","c":"RAS"}]
 }
