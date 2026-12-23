@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden}iframe{border:0;width:390px;height:480px;transform:scale(1.5);transform-origin:0 0}#e{position:absolute;top:760px}</style><iframe id=f></iframe><p id=e></p>
+<script>localStorage.setItem('uziMode','"visite"');localStorage.setItem('uziGuide','1');f.src='../?cap=1';
+setInterval(()=>{const d=f.contentDocument,s=d&&d.getElementById('neuS');if(!s||s.hidden)return;
+const st=d.getElementById('zz')||Object.assign(d.createElement('style'),{id:'zz'});st.textContent='nav,.tabs,header.top,.bulb{display:none!important}.neu [data-clip]{display:none!important}';d.head.append(st);
+s.scrollIntoView();document.getElementById('e').textContent='PRET '+s.innerText.replace(/\n+/g,' / ')},1500)</script>
