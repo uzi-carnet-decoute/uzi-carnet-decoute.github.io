@@ -1,7 +1,7 @@
 /* UZI · confidentialité, mentions légales, compteur de visites et « Signaler » */
 (()=>{
 const U=UZI,{ls}=U;
-const MAIL='';           // adresse de contact : à remplir, elle remplace alors la page publique ci-dessous
+const MAIL='carnetdecoute.app@gmail.com'; // adresse de contact. Vide : la page publique ci-dessous prend le relais
 const COMPTE='';         // code GoatCounter (le « xxx » de xxx.goatcounter.com). Vide : rien n'est compté
 const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/issues',MAJ='23 décembre 2026';
 
