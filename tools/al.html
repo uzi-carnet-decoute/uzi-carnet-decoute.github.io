@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><pre id=o></pre><script>
-const J=(u,c='callback')=>new Promise(r=>{const n='c'+Math.random().toString(36).slice(2),s=document.createElement('script');window[n]=d=>{r(d);s.remove()};s.onerror=()=>r(null);s.src=u+(u.includes('?')?'&':'?')+c+'='+n;document.head.append(s);setTimeout(()=>r(null),9000)});
-const W=t=>new Promise(r=>setTimeout(r,t)),R=[15342915,222706202,828342261,78889722,880533852,653560681,428322227,259449612,162626092,1121820152,1003754];
-(async()=>{const o=[];for(const i of R){const a=await J('https://api.deezer.com/album/'+i+'?output=jsonp');if(!a||a.error){o.push(i+' ERR');continue}
-let ap='';for(const q of ['lookup?country=fr&upc='+a.upc,'search?country=fr&entity=album&limit=8&term='+encodeURIComponent(a.artist.name+' '+a.title)]){const z=await J('https://itunes.apple.com/'+q);await W(700);ap+=' || '+((z&&z.results)||[]).filter(x=>x.collectionName).map(x=>[x.collectionId,x.collectionName,x.artistName,x.artistId,x.trackCount,x.releaseDate.slice(0,10),x.artworkUrl100].join('~')).join(' ; ')}
-o.push([i,a.title,a.artist.name,a.artist.id,(a.contributors||[]).map(c=>c.name+'#'+c.id).join(','),a.release_date,a.nb_tracks,a.duration,a.label,a.record_type,a.cover_xl].join(' | ')+'\n   T: '+a.tracks.data.map(t=>t.title+' ['+t.artist.name+']').join(' / ')+'\n   A:'+ap)}
-document.getElementById('o').textContent=o.join('\n\n')+'\nFINI'})()</script>
