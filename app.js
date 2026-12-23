@@ -32,7 +32,7 @@ U.data.then(d=>{L=d.L;Q=d.Q;$('vcS').textContent=`${L.length} album${L.length>1?
 addEventListener('load',()=>{let n=null;try{n=JSON.parse(sessionStorage.getItem('uziNext'));sessionStorage.removeItem('uziNext')}catch(e){}if(n){const s=n.at;if(s){Object.assign(pos,s.pos);if(s.ex&&U.exState)U.exState(s.ex)}if(n.tab){pos[n.tab]=0;if(n.tab!==cur)go(n.tab)}else if(s){if(s.cur!==cur)go(s.cur);U.data.then(()=>setTimeout(()=>scrollTo(0,s.pos[s.cur]||0),80))}if(n.artist)U.data.then(()=>setTimeout(()=>U.artist(n.artist),350));if(n.a)setTimeout(()=>U.toast(n.a,n.b),500)}});
 
 /* ---------- noter une écoute ---------- */
-const words=n=>n>=9.5?'Classique':n>=8.5?'Énorme':n>=7?'Lourd':n>=5.5?'Pas mal':n>=4?'Moyen':n>=2?'Bof':'Pas pour moi';
+const words=n=>n>=9.5?'Classique':n>=8.5?'Énorme':n>=7?'Très bon':n>=5.5?'Pas mal':n>=4?'Moyen':n>=2?'Bof':'Pas pour moi';
 /* o : {edit:true} corrige une fiche locale ; {fromB,note,fav_track,tracks} vient de la bulle */
 UZI.note=(a,o={})=>{
   if(U.mode==='visite')return U.invite();
@@ -46,7 +46,7 @@ UZI.note=(a,o={})=>{
   <div class="nh">${img(a,300)}<div><h2>${esc(a.title)}</h2><p>${esc(a.artist)}${re?`<br><b>Déjà écouté le ${U.fdate(old.date)}</b>`:''}</p></div></div>
   <div class="nv"><output id="nO"></output><span id="nW"></span></div>
   <input id="nR" type="range" min="0" max="10" step="0.5" value="${d.rating==null?5:d.rating}" aria-label="Ma note sur 10">
-  <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Sans note</label>
+  <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Je ne le note pas</label>
   <label class="fl" for="nF">Mon préféré</label><input id="nF" type="text" value="${esc(d.fav_track)}" placeholder="Le son qui t'a marqué" autocomplete="off"><div class="tr" id="nT"></div>
   <label class="fl" for="nA">Mon avis</label><textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea>
   <label class="fl" for="nD">Écouté le</label><input id="nD" type="date" max="${dkey()}" value="${esc(d.date||jour)}">
