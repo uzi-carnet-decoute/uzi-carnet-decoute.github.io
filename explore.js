@@ -40,6 +40,7 @@ UZI.album=(a,o={})=>{
   const T=v.querySelector('#alT'),lt=t=>{T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${l&&l.fav_track&&U.nq(x)===U.nq(l.fav_track)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
     ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
   m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
+  if(!m.apple&&U.findable(m)&&navigator.onLine)U.details(m).then(d=>{if(!d.apple)return;m.apple=d.apple;U.musMaj(v.querySelector('.acts [data-mus]'),m)}).catch(()=>{});
   U.palette(m).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   let sure=0;v.addEventListener('click',e=>{const A=e.target.closest('[data-a]');if(A){v.close();return U.artist(A.dataset.a)}const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
     try{

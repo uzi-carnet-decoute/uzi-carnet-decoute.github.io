@@ -177,7 +177,7 @@ const graine=()=>Promise.all([getJ('data/manque.json',{}),getJ('data/identite.js
    data/identite.json : les réponses données à la main { artiste : { id, ok:[titres], non:[titres] } } */
 const ap=async p=>{const d=await within(itunes(p),9000);if(!d||!d.results)throw new Error('réseau');return d.results};
 async function homonymes(name){const k=nq(name);return(await ap(`search?country=fr&media=music&entity=musicArtist&limit=50&term=${encodeURIComponent(name)}`)).filter(r=>nq(r.artistName)===k).map(r=>r.artistId)}
-const page=async id=>{const l=(await ap(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.wrapperType==='collection');return{id,ids:new Set(l.map(r=>String(r.collectionId))),t:[...new Set(l.map(r=>core(strip(r.collectionName))))]}};
+const page=async id=>{const l=(await ap(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.wrapperType==='collection');return{id,ids:new Set(l.map(r=>String(r.collectionId))),t:[...new Set(l.map(r=>core(strip(r.collectionName))))],l:l.map(r=>({t:nq(strip(r.collectionName)),n:r.trackCount,y:+String(r.releaseDate).slice(0,4),u:String(r.collectionViewUrl||'').split('?')[0]}))}};
 const surPage=(P,c)=>P.t.some(y=>y===c||(Math.min(y.length,c.length)>5&&(y.startsWith(c+' ')||c.startsWith(y+' '))));
 async function identite(name,mine,id){
   const k=nq(name),m=ID[k]||{};id=m.id||id;
@@ -237,6 +237,7 @@ async function missing(name,mine,o={}){
       x.live=/\b(live|unplugged|en concert)\b/i.test(a.title)&&!has.has(x.c);x.s=new Set(i.t);x.neuf=fresh(x,seen);
       if(/chopped|[s$]crewed|slowed|sped up|instrumental|a ?cappella/i.test(a.title)&&cov(i.t,seen)>=.6)return no(x,'mêmes sons, juste ralentis ou sans voix');return true});
     /* les homonymes dehors */
+    if(P)C.forEach(x=>{if(x.a.apple)return;const m=P.l.find(r=>r.u&&r.t===nq(x.a.title)&&r.n===x.i.n&&Math.abs(r.y-x.a.year)<2);if(m)x.a.apple=m.u});
     const T=C;C=trier(C,P,k,has);T.forEach(x=>{if(x.dt){no(x,'pas sûr que ce soit lui');D0.push(x)}});
     /* 1 · versions longues d'un album du carnet : une seule par album, celle qui a le plus de sons en plus */
     const ups=new Map(),rest=[];
