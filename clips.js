@@ -10,8 +10,8 @@ const de=n=>T[nq(n)]||[];
 const nu=t=>nq(String(t||'').replace(/\s*[([](?:feat|ft|avec|with)\.?\s[^)\]]*[)\]]/i,''));
 const dans=(c,l)=>(l||[]).some(t=>nu(t)===nu(c.t));
 const sous=c=>[c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', ');
-/* pas de photo d'artiste : la carte prend la pochette de l'album du clip, sinon ses couleurs à lui */
-const carte=(c,n,al)=>`<button type="button" class="clp${al?' pc':''}" data-clip="${esc(c.y)}" data-n="${esc(n)}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}<i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${esc(sous(c))}</small></button>`;
+/* l'image officielle du clip ; si elle ne charge pas, la pochette de l'album ou ses couleurs restent dessous */
+const carte=(c,n,al)=>`<button type="button" class="clp${al?' pc':''}" data-clip="${esc(c.y)}" data-n="${esc(n)}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}<img class="vi" src="https://i.ytimg.com/vi/${encodeURIComponent(c.y)}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${esc(sous(c))}</small></button>`;
 /* page artiste : tous ses clips, du plus récent au plus vieux */
 U.clipsArtiste=(n,mine)=>{const l=de(n);if(!l.length)return'';
   return`<section class="clps"><h3>Ses clips</h3><div class="crl">${l.map(c=>carte(c,n,c.c?null:mine.find(a=>dans(c,a.tracklist)||nu(a.title)===nu(c.t)))).join('')}</div></section>`};
