@@ -1,8 +1,8 @@
-/* UZI · « Vient de sortir » : les albums, clips et interviews des 30 derniers jours, chez les artistes du carnet.
+/* UZI · « Vient de sortir » : les albums, clips et interviews des 15 derniers jours, chez les artistes du carnet.
    Tout vient de leur page Apple Music à eux (pas d'homonyme), une fois par jour, sans rien demander à personne. */
 (()=>{
 const U=UZI,{esc,img,nq,ls,dkey}=U,$=id=>document.getElementById(id),S=$('neuS');if(!S)return;
-const NK='uziNeuf',JOURS=30,MS=864e5,LOT=20;let L=[],Q=[],ART={},plus=false,court=false;
+const NK='uziNeuf',JOURS=15,MS=864e5,LOT=20;let L=[],Q=[],ART={},plus=false,court=false;
 const PLAY='<i class="pl0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></i>';
 const age=d=>Math.floor((Date.now()-Date.parse(d))/MS),frais=d=>{const n=(Date.now()-Date.parse(d))/MS;return n>=0&&n<=JOURS};
 const quand=d=>{const n=Math.round((U.pd(dkey())-U.pd(String(d).slice(0,10)))/MS);return n<=0?'aujourd\'hui':n===1?'hier':`il y a ${n} j`};
