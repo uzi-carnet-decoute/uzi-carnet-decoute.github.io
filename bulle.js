@@ -10,7 +10,7 @@ function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 function open(a){
   const cur=U.live.get(K,null);
   if(cur&&U.same(cur,a))s=cur;
-  else s={title:a.title,artist:a.artist,year:a.year,cover:a.cover,apple:a.apple,minutes:a.minutes||0,artistId:a.artistId,start:Date.now(),acc:0,run:true,fav:'',note:'',tracks:a.tracklist||[]};
+  else s={title:a.title,artist:a.artist,year:a.year,cover:a.cover,apple:a.apple,minutes:a.minutes||0,artistId:a.artistId,start:Date.now(),day:U.dkey(),acc:0,run:true,fav:'',note:'',tracks:a.tracklist||[]};
   save();
   o=U.sheet(`<div class="bu"><div class="bubg"></div>
   <div class="butop"><button class="ic" data-x aria-label="Réduire la bulle"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><span id="buEnd"></span><button class="ic" id="buQ" aria-label="Arrêter cette écoute"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -23,7 +23,7 @@ function open(a){
   const $=q=>o.querySelector(q);
   $('#buP').onclick=()=>{if(s.run){s.acc=el();s.run=false;unlock()}else{s.start=Date.now();s.run=true;lock()}save();draw()};
   $('#buNo').oninput=e=>{s.note=e.target.value;save()};
-  $('#buF').onclick=()=>{if(vis()){U.live.del(K);const c=o;s=null;c.close();return U.invite('Garde<br>cette trace.','Avec ton carnet, tu notes l\'album, ton son préféré et ce que ça t\'a fait. Et tu retrouves tout.')}const p={note:s.note,fav_track:s.fav,tracks:s.tracks,fromB:true},a2={...s};o.close();U.note(a2,p)};
+  $('#buF').onclick=()=>{if(vis()){U.live.del(K);const c=o;s=null;c.close();return U.invite('Garde<br>cette trace.','Avec ton carnet, tu notes l\'album, ton son préféré et ce que ça t\'a fait. Et tu retrouves tout.')}const p={note:s.note,fav_track:s.fav,tracks:s.tracks,fromB:true,date:s.day||U.dkey(new Date(s.start))},a2={...s};o.close();U.note(a2,p)};
   let sure=0;$('#buQ').onclick=()=>{if(!sure){sure=1;$('#buEnd').textContent='Touche encore pour arrêter';setTimeout(()=>{sure=0;draw()},2600);return}U.live.del(K);const c=o;s=null;c.close();U.toast('Écoute arrêtée',vis()?'':'L\'album reste dans ta pile.')};
   o.onclose=()=>{clearInterval(tick);unlock();o=null;U.homeRender&&U.homeRender()};
   tracks();if(!s.tracks.length&&U.findable(s))U.details(s).then(d=>{if(!s)return;s.tracks=d.tracklist||[];if(!s.minutes&&d.minutes)s.minutes=d.minutes;save();if(o)tracks()}).catch(()=>{});

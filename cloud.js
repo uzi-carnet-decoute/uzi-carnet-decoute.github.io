@@ -19,7 +19,7 @@ async function call(url,o={}){
   if(!r.ok){const e=j.error||{};throw Object.assign(new Error(e.message||'HTTP'),{code:String(e.message||'').split(/[ :]/)[0],http:r.status,st:e.status||''})}
   return j;
 }
-const auth=(m,b)=>call(ID+m+'?key='+C.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const auth=(m,b)=>call(ID+m+'?key='+C.key,{method:'POST',headers:{'Content-Type':'application/json',...(m==='sendOobCode'?{'X-Firebase-Locale':'fr'}:{})},body:JSON.stringify(b)});
 async function token(){
   if(me.id&&me.exp>Date.now()+60000)return me.id;
   try{const u=me.uid,j=await call('https://securetoken.googleapis.com/v1/token?key='+C.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(me.ref)});
@@ -56,7 +56,9 @@ const mapOf=(k,l)=>new Map((l||[]).map(x=>[kid(k,x),x]));
 function mergeItem(b,l,r){
   if(!r)return b&&eq(l,b)?null:l||null;       // retiré en ligne, sauf si modifié ici
   if(!l)return b&&eq(r,b)?null:r;             // retiré ici, sauf si modifié ailleurs
-  const o={...r};for(const f of new Set([...Object.keys(l),...Object.keys(b||{})]))if(!eq(l[f],(b||{})[f])){if(l[f]===undefined)delete o[f];else o[f]=l[f]}
+  const o={...r};for(const f of new Set([...Object.keys(l),...Object.keys(b||{})]))if(f!=='re'&&!eq(l[f],(b||{})[f])){if(l[f]===undefined)delete o[f];else o[f]=l[f]}
+  /* les réécoutes : on garde celles des deux côtés, sauf celles retirées d'un côté */
+  if(l.re||r.re){const B=((b&&b.re)||[]).map(canon),A=(l.re||[]).map(canon),Z=(r.re||[]).map(canon),s=new Set(),re=[...(r.re||[]),...(l.re||[])].filter(x=>{const c=canon(x);if(s.has(c)||(B.includes(c)&&!(A.includes(c)&&Z.includes(c))))return false;s.add(c);return true}).sort((p,q)=>String(p.date).localeCompare(String(q.date)));if(re.length)o.re=re;else delete o.re}
   return o;
 }
 function merge(B,L,R){
@@ -78,8 +80,12 @@ async function round(){
   let changed=false;const uid=me.uid;
   for(let k=0;k<4;k++){
     const r=await pull();if(!me||me.uid!==uid)return false;
-    const R=r.d||{},L=local(),B=ls.get('uziBase',null)||{},M=merge(B,L,R);
-    if(setOf(M)!==setOf(L)){for(const q of KEYS)if(!eq(M[q],L[q])&&M[q]!=null&&!set0(q,M[q])){for(const z of KEYS)L[z]==null?del0(z):set0(z,L[z]);throw Object.assign(new Error('PLEIN'),{code:'PLEIN'})}changed=true}
+    const R=r.d||{},L=local(),B0=ls.get('uziBase',null);
+    /* plus de copie en ligne alors qu'il y en avait une : le compte existe-t-il encore ? S'il a disparu, on s'arrête là et l'appareil garde tout */
+    if(!r.d&&B0){me.exp=0;await token();if(!me||me.uid!==uid)return false}
+    /* une copie absente en ligne, ou une liste illisible ici, ne veut pas dire « tout a été retiré » */
+    const B=r.d?{...(B0||{})}:{};LISTS.forEach(q=>{if(L[q]==null)B[q]=null});const M=merge(B,L,R);
+    if(setOf(M)!==setOf(L)){for(const q of KEYS)if(!eq(M[q],L[q])&&M[q]!=null&&!set0(q,M[q])&&!(U.vide(),set0(q,M[q]))){for(const z of KEYS)L[z]==null?del0(z):set0(z,L[z]);throw Object.assign(new Error('PLEIN'),{code:'PLEIN'})}changed=true}
     set0('uziBase',R);
     M.mode=R.mode||(U.mode==='visite'?null:U.mode);
     if(r.d&&setOf(M)===setOf(R)&&(M.mode||null)===(R.mode||null))return changed;
@@ -96,6 +102,10 @@ function sync(){
   return busy=round().then(c=>{last=Date.now();if(me){me.at=last;keep();tell('ok')}return c},e=>{tell(!me?'none':e.code==='OFF'?'off':e.code==='PLEIN'?'full':e.code==='NET'?'net':'err');return false})
     .finally(()=>{busy=null;if(again){again=false;soon()}});
 }
+/* tout ce qui appartient à la personne quitte l'appareil */
+function vider(){KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf'].forEach(del0);
+  try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+const sale=()=>!eq(local(),pickB())&&setOf(local())!==setOf(pickB());
 const soon=()=>{if(me&&!me.off){clearTimeout(timer);timer=setTimeout(auto,900)}};
 /* une nouveauté vient d'un autre appareil : on recharge si ça ne dérange pas */
 async function auto(){
@@ -112,11 +122,11 @@ const pickB=()=>{const b=ls.get('uziBase',null)||{},o={};KEYS.forEach(k=>o[k]=b[
 addEventListener('online',()=>me&&auto());
 
 /* ---------- compte ---------- */
-const SAY={EMAIL_EXISTS:'Un compte existe déjà avec cette adresse. Touche « Me connecter ».',INVALID_LOGIN_CREDENTIALS:'Adresse ou mot de passe incorrect.',INVALID_PASSWORD:'Adresse ou mot de passe incorrect.',EMAIL_NOT_FOUND:'Adresse ou mot de passe incorrect.',INVALID_EMAIL:'Cette adresse n\'a pas l\'air juste.',MISSING_EMAIL:'Écris ton adresse mail.',MISSING_PASSWORD:'Écris ton mot de passe.',WEAK_PASSWORD:'Mot de passe trop court : 8 caractères minimum.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Mot de passe trop simple.',TOO_MANY_ATTEMPTS_TRY_LATER:'Trop d\'essais. Attends quelques minutes.',USER_DISABLED:'Ce compte est bloqué.',NET:'Pas de connexion. Réessaie dans un instant.'};
+const SAY={EMAIL_EXISTS:'Un compte existe déjà avec cette adresse. Touche « J\'ai déjà un compte ».',INVALID_LOGIN_CREDENTIALS:'Adresse ou mot de passe incorrect.',INVALID_PASSWORD:'Adresse ou mot de passe incorrect.',EMAIL_NOT_FOUND:'Adresse ou mot de passe incorrect.',INVALID_EMAIL:'Cette adresse n\'a pas l\'air juste.',MISSING_EMAIL:'Écris ton adresse mail.',MISSING_PASSWORD:'Écris ton mot de passe.',WEAK_PASSWORD:'Mot de passe trop court : 8 caractères minimum.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Mot de passe trop simple.',TOO_MANY_ATTEMPTS_TRY_LATER:'Trop d\'essais. Attends quelques minutes.',USER_DISABLED:'Ce compte est bloqué.',NET:'Pas de connexion. Réessaie dans un instant.'};
 const say=e=>SAY[e.code]||'Ça n\'a pas marché. Réessaie dans un instant.';
 async function enter(kind,email,password){
   const j=await auth(kind==='new'?'signUp':'signInWithPassword',{email,password,returnSecureToken:true}),was=ls.get('uziLast',null);
-  if(was&&was!==j.localId)KEYS.forEach(del0);
+  if(was&&was!==j.localId){vider();U.setMode('visite')}
   if(was!==j.localId)del0('uziBase');
   me={uid:j.localId,email:j.email,id:j.idToken,ref:j.refreshToken,exp:Date.now()+j.expiresIn*1000};keep();set0('uziLast',me.uid);
   if(busy)await busy;await sync();
@@ -126,7 +136,7 @@ async function enter(kind,email,password){
 function login(first,gate){
   const v=U.sheet(`<form class="${gate?'wel gate':'nt0'}" novalidate>${gate?'<p class="uzi">UZI</p>':X}<h2 class="hh">${first==='in'?'Retrouve<br>ton carnet.':gate?'Un album par jour.<br>Ta bulle.<br>Une trace.':'Ne perds<br>plus rien.'}</h2><p>Un compte gratuit, et ton carnet te suit sur tous tes appareils.</p>
   <label class="fl" for="cE">Ton adresse mail</label><input id="cE" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(me?me.email:'')}">
-  <label class="fl" for="cP">Mot de passe</label><input id="cP" type="password" autocomplete="${first==='in'?'current-password':'new-password'}" placeholder="8 caractères minimum">
+  <label class="fl" for="cP">Mot de passe</label><input id="cP" type="password" autocomplete="${first==='in'?'current-password':'new-password'}" ${first==='in'?'':'placeholder="8 caractères minimum"'}>
   ${first==='in'?'':'<label class="ck"><input id="cA" type="checkbox"><span>J\'ai 15 ans ou plus, ou l\'accord d\'un parent.</span></label>'}<p class="err" role="alert" id="cR"></p>
   <button class="b1 w" type="submit" data-k="${first==='in'?'in':'new'}">${first==='in'?'Me connecter':'Créer mon compte'}</button>
   <button class="lk ink" type="button" id="cS">${first==='in'?'Je n\'ai pas de compte':'J\'ai déjà un compte'}</button>${first==='in'?'<button class="lk ink" type="button" id="cF">Mot de passe oublié</button>':''}${gate?'<button class="lk ink" type="button" id="cV">Visiter d\'abord</button>':''}
@@ -137,6 +147,7 @@ function login(first,gate){
   const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:e});R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
   q('form').onsubmit=async e=>{e.preventDefault();const m=q('#cE').value.trim(),p=q('#cP').value,k=go.dataset.k;R.textContent='';
     if(!m||!p){R.textContent=m?SAY.MISSING_PASSWORD:SAY.MISSING_EMAIL;return}if(k==='new'&&p.length<8){R.textContent=SAY.WEAK_PASSWORD;return}if(k==='new'&&!q('#cA').checked){R.textContent='Coche la case sur ton âge pour continuer.';return}
+    if(me&&m.toLowerCase()!==String(me.email).toLowerCase()&&sale()&&!go.dataset.sur){go.dataset.sur=1;R.textContent=`Le carnet de ${me.email} a des changements pas encore sauvegardés sur cet appareil. Reconnecte-toi d'abord avec cette adresse, ou touche encore pour les effacer d'ici.`;return}
     const t=go.textContent;go.disabled=true;go.textContent='Un instant…';
     try{const md=await enter(k,m,p);if(k==='new'&&U.hit)U.hit('compte-cree');v.close();if(!md)return U.start();U.reload(k==='new'?'Ton carnet est à l\'abri':'Te revoilà',k==='new'?'Il se sauvegarde tout seul.':'Tout est revenu.','today')}
     catch(x){R.textContent=me&&x.code==='SYNC'?'Tu es connecté, mais ton carnet n\'a pas pu se sauvegarder. Réessaie dans un instant.':say(x);go.disabled=false;go.textContent=t}};
@@ -144,9 +155,8 @@ function login(first,gate){
 /* se déconnecter : tout part en ligne d'abord, puis le carnet quitte l'appareil. S'il reste le moindre changement non sauvegardé, on ne retire rien */
 async function leave(){
   if(busy)await busy;if(!me.off){await sync();if(busy)await busy;if(state!=='ok')throw new Error('SYNC')}
-  if(!eq(local(),pickB())&&setOf(local())!==setOf(pickB()))throw new Error('RESTE');
-  me=null;clearTimeout(timer);keep();KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu'].forEach(del0);
-  try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  if(sale())throw new Error('RESTE');
+  me=null;clearTimeout(timer);keep();vider();
   U.reload('À bientôt','Ton carnet t\'attend dans ton compte.','today');
 }
 /* déconnecté depuis un autre onglet : celui-ci ne doit rien réécrire */
@@ -172,7 +182,7 @@ function mount(el,v){
     if(c==='new'||c==='in'){v.close();login(c)}if(c==='sync')sync();if(c==='wipe'){v.close();wipe()}
     if(c==='out'){if(!b.dataset.s){b.dataset.s=1;b.textContent=ls.get('uziBulle',null)?'Oui, et arrêter ma bulle en cours':'Oui, me déconnecter d\'ici';return}b.disabled=true;try{await leave()}catch(x){U.toast('Pas encore',me&&me.off?'Reconnecte-toi d\'abord : il reste des changements à sauvegarder.':'Il reste des changements à sauvegarder. Réessaie avec du réseau.');b.disabled=false}}};
 }
-U.cloud={get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},_merge:merge};
+U.cloud={get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
 if(U.welcome&&!U.cloud.on)login(me?'in':'new',true);
 })();

@@ -117,7 +117,7 @@ input::placeholder,textarea::placeholder{color:inherit;opacity:.6;font-weight:50
 
 /* moi */
 .trav{background:var(--red);color:var(--cream);padding:28px 0 32px}
-.trn{display:flex;align-items:flex-end;gap:14px;margin:0 0 22px}.trn b{font:900 clamp(110px,34vw,230px)/.74 var(--sans);letter-spacing:-.08em;padding-right:.05em}.trn span{font-weight:700;font-size:18px;line-height:1.15;max-width:9em}
+.trn{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:0 0 22px}.trn b{font:900 clamp(110px,34vw,230px)/.74 var(--sans);letter-spacing:-.08em;padding-right:.05em}.trn span{font-weight:700;font-size:18px;line-height:1.15;max-width:9em}
 .trd{display:grid;grid-template-columns:repeat(auto-fill,minmax(10px,1fr));gap:4px}.trd i,.trd u{aspect-ratio:1;border-radius:50%;display:block}.trd u{background:#0003}.trd i{box-shadow:0 0 0 2px var(--cream)}
 .trav ul{list-style:none;margin:22px 0 0;padding:0;font-size:16px;line-height:1.35}.trav li{padding:10px 0;border-top:1.5px solid #fff4}.trav li b{font-weight:900}
 #recap{border-top:0!important}#recap>h3.rc{display:block}
@@ -171,7 +171,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .bu .end{margin-top:auto;width:min(100%,520px);background:#141313;color:var(--cream)}
 
 /* page artiste */
-.artp .ovc{background:var(--bg);color:var(--ink)}.art header{position:relative;background:var(--h1);color:var(--cream);padding:calc(54px + env(safe-area-inset-top)) 18px 28px;overflow:hidden}.artp .x{top:calc(8px + env(safe-area-inset-top))}
+.artp .ovc{background:var(--bg);color:var(--ink)}.art header{position:relative;background:var(--h1);color:var(--cream);padding:calc(54px + env(safe-area-inset-top)) 18px 28px;overflow:hidden}
 .fan{height:min(48vw,250px);position:relative;margin-bottom:26px}.fan i{position:absolute;left:50%;top:0;height:100%;aspect-ratio:1;transform:translateX(calc(-50% + var(--k)*min(11vw,90px))) rotate(calc(var(--k)*7deg)) translateY(calc(var(--k)*var(--k)*5px));box-shadow:0 10px 26px #0006}.fan img{width:100%;height:100%;object-fit:cover;display:block}.fan .no img,.yr .no img{filter:grayscale(1) brightness(.72)}
 .art header h2{font:900 min(calc(136vw/var(--l)),120px)/.88 var(--sans);letter-spacing:-.06em;margin:0}.art header p{font-weight:700;font-size:18px;margin:14px 0 0}.gau{height:12px;border-radius:9px;background:#0004;margin-top:12px;overflow:hidden}.gau i{display:block;height:100%;background:var(--h2)}
 .art .body{max-width:900px;margin:0 auto;padding:24px 18px calc(40px + env(safe-area-inset-bottom))}.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px;line-height:1.2}.fig b{display:block;font:900 clamp(38px,11vw,64px)/1 var(--sans);letter-spacing:-.06em}
@@ -297,3 +297,17 @@ h1,h2,h3,.uzi,.trn b,.tampon div{word-spacing:.1em}
 
 /* signaler */
 .sig{display:block;margin:22px auto 0;font-size:15px;font-weight:600;opacity:.75}.sgr{display:flex;flex-direction:column;gap:8px;margin:14px 0 20px}.sgr .b3{width:100%;margin:0;text-align:left;justify-content:flex-start}.sgr .b3[aria-pressed=true]{background:var(--red,#c8102e);color:#fff}.sgn .b1,.sgn #sgC{margin-top:12px}
+
+/* la croix reste sous le doigt même en bas d'une longue fiche */
+.nt0>.x:first-child,.art>.x,.pq>.x:first-child{position:sticky;float:right;top:10px;right:auto;margin:-12px -10px -32px 0;background:var(--bg)}
+.pq>.x:first-child{margin-top:-16px;margin-bottom:-28px}
+.alb>.x:first-child{margin:10px -10px -54px 0;background:#000a}
+.art>.x{top:calc(8px + env(safe-area-inset-top));margin:calc(8px + env(safe-area-inset-top)) 10px calc(-52px - env(safe-area-inset-top)) 0;background:#0008;color:#fff}
+.trn b{flex:none}.trn span{flex:1 1 7em}
+.wall .none,.mb .none{color:inherit}
+.gate .none{opacity:1}.welc input::placeholder,.buN textarea::placeholder{opacity:.85}
+.rack .vide{padding:0 18px;color:#5a564f}.acur[hidden]{display:none}.wden[hidden]{display:none}
+.tr button{min-height:44px}
+@media (orientation:landscape){.wrap,.htop{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.bu{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}}
+@media (max-width:300px){.nh{flex-wrap:wrap}.nh>div{flex:1 1 100%}.tab span{font-size:9px}.poster{overflow-wrap:anywhere}}
+.r span{overflow-wrap:anywhere}@media (max-width:360px){.r>span{white-space:normal}}

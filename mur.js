@@ -33,9 +33,12 @@ function bloc(A){
 }
 /* 3 · noyau : tes meilleurs au centre, tout s'agglutine autour */
 function noyau(A){
-  const S=A.map(a=>({a,w:42+Math.pow(wt(a),1.6)*105})).sort((p,q)=>q.w-p.w||U.hash(p.a.title)-U.hash(q.a.title)),P=[],asp=W<700?1.25:.6;
-  S.forEach(p=>{const t0=(U.hash(p.a.title)%628)/100;for(let i=0;i<9000;i++){const t=t0+i*.21,d=Math.sqrt(i)*4.6,x=Math.cos(t)*d-p.w/2,y=Math.sin(t)*d*asp-p.w/2;
-    if(!P.some(o=>x<o.x+o.w-3&&x+p.w>o.x+3&&y<o.y+o.w-3&&y+p.w>o.y+3)){P.push({a:p.a,x,y,w:p.w,r:((U.hash(p.a.artist)%9)-4)*.8});break}}});
+  /* plus il y a d'albums, plus ils sont petits : tous doivent tenir */
+  const f=Math.min(1,Math.sqrt(38/A.length)),S=A.map(a=>({a,w:(42+Math.pow(wt(a),1.6)*105)*f})).sort((p,q)=>q.w-p.w||U.hash(p.a.title)-U.hash(q.a.title)),P=[],asp=W<700?1.25:.6,C=S[0].w,g=new Map(),cell=(x,y)=>Math.floor(x/C)*9973+Math.floor(y/C);
+  /* seules les pochettes voisines peuvent se toucher */
+  const libre=(x,y,w)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const o of g.get(cell(x+a*C,y+b*C))||[])if(x<o.x+o.w-3*f&&x+w>o.x+3*f&&y<o.y+o.w-3*f&&y+w>o.y+3*f)return false;return true};
+  let der=0;S.forEach(p=>{const t0=(U.hash(p.a.title)%628)/100;for(let i=A.length>200?Math.floor(der*.75):0;i<40000;i++){const t=t0+i*.21,d=Math.sqrt(i)*4.6*Math.sqrt(f),x=Math.cos(t)*d-p.w/2,y=Math.sin(t)*d*asp-p.w/2;
+    if(libre(x,y,p.w)){const o={a:p.a,x,y,w:p.w,r:((U.hash(p.a.artist)%9)-4)*.8},k=cell(x,y);der=Math.max(der,i);P.push(o);g.has(k)?g.get(k).push(o):g.set(k,[o]);break}}});
   const x0=Math.min(...P.map(p=>p.x)),x1=Math.max(...P.map(p=>p.x+p.w)),y0=Math.min(...P.map(p=>p.y)),y1=Math.max(...P.map(p=>p.y+p.w)),k=Math.min((W-20)/(x1-x0),W<700?1.6:2.4),ox=(W-(x1-x0)*k)/2;
   P.forEach((p,i)=>{p.x=(p.x-x0)*k+ox;p.y=(p.y-y0)*k+26;p.w*=k;p.z=P.length-i});return{P,H:(y1-y0)*k+52};
 }
@@ -43,7 +46,7 @@ function draw(anim){
   const mb=$('mb');W=mb.clientWidth;if(!W)return;const A=set();
   $('wStyle').innerHTML=STY.map(([k,t])=>`<button type="button" data-s="${k}" aria-pressed="${k===sty}">${t}</button>`).join('');
   $('wDen').innerHTML=[0,50,150].filter(d=>!d||(d>L.length&&L.length+Q.length>=d)).map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===den}">${d||`mes ${L.length}`}</button>`).join('');
-  $('wall').dataset.s=sty;
+  $('wDen').parentNode.hidden=!L.length;$('wall').dataset.s=sty;
   if(!A.length){mb.style.height='';mb.innerHTML='<p class="none wrap">Ton mur se remplit dès ta première écoute.</p>';$('mbcount').textContent='';return}
   const {P,H}={colle,bloc,noyau}[sty](A),ms=Math.min(120,3200/P.length);
   mb.style.height=Math.round(H)+'px';mb.classList.toggle('an',!!anim);

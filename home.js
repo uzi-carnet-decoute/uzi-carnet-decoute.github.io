@@ -9,7 +9,8 @@ const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.
 const picked=()=>{const p=U.pick();return p?[...Q,...L].find(a=>a.title===p.title&&(!p.artist||U.nq(a.artist)===U.nq(p.artist))):null};
 
 function render(){
-  const b=U.live.get('uziBulle',null),done=L.filter(a=>a.date===today),w=picked();
+  if(dkey()!==today&&!U.open&&!rolling)return location.reload();
+  const b=U.live.get('uziBulle',null),done=L.filter(a=>U.jours(a).includes(today)),w=picked();
   if(b)return inBubble(b);
   if(done.length&&!again)return finished(done);
   if(w&&!L.includes(w))return chosen(w);
@@ -36,7 +37,7 @@ function lay(win){
 function off(k){const r=$('reel'),t=$('track').children[0],w=t.offsetWidth;return -(k*(w+12)+w/2-r.clientWidth/2)}
 function roll(){
   if(rolling||!Q.length)return;rolling=true;
-  const w=Q[Math.random()*Q.length|0];lay(w);
+  const p0=picked(),C=Q.filter(a=>a!==p0),z=C.length?C:Q,w=z[Math.random()*z.length|0];lay(w);
   // pendant que ça tourne, on prépare la grande pochette et ses couleurs : à l'arrêt, plus rien à attendre
   const big=new Image();big.dataset.ko=1;big.src=w.cover?U.thumb(w.cover,1000):U.gen(w);if(big.decode)big.decode().catch(()=>{});U.palette(w);
   const t=$('track'),tile=t.children[target],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,31 +52,34 @@ function chosen(a,from){
   tint(a);
   H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
   <h1 class="t">${esc(a.title)}</h1><p class="lead">${esc(a.artist)}${a.year?', '+esc(a.year):''}${a.minutes?`<br>${a.minutes} minutes rien que pour toi.`:''}</p>
-  <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button><button class="b2" id="hRe">Un autre</button></div>
+  <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button>${Q.length>1?'<button class="b2" id="hRe">Un autre</button>':''}</div>
   <p class="two">${U.mus(a,{c:'lk',id:'hAm'})}<button class="lk" id="hDone">Déjà écouté, je le note</button></p></div>`;
   if(from){const c=$('hCov'),r=c.getBoundingClientRect();c.style.background=`center/cover url("${from.src}")`;c.style.transformOrigin='0 0';
     c.animate([{transform:`translate(${from.r.left-r.left}px,${from.r.top-r.top}px) scale(${from.r.width/r.width})`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
     [...c.parentNode.children].slice(1).forEach((e,k)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:90+k*50,easing:'ease-out',fill:'backwards'}))}
   // un album ajouté sans lien direct : on le retrouve en arrière-plan
   if(!a.apple&&U.findable(a)&&navigator.onLine)U.details(a).then(d=>{if(!d.apple)return;a.apple=d.apple;try{U.db.patch(a,{apple:d.apple,...(d.artistId?{artistId:d.artistId}:{})})}catch(e){}const l=$('hAm');if(l)U.musMaj(l,a)}).catch(()=>{});
-  $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
+  $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);if($('hRe'))$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
 }
 /* 3 · écoute en cours */
 function inBubble(b){
   tint(b);
   H.innerHTML=`<div class="day1"><button class="cvb orb" id="hCov" aria-label="Revenir dans la bulle">${img(b,1000)}</button><h1 class="t">Ta bulle<br>t'attend.</h1><p class="lead">${esc(b.title)}, ${esc(b.artist)}</p>
-  <div class="cta"><button class="b1" id="hGo">Y retourner</button></div></div>`;
+  <div class="cta"><button class="b1" id="hGo">Y retourner</button></div>
+  <p class="two">${U.mode==='visite'?'':'<button class="lk" id="hFin">C\'est fini, je note</button>'}<button class="lk" id="hStop">Arrêter cette écoute</button></p></div>`;
+  if($('hFin'))$('hFin').onclick=()=>U.note(b,{note:b.note,fav_track:b.fav,tracks:b.tracks,fromB:true,date:b.day});
+  $('hStop').onclick=e=>{const x=e.currentTarget;if(!x.dataset.s){x.dataset.s=1;x.textContent='Oui, l\'arrêter';return}U.bulleEnd();render()};
   $('hGo').onclick=$('hCov').onclick=()=>U.bulle(b);
 }
 /* 4 · c'est fait */
 function finished(d){
-  const a=d[d.length-1];tint(a);const vis=U.mode==='visite';
-  H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}${a.rating!=null?`<span class="nt">${U.fr(a.rating)}</span>`:''}</button>
+  const a=d[d.length-1];tint(a);const rj=(a.re||[]).filter(r=>r.date===today).pop(),note=rj&&a.date!==today?rj.rating:a.rating,vis=U.mode==='visite';
+  H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}${note!=null?`<span class="nt">${U.fr(note)}</span>`:''}</button>
   <h1 class="t">${vis?'Écouté<br>aujourd\'hui.':d.length>1?`${d.length} albums<br>aujourd'hui.`:'C\'est fait<br>pour aujourd\'hui.'}</h1><p class="lead">${esc(a.title)}, ${esc(a.artist)}</p>
-  <div class="cta"><button class="b1" id="hGo">Voir le badge</button>${Q.length?`<button class="b2" id="hRe">${vis?'Tirer un album':'Encore un'}</button>`:''}</div></div>`;
+  <div class="cta"><button class="b1" id="hGo">Voir le badge</button>${Q.length?`<button class="b2" id="hRe">${vis?'Tirer un album':'Encore un'}</button>`:vis?'':'<button class="b2" id="hFill">Remplir ma pile</button>'}</div></div>`;if($('hFill'))$('hFill').onclick=()=>U.fill();
   $('hCov').onclick=()=>U.album(a);$('hGo').onclick=()=>$('stage').scrollIntoView({behavior:'smooth'});const r=$('hRe');if(r)r.onclick=()=>{again=true;const w=picked();w&&!L.includes(w)?chosen(w):choose()};
 }
-UZI.today=a=>{U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};
+UZI.today=a=>{const b=U.live.get('uziBulle',null);if(b&&!U.same(b,a))U.toast('Ta bulle est encore ouverte','Termine-la ou arrête-la pour passer à '+a.title+'.');U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};
 UZI.homeRender=()=>render();
 /* la pile a changé ailleurs : on redessine dès que l'accueil est à l'écran */
 UZI.homeFresh=()=>{if(rolling)return;U.homeOld=false;render();time();U.neuf&&U.neuf()};
@@ -89,7 +93,7 @@ function time(){
 }
 function fit(){
   document.querySelectorAll('#mins button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===fM));
-  const D=Q.filter(a=>a.minutes>0),c=D.filter(a=>a.minutes<=fM&&a.minutes>=fM*.5).sort((a,b)=>Math.round((fM-a.minutes)/4)-Math.round((fM-b.minutes)/4)||U.hash(a.title+today)-U.hash(b.title+today));
+  const D=Q.filter(a=>a.minutes>0),tient=D.filter(a=>a.minutes<=fM),juste=tient.filter(a=>a.minutes>=fM*.5),c=(juste.length?juste:tient).sort((a,b)=>Math.round((fM-a.minutes)/4)-Math.round((fM-b.minutes)/4)||U.hash(a.title+today)-U.hash(b.title+today));
   if(!c.length){const s=D.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);$('fit').innerHTML=`<p class="none">Rien ne tient en ${fM} minutes. Le plus court dure ${s.minutes} minutes : ${esc(s.title)}.</p>`;return}
   const n=Math.ceil(c.length/3),l=c.slice(fP%n*3,fP%n*3+3);
   $('fit').innerHTML=l.map((a,k)=>`<button class="ln" data-k="${k}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span><em>${a.minutes} min</em></button>`).join('')+(n>1?`<button class="lk ink" id="fmore">D'autres idées (${c.length} albums)</button>`:'');

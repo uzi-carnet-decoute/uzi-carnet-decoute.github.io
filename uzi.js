@@ -7,7 +7,10 @@ const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v)
   set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+/* un titre fait seulement de signes (+, ÷, ×) garde ses signes : sinon ils seraient tous « le même album » */
+const nq=s=>{const t=String(s||'').toLowerCase();return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()||t.replace(/\s+/g,'')};
+/* les jours où un album a été écouté : la première fois, puis chaque réécoute */
+const jours=a=>[a.date,...(a.re||[]).map(r=>r.date)];
 const same=(a,b)=>nq(a.title)===nq(b.title)&&nq(a.artist)===nq(b.artist);
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
@@ -15,7 +18,9 @@ const MO=['janvier','février','mars','avril','mai','juin','juillet','août','se
 const fdate=(s,y=true)=>{const d=pd(s);return `${d.getDate()===1?'1er':d.getDate()} ${MO[d.getMonth()]}${y?' '+d.getFullYear():''}`};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const fr=v=>String(v).replace('.',',');
-const names=s=>String(s||'').split(/\s*(?:,|&)\s*/).map(x=>x.trim()).filter(Boolean);
+/* un seul artiste, même avec une virgule ou un « & » dans le nom */
+const UN=/tyler, the creator|black country, new road|earth, wind (?:&|and) fire|crosby, stills(?:,? nash)?(?: & (?:nash|young))?|emerson, lake & palmer|blood, sweat & tears|simon & garfunkel|mumford & sons|kool & the gang|hall & oates|amadou & mariam|ike & tina turner|years & years|[^,&]+ & the (?:wailers|bad seeds|family stone|maytals|heartbreakers|machine|stooges|pips|e street band|revolution|news|dominos|banshees|medicals|waves|blackhearts|vandellas|miracles)(?![\p{L}\p{N}])/giu;
+const names=s=>{const g=[];return String(s||'').replace(UN,m=>'\u0001'+(g.push(m.trim())-1)+'\u0001').split(/\s*(?:,|&)\s*/).map(x=>x.replace(/\u0001(\d+)\u0001/g,(_,i)=>g[i]).trim()).filter(Boolean)};
 
 /* ---------- mode ---------- */
 const tab={get(k,d){try{const v=JSON.parse(sessionStorage.getItem('visite:'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{sessionStorage.setItem('visite:'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{sessionStorage.removeItem('visite:'+k)}catch(e){}}};
@@ -85,7 +90,7 @@ const big=u=>String(u||'').replace(/\/\d+x\d+bb\./,'/1000x1000bb.');
 /* Sur iPhone, Apple redirige /search vers l'app Musique : on passe par //search, et Deezer prend le relais si Apple ne répond pas. */
 const DZ='https://api.deezer.com/',APS=/iPhone|iPod/.test(navigator.userAgent)?['//','/']:['/','//'];
 const itunes=p=>jsonp('https://itunes.apple.com'+APS[0]+p).catch(()=>jsonp('https://itunes.apple.com'+APS[1]+p));
-const uniq=l=>{const s=new Set();return l.filter(a=>{const k=nq(a.title+a.artist);if(s.has(k))return false;s.add(k);return true})};
+const uniq=l=>{const s=new Set();return l.filter(a=>{const k=nq(a.title)+'|'+nq(a.artist);if(s.has(k))return false;s.add(k);return true})};
 const strip=t=>String(t||'').replace(/ - (EP|Single)$/,'');
 const fromApple=r=>({id:r.collectionId,title:strip(r.collectionName),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''});
 const apple=q=>itunes(`search?media=music&entity=album&country=fr&limit=20&term=${encodeURIComponent(q)}`).then(d=>uniq((d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(fromApple)));
@@ -94,11 +99,16 @@ const deezer=q=>jsonp(`${DZ}search/album?limit=20&output=jsonp&q=${encodeURIComp
 function relay(a,b,ok){return new Promise((res,rej)=>{let done=0,n=0,started=0,last;const end=v=>{if(done)return;if(ok(v)){done=1;res(v)}else{last=v;fail()}},fail=()=>{n++;if(!started)go();if(n===2&&!done){done=1;last!==undefined?res(last):rej(new Error('hors ligne'))}},go=()=>{if(started||done)return;started=1;b().then(end,fail)};
   a().then(end,fail);setTimeout(go,1800)})}
 const link=q=>(/(?:music|itunes)\.apple\.com\/\S*?\/(?:album\/)?(?:[^\/\s]+\/)?(?:id)?(\d{6,})/.exec(q)||[])[1];
+/* le numéro d'un album Spotify se retrouve dans la liste relevée à l'avance ; pour le reste, on dit franchement que le lien n'est pas lisible */
+const LIEN=()=>Object.assign(new Error('lien'),{code:'LIEN'});
 async function search(q){
+  const sp=/open\.spotify\.com\/(?:[\w-]+\/)?album\/(\w+)/.exec(q);
+  if(sp){const J=await net('data/spotify.json').then(r=>r.json()).catch(()=>({})),k=Object.keys(J).find(k=>J[k]===sp[1]);if(!k)throw LIEN();const[t,n]=k.split('|'),r=await search(t+' '+n),x=r.filter(a=>nq(a.artist).includes(n));return x.length?x:r}
   const id=link(q);
   if(id){const d=await itunes(`lookup?country=fr&id=${id}`);return(d.results||[]).filter(r=>r.wrapperType==='collection').map(fromApple)}
   const z=/deezer\.com\/(?:\w+\/)?album\/(\d+)/.exec(q);
   if(z){const r=await jsonp(`${DZ}album/${z[1]}?output=jsonp`);return r.title?[{dz:r.id,title:r.title,artist:r.artist.name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||''}]:[]}
+  if(/^https?:\/\//i.test(q.trim()))throw LIEN();
   return relay(()=>apple(q),()=>deezer(q),r=>r.length>0);
 }
 const appleId=a=>a.dz?null:a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]||null;
@@ -205,7 +215,7 @@ function known(name,mine,o={}){
   const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
   d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return plusNeuf(name,mine,d)}
 /* les albums tout juste sortis, trouvés par l'accueil (nouv.js, une fois par jour) : sur la page de l'artiste sans attendre la semaine */
-const sortis=(name,mine)=>{const k=nq(name);return(ls.get('uziNeuf',{}).A||[]).filter(a=>Date.now()-Date.parse(a.d)<31*864e5&&names(a.artist).some(x=>nq(x)===k)&&!mine.some(b=>same(a,b)||core(b.title)===core(a.title))).map(({title,artist,year,cover,apple,artistId,n,ep})=>({title,artist,year,cover,apple,artistId,n,ep}))};
+const sortis=(name,mine)=>{const k=nq(name);return(UZI.live.get('uziNeuf',{}).A||[]).filter(a=>Date.now()-Date.parse(a.d)<31*864e5&&names(a.artist).some(x=>nq(x)===k)&&!mine.some(b=>same(a,b)||core(b.title)===core(a.title))).map(({title,artist,year,cover,apple,artistId,n,ep})=>({title,artist,year,cover,apple,artistId,n,ep}))};
 function plusNeuf(name,mine,d){const N=sortis(name,mine).filter(a=>!d.some(b=>core(b.title)===core(a.title)));if(!N.length)return d;
   const r=[...d.filter(a=>a.up),...N,...d.filter(a=>!a.up)];r.sure=true;r.vieux=d.vieux;return r}
 /* les projets écartés d'un artiste du carnet : jamais proposés, même dans « Ajouter des albums » */
@@ -284,7 +294,7 @@ async function missing(name,mine,o={}){
     D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,...(mine.some(b=>nq(b.title)===nq(x.a.title))?{title:x.a.title+' (version longue)'}:{}),n:x.i.n,...(x.plus?{plus:x.plus,vu:x.vu}:{})}))];
   }
   D.sort((p,q)=>!!q.up-!!p.up||(q.year||0)-(p.year||0));D.sure=!!l.sure;
-  if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure,...(D0.length?{r:D0.map(x=>x.a.dz)}:{})};ls.set(DK,M)}
+  if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure,...(D0.length?{r:D0.map(x=>x.a.dz)}:{})};const E=Object.entries(M);if(E.length>250){MM=Object.fromEntries(E.sort((p,q)=>q[1].t-p[1].t).slice(0,220));ls.set(DK,MM)}else ls.set(DK,M)}
   return plusNeuf(name,mine,D);
 }
 const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
@@ -335,7 +345,10 @@ window.fetch=function(input,init){
 /* écritures */
 const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{}),...(a.feats&&a.feats.length?{feats:a.feats}:{})});
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
-const write=(k,v)=>{if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
+/* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
+const CACHES=['uziVideos','spinePal2','uziTitres','uziDisco7','uziNeuf','uziDz','uziNum'];
+const vide=()=>{CACHES.forEach(ls.del);MM=null};
+const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
   local:a=>mode==='mien'||ls.get('icePending',[]).some(x=>same(x,a)),
   listen(a){
@@ -381,10 +394,16 @@ function sheet(html,cls=''){
   const o=document.createElement('div');o.className='ov '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML=`<div class="ovc" tabindex="-1">${html}</div>`;document.body.appendChild(o);const last=document.activeElement;
   const close=()=>{const i=stack.indexOf(o);if(i<0)return;stack.splice(i,1);o.classList.remove('show');if(!stack.length)document.documentElement.classList.remove('lock');setTimeout(()=>o.remove(),260);o.onclose&&o.onclose();try{last&&last.focus({preventScroll:true})}catch(e){}};
-  o.close=close;stack.push(o);document.documentElement.classList.add('lock');
+  const ti=o.querySelector('h2');o.setAttribute('aria-label',ti?ti.innerText.replace(/\s+/g,' ').trim()||ti.textContent:'Fenêtre');
+  o.close=close;stack.push(o);pousse();document.documentElement.classList.add('lock');
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))close()});
   o.firstChild.focus({preventScroll:true});requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('show')));return o;
 }
+/* le bouton retour du téléphone ferme la fenêtre ouverte, puis ramène à l'accueil, au lieu de quitter UZI */
+const pousse=()=>{try{if(!(history.state&&history.state.uzi))history.pushState({uzi:1},'')}catch(e){}};
+addEventListener('popstate',()=>{const o=stack[stack.length-1],seuil=document.documentElement.classList.contains('seuil');
+  if(o){if(seuil&&stack.length===1&&!o.querySelector('.pq [data-b]'))return;const r=o.querySelector('.pq [data-b]');r?r.click():o.close();if(stack.length)pousse();else if(UZI.tab&&UZI.tab()!=='today')pousse();return}
+  if(UZI.tab&&UZI.tab()!=='today')window.ICEtab('today')});
 addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.length-1];
   if(e.key==='Escape'&&!document.documentElement.classList.contains('seuil')){e.stopImmediatePropagation();o.close()}
   if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a[href],input,textarea,select,summary')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||a===o.firstChild)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}},true);
@@ -398,7 +417,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,jours,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

@@ -174,7 +174,7 @@ const zoomBy=f=>{const k=clamp(M.k*f,M.kf*.7,M.kf*16),x=M.W/2,y=M.H/2;fly({k,x:x
 /* rejouer : la toile se tisse dans l'ordre de tes écoutes */
 let rp=0;
 function stop(){if(!M.born)return;cancelAnimationFrame(rp);M.born=null;$('fcap').classList.remove('on');$('frep').classList.remove('run');M.dirty()}
-function replay(){if(M.born)return stop();const mv=release();closeSheet();home=null;fly(whole(),400,mv);
+function replay(){if(still.matches)return;if(M.born)return stop();const mv=release();closeSheet();home=null;fly(whole(),400,mv);
   const L=G.albums.filter(a=>a.ok).sort((a,b)=>String(a.date).localeCompare(String(b.date))),O=[...L,...(M.mode==='all'?G.albums.filter(a=>!a.ok):[])],seq=[],got=new Set(),of=new Map();G.nodes.forEach(n=>n.albums.forEach(a=>(of.get(a)||of.set(a,[]).get(a)).push(n)));G.edges.forEach(e=>e.p.forEach(p=>(of.get(p.al)||of.set(p.al,[]).get(p.al)).push(e.a,e.b)));
   O.forEach(a=>(of.get(a)||[]).forEach(n=>{if(!got.has(n)){got.add(n);seq.push([n,a])}}));const D=clamp(seq.length*22,2500,11000);M.born=new Set();$('frep').classList.add('run');let i=0,t0=0,ca=null;
   const st=now=>{if(!M.born)return;t0=t0||now;const e=Math.min(1,(now-t0)/D),to=Math.floor(seq.length*(e*.6+e*e*.4));while(i<to){M.born.add(seq[i][0]);i++}const a=seq[Math.max(0,i-1)]?.[1];if(a&&a.ok&&a!==ca){ca=a;$('fcap').innerHTML=`<span>${esc(U.fdate(a.date))}</span>${esc(a.title)}`;$('fcap').classList.add('on')}else if(a&&!a.ok)$('fcap').classList.remove('on');M.dirty();if(e<1)rp=requestAnimationFrame(st);else stop()};rp=requestAnimationFrame(st)}

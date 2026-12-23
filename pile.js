@@ -70,6 +70,8 @@ async function ask(o){
   let r=spread(pool,o.n);
   if(r.length<o.n&&o.sty.length){ // la sélection ne suffit pas : on va voir chez les voisins des artistes de ces styles
     const N=mix(C.filter(a=>o.sty.includes(a.s)&&inEra(a))).slice(0,4).map(a=>({name:a.artist})),x=N.length?await within(around(N,kind,ok,o.n),12000,null):null;if(x)r=spread([...r,...x.near,...x.mine.flat()],o.n)}
+  /* Deezer ne répond pas : la sélection d'UZI plutôt que rien */
+  if(!r.length&&o.mine){r=spread(mix(byKind(C.filter(ok),kind)),o.n);if(r.length)return{list:r,solo:true}}
   return{list:r.length<o.n?spread([...r,...pool],o.n,2):r};
 }
 /* durée, année, titres (Deezer), puis tous les liens Apple Music en une seule demande */

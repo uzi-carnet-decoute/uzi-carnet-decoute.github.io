@@ -17,7 +17,7 @@ function palOf(src){return new Promise(res=>{
     const d=x.getImageData(0,0,32,32).data,B={};
     for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],k=(r>>5)+','+(g>>5)+','+(b>>5);(B[k]=B[k]||{n:0,r:0,g:0,b:0});B[k].n++;B[k].r+=r;B[k].g+=g;B[k].b+=b}
     const tot=1024,pal=Object.values(B).filter(v=>v.n>=tot*.004).map(v=>[v.r/v.n,v.g/v.n,v.b/v.n,v.n/tot]).sort((p,q)=>q[3]-p[3]).slice(0,14).map(v=>v.map(n=>+n.toFixed(3)));
-    CC[src]=pal;ls.set('spinePal2',CC);res(pal)}catch(e){res(null)}};
+    CC[src]=pal;res(pal)}catch(e){res(null)}};
   im.onerror=()=>res(null);im.dataset.ko=1;im.src=UZI.thumb(src,100);})}
 const sat=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx?(mx-mn)/mx:0};
 const dist=(p,q)=>{const rm=(p[0]+q[0])/2,dr=p[0]-q[0],dg=p[1]-q[1],db=p[2]-q[2];return Math.sqrt((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db)};
@@ -25,7 +25,7 @@ function assign(list){
   const used=[];
   list.forEach((a,k)=>{
     const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k),v=[h%170+40,(h>>8)%130+30,(h>>16)%150+30,.5];return v});
-    const near=[...used.slice(-4)],glob=used;
+    const near=[...used.slice(-4)],glob=used.length>400?used.slice(-400):used;
     let best=null,bs=-1e9;
     for(const p of pal){const dn=near.length?Math.min(...near.map(q=>dist(p,q))):400,dg=glob.length?Math.min(...glob.map(q=>dist(p,q))):400;
       const mx=Math.max(p[0],p[1],p[2]),vivid=sat(p)*(mx/255);const sc=Math.min(dn,320)*1.1+Math.min(dg,260)*.6+vivid*520+Math.sqrt(p[3])*90-(mx<40?220:0)-(sat(p)<.12&&mx>225?80:0);if(sc>bs){bs=sc;best=p}}
@@ -34,8 +34,13 @@ function assign(list){
 }
 
 let ALL=[],A=[],open=null;
+/* d'abord l'étagère avec des couleurs d'attente, puis les vraies quand les pochettes arrivent */
+const colore=()=>document.querySelectorAll('#trk .sp').forEach(b=>{const a=ALL[+b.dataset.s];if(a&&a.col){b.style.setProperty('--c',a.col.c);b.style.setProperty('--t',a.col.t)}});
+async function teinte(){const T=ALL;let k=0;await Promise.all(Array.from({length:12},async()=>{while(k<T.length&&T===ALL){const a=T[k++];a.pal=await palOf(a.cover)}}));if(T!==ALL)return;assign(ALL);colore();
+  const l=new Set(ALL.map(a=>a.cover)),e=Object.entries(CC).filter(([k])=>l.has(k));ls.set('spinePal2',Object.fromEntries(e.slice(-600)))}
 function shelf(){
-  const rack=$('rack');if(!rack)return;
+  const rack=$('rack');if(!rack)return;curEl=null;open=null;$('acurb').parentNode.hidden=!ALL.length;
+  if(!ALL.length){rack.innerHTML='<p class="none vide">Tes albums se rangeront ici.</p>';$('ahint').hidden=true;return}
   const set=ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=19+h%7,dh=(h>>4)%30;
     return `<button class="sp${a.ok?'':' pile'}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
   rack.innerHTML=`<div class="trk" id="trk">${set}${set}${set}</div>`;
@@ -78,16 +83,17 @@ function cursor(){const r=$('rack');if(!r||!r.offsetParent||!$('trk'))return;con
   for(const b of $('trk').children){const q=b.getBoundingClientRect();const d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b}}
   if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('inpile',!a.ok);bt.dataset.s=best.dataset.s}
 
-Promise.all([fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]),fetch('data/queue.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[])]).then(async([L,P])=>{
+function range(L,P){
   A=L.map((a,k)=>[a,k]).sort((a,b)=>String(b[0].date).localeCompare(String(a[0].date))||b[1]-a[1]).map(x=>x[0]);
   const seen=new Set();ALL=[];
-  for(const a of L){const t=a.title.toLowerCase();if(seen.has(t))continue;seen.add(t);ALL.push({...a,ok:true,ref:a})}
-  for(const a of P){const t=a.title.toLowerCase();if(seen.has(t))continue;seen.add(t);ALL.push({...a,ok:false})}
-  const key=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  ALL.sort((p,q)=>key(p.artist).localeCompare(key(q.artist),'fr')||(q.year||0)-(p.year||0)||key(p.title).localeCompare(key(q.title),'fr'));
+  for(const [l,ok] of [[L,true],[P,false]])for(const a of l){const t=UZI.nq(a.title)+'|'+UZI.nq(a.artist);if(seen.has(t))continue;seen.add(t);ALL.push(ok?{...a,ok,ref:a}:{...a,ok})}
+  const cl=new Map(),key=s=>{let k=cl.get(s);if(k==null)cl.set(s,k=String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));return k},co=new Intl.Collator('fr').compare;
+  ALL.sort((p,q)=>co(key(p.artist),key(q.artist))||(q.year||0)-(p.year||0)||co(key(p.title),key(q.title)));
   $('acnt').textContent=`${L.length} écouté${L.length>1?'s':''} · ${P.length} dans la pile`;
-  await Promise.all(ALL.map(async a=>{a.pal=await palOf(a.cover)}));assign(ALL);
-  shelf();
+  ALL.forEach(a=>{a.pal=CC[a.cover]||null});assign(ALL);shelf();teinte();
+}
+UZI.data.then(({L,Q})=>{
+  range(L,Q);UZI.etagere=()=>{close();range(L,Q)};
   const rack=$('rack');drag(rack);
   rack.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)pick(b)});
   $('acurb').onclick=()=>{if(curEl&&!curEl.classList.contains('pile'))pick(curEl)};

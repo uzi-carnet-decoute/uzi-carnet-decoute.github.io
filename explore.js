@@ -16,7 +16,7 @@ function adder(){
     /* la version longue prend la place de la courte */
     swap(a,old){this.add(a);if(!got.has(KA(a)))return;U.db.unqueue(old);outQ(old);sw.set(KA(a),old);const p=U.pick();if(p&&p.title===old.title)U.setPick(a)},
     add(a){if(got.has(KA(a)))return;try{U.db.queue(a)}catch(e){U.toast('Impossible d\'ajouter',e.message);return}got.set(KA(a),a);Q.push(a);U.jobs=(U.jobs||0)+1;
-      U.details(a).then(d=>{if(!got.has(KA(a)))return;const f=U.featsOf(d),p={minutes:d.minutes||0,genre:d.genre||a.genre,year:a.year||d.year||'',feats:f,...(d.apple?{apple:d.apple}:{}),...(d.artistId?{artistId:d.artistId}:{})};U.db.patch(a,p);Object.assign(a,p);if(f.length&&!F[a.title])F[a.title]=f;if(d.artistId&&!ART[a.artist])ART[a.artist]=d.artistId;U.homeOld=true}).catch(()=>{}).finally(()=>U.jobs--)},
+      U.details(a).then(d=>{if(!got.has(KA(a)))return;const f=U.featsOf(d),p={minutes:d.minutes||0,genre:d.genre||a.genre,year:a.year||d.year||'',feats:f,...(d.apple?{apple:d.apple}:{}),...(d.artistId?{artistId:d.artistId}:{}),...(!a.cover&&d.cover?{cover:d.cover}:{})};U.db.patch(a,p);Object.assign(a,p);EC=null;if(f.length&&!F[a.title])F[a.title]=f;if(d.artistId&&!ART[a.artist])ART[a.artist]=d.artistId;U.homeOld=true}).catch(()=>{}).finally(()=>U.jobs--)},
     del(a){U.db.unqueue(a);got.delete(KA(a));outQ(a);const old=sw.get(KA(a));if(old){sw.delete(KA(a));U.db.back(old);Q.push(old);const p=U.pick();if(p&&p.title===a.title)U.setPick(old)}},
     /* à la fermeture : rien ne se recharge, la liste se met à jour sur place */
     done(){if(!got.size)return;soft();const n=got.size-sw.size;U.toast(n?plur(n,'album ajouté','albums ajoutés'):plur(sw.size,'version longue dans ta pile','versions longues dans ta pile'),n&&sw.size?`Et ${plur(sw.size,'version longue','versions longues')}.`:'Ta pile est à jour.')}};
@@ -26,7 +26,7 @@ U.pile=a=>{const s=adder();s.add(a);s.done()};
 const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splice(i,1)};
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){
-  index();prevoir(1500);U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
+  index();prevoir(1500);U.etagere&&U.etagere();U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
   if(!built)return;const y=scrollY,n=shown;if(dec==null)epoques();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
 }
 
@@ -57,13 +57,16 @@ UZI.album=(a,o={})=>{
 };
 
 /* ses sons déjà présents chez les autres : un feat sur un album du carnet n'est pas un projet qui manque */
-const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>{if(g.some(x=>nq(x)===k))s.push(t)}));return{sons:s,all,id:ART[n]||(Object.entries(ART).find(([x])=>nq(x)===k)||[])[1]}};
+/* invités et numéros rangés une fois par nom : avec un gros carnet, tout relire pour chaque artiste figeait l'appli */
+let EC=null,AI=null,AK=null;
+const range=()=>{EC=new Map();AI=new Map();AK=new Map(arts.map(x=>[nq(x.n),x]));all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>new Set(g.map(nq)).forEach(k=>{const l=EC.get(k);l?l.push(t):EC.set(k,[t])})));Object.entries(ART).forEach(([n,id])=>{const k=nq(n);if(!AI.has(k))AI.set(k,id)})};
+const echo=n=>{if(!EC)range();const k=nq(n);return{sons:EC.get(k)||[],all,id:ART[n]||AI.get(k)}};
 
 /* ---------- « !! » : cet artiste a des projets à ajouter. Ça pulse tant qu'on n'a pas ouvert sa page ---------- */
-const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>arts.find(x=>nq(x.n)===nq(n));
+const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>{if(!AK)range();return AK.get(nq(n))};
 function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(vk)])];U.live.set('uziVu',V);mark(n)}
-function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;let d=U.known(x.n,x.a,echo(x.n));if(!d){d=U.sortis(x.n,x.a);d.sure=true}
-  document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{if(b.dataset.a!==x.n)return;const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(vk(a))))})}
+function mark(n,bt){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;let d=U.known(x.n,x.a,echo(x.n));if(!d){d=U.sortis(x.n,x.a);d.sure=true}
+  (bt?[bt]:[...document.querySelectorAll('#exL .ln[data-a]')].filter(b=>b.dataset.a===x.n)).forEach(b=>{const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(vk(a))))})}
 /* d'abord les artistes à l'écran, puis d'avance ceux qu'on ne connaît pas encore : les « !! » sont là avant qu'on ouvre la page */
 let wait=[],busyA=false,ko=0;const tried=new Set();
 const eye='IntersectionObserver'in window?new IntersectionObserver(es=>{es.forEach(e=>{const n=e.target.dataset.a;if(e.isIntersecting){if(!wait.includes(n)&&!tried.has(n))wait.unshift(n)}else wait=wait.filter(x=>x!==n)});next()},{rootMargin:'120px'}):null;
@@ -71,12 +74,12 @@ async function next(){if(busyA||ko>2||!navigator.onLine)return;const n=wait.shif
   busyA=true;tried.add(n);const neuf=!U.known(n,x.a,echo(n));try{await U.missing(n,x.a,{...echo(n),lo:true});ko=0;mark(n)}catch(e){ko++;tried.delete(n)}
   /* Apple limite le nombre de questions par minute : on souffle entre deux artistes */
   if(neuf)await new Promise(r=>setTimeout(r,2500));busyA=false;next()}
-U.excl=()=>document.querySelectorAll('#exL .ln[data-a]').forEach(b=>mark(b.dataset.a));
-const watch=()=>{if(!eye)return;eye.disconnect();wait=[];document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{mark(b.dataset.a);eye.observe(b)})};
+U.excl=()=>document.querySelectorAll('#exL .ln[data-a]').forEach(b=>mark(b.dataset.a,b));
+const watch=()=>{if(!eye)return;eye.disconnect();wait=[];document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{mark(b.dataset.a,b);eye.observe(b)})};
 
 let avance=[],tA;
 const prevoir=ms=>{clearTimeout(tA);tA=setTimeout(()=>{const c=navigator.connection;if(U.mode==='visite'||(c&&c.saveData))return;
-  avance=[...arts].sort((p,q)=>q.a.length-p.a.length).filter(x=>!tried.has(x.n)&&(!U.libre||U.libre(x.n))&&!U.known(x.n,x.a,echo(x.n))).slice(0,30).map(x=>x.n);next()},ms)};
+  avance=[];for(const x of [...arts].sort((p,q)=>q.a.length-p.a.length)){if(avance.length>=30)break;if(!tried.has(x.n)&&(!U.libre||U.libre(x.n))&&!U.known(x.n,x.a,echo(x.n)))avance.push(x.n)}next()},ms)};
 
 /* ---------- page artiste ---------- */
 UZI.artist=(n,y0=0)=>{
@@ -87,8 +90,8 @@ UZI.artist=(n,y0=0)=>{
   const id=ART[n]||(Object.entries(ART).find(([x])=>nq(x)===k)||[])[1];
   const minutes=ok.reduce((s,a)=>s+(+a.minutes||0),0),yrs={};mine.forEach(a=>(yrs[a.year||'Sans date']=yrs[a.year||'Sans date']||[]).push(a));
   const left=mine.filter(a=>!heard(a)),best=[...R].sort((a,b)=>b.rating-a.rating)[0],long=Math.max(...n.split(/\s+/).map(x=>x.length));
-  const v=U.sheet(`<div class="art"><header>${X()}<div class="fan">${mine.slice(0,5).reverse().map((a,i,z)=>`<i style="--k:${i-(z.length-1)/2}" class="${heard(a)?'':'no'}">${img(a,300)}</i>`).join('')}</div><h2 style="--l:${Math.max(5,long)}">${esc(n)}</h2><p>${mine.length?`${ok.length} sur ${mine.length} écouté${ok.length>1?'s':''}`:'Croisé en invité'}</p>${mine.length?`<div class="gau"><i style="width:${ok.length/mine.length*100}%"></i></div>`:''}</header>
-  <div class="body">${ok.length?`<div class="fig"><div><b>${R.length?U.fr((R.reduce((s,a)=>s+a.rating,0)/R.length).toFixed(1).replace('.0','')):'—'}</b>ta moyenne</div><div><b>${minutes}</b>minutes avec</div><div><b>${C.length}</b>artistes liés</div></div>`:''}
+  const v=U.sheet(`<div class="art">${X()}<header><div class="fan">${mine.slice(0,5).reverse().map((a,i,z)=>`<i style="--k:${i-(z.length-1)/2}" class="${heard(a)?'':'no'}">${img(a,300)}</i>`).join('')}</div><h2 style="--l:${Math.max(5,long)}">${esc(n)}</h2><p>${mine.length?`${ok.length} sur ${mine.length} écouté${ok.length>1?'s':''}`:'Croisé en invité'}</p>${mine.length?`<div class="gau"><i style="width:${ok.length/mine.length*100}%"></i></div>`:''}</header>
+  <div class="body">${ok.length?`<div class="fig"><div><b>${R.length?U.fr((R.reduce((s,a)=>s+a.rating,0)/R.length).toFixed(1).replace('.0','')):'—'}</b>ta moyenne</div><div><b>${minutes}</b>minutes avec</div><div><b>${C.length}</b>artiste${C.length>1?'s':''} lié${C.length>1?'s':''}</div></div>`:''}
   ${best&&best.note?`<blockquote>${esc(best.note)}<cite>${esc(best.title)}, ${U.fr(best.rating)}/10</cite></blockquote>`:''}
   ${mine.length?`<h3>Au fil des années</h3><div class="yl">${Object.keys(yrs).sort((a,b)=>b-a).map(y=>`<div class="yr"><b>${y}</b><div>${yrs[y].map(a=>`<button data-t="${all.indexOf(a)}" class="${heard(a)?'':'no'}">${img(a,300,'loading="lazy"')}<span>${esc(a.title)}</span><small>${heard(a)?(a.rating!=null?U.fr(a.rating)+'/10':'écouté'):'à écouter'}</small></button>`).join('')}</div></div>`).join('')}</div>`:''}
   <div id="aCl"></div>
@@ -138,18 +141,20 @@ UZI.add=(q0='')=>{
     busy=true;R=[];draw('<p class="none">Recherche…</p>');
     t=setTimeout(async()=>{try{
         const dp=/^https?:/.test(s)?Promise.resolve([]):U.disco(s).catch(()=>[]);let r=[],ko=null;try{r=await U.search(s)}catch(x){ko=x}if(me!==n)return;
-        let d=await Promise.race([dp,new Promise(k=>setTimeout(()=>k(null),2500))]);if(me!==n)return;
+        /* Apple a répondu : on montre tout de suite, sans attendre la page complète de l'artiste */
+        if(r.length){R=r;cut=0;draw('<p class="none">Je cherche encore…</p>')}
+        let d=await Promise.race([dp,new Promise(k=>setTimeout(()=>k(null),2500))]);if(me!==n||(got.size&&r.length&&R===r))return got.size&&me===n?(busy=false,draw()):undefined;
         const show=d=>{busy=false;if(d&&d.length){const X=U.refus(d[0].artist);r=r.filter(a=>!X.has(a.dz));d=d.filter(a=>!X.has(a.dz))}if(d&&d.length>1){who=d[0].artist;const cn=find(who);seul=!!(cn&&U.known(cn.n,cn.a,echo(cn.n)));if(!seul)U.homonymes(who).then(h=>{if(me!==n)return;seul=h.length<2;plusieurs=!seul;draw()}).catch(()=>{});const D=d.sort((p,q)=>(q.year||0)-(p.year||0));R=[...D,...r.filter(a=>!D.some(x=>U.same(x,a)))];cut=D.length}else{R=r;cut=0}draw(R.length?'':'<p class="none">Aucun album à ce nom.</p>')};
         if(ko&&!(d&&d.length))throw ko;show(d);
         if(d===null||(!d.length&&r.some(a=>nq(a.artist)===nq(s)))){d=d===null?await dp:[];if(!d.length)d=await U.disco(s,r).catch(()=>[]);if(me===n&&d.length>1&&!got.size)show(d)}
-      }catch(e){if(me!==n)return;busy=false;draw(`<p class="none">${/github\.io$/.test(location.hostname)?'La recherche ne répond pas. Vérifie ta connexion, ou écris l\'album à la main.':'Le panneau à côté du chat ne peut pas chercher en ligne. <a href="https://uzi-carnet-decoute.github.io/" target="_blank" rel="noopener">Ouvre UZI sur le site</a>, ou écris l\'album à la main.'}</p>`)}},420)};
+      }catch(e){if(me!==n)return;busy=false;draw(`<p class="none">${e&&e.code==='LIEN'?'Ce lien n\'est pas lisible ici. Écris plutôt le titre ou l\'artiste.':/github\.io$/.test(location.hostname)?'La recherche ne répond pas. Vérifie ta connexion, ou écris l\'album à la main.':'Le panneau à côté du chat ne peut pas chercher en ligne. <a href="https://uzi-carnet-decoute.github.io/" target="_blank" rel="noopener">Ouvre UZI sur le site</a>, ou écris l\'album à la main.'}</p>`)}},420)};
   q('#aQ').oninput=run;
   q('#aL').onclick=e=>{const b=e.target.closest('button');if(!b||b.closest('form'))return;
     if(b.dataset.a!=null){v.close();U.artist(b.dataset.a);return}
     if(b.dataset.ar!=null){v.close();ICEtab('explore');myArtists();return}
     if(b.dataset.k!=null){const a=R[+b.dataset.k],k=K(a);got.has(k)?S.del(a):add(a);const y=q('#aL').parentNode.parentNode.scrollTop;draw();bar();q('#aL').parentNode.parentNode.scrollTop=y;const f=q(`[data-k="${b.dataset.k}"]`);f&&f.focus({preventScroll:true});return}
     if(b.dataset.all!=null){R.slice(0,cut).forEach(add);draw();bar();return}
-    if(b.dataset.m!=null){q('#aL').innerHTML=`<form class="man"><label class="fl" for="mT">Titre</label><input id="mT" type="text" required value="${esc(q('#aQ').value.trim())}"><label class="fl" for="mA">Artiste</label><input id="mA" type="text" required><button class="b1 w">Ajouter</button></form>`;q('form').onsubmit=ev=>{ev.preventDefault();const T=q('#mT').value.trim(),A=q('#mA').value.trim();if(!T||!A)return;add({title:T,artist:A});R=[{title:T,artist:A}];who='';cut=0;draw();bar()}}};
+    if(b.dataset.m!=null){n++;clearTimeout(t);q('#aL').innerHTML=`<form class="man"><label class="fl" for="mT">Titre</label><input id="mT" type="text" required value="${esc(q('#aQ').value.trim())}"><label class="fl" for="mA">Artiste</label><input id="mA" type="text" required><button class="b1 w">Ajouter</button></form>`;q('form').onsubmit=ev=>{ev.preventDefault();const T=q('#mT').value.trim(),A=q('#mA').value.trim();if(!T||!A)return;add({title:T,artist:A});R=[{title:T,artist:A}];who='';cut=0;draw();bar()}}};
   q('#aOk').onclick=()=>v.close();
   v.onclose=()=>S.done();
   run();setTimeout(()=>q('#aQ').focus(),320);
@@ -163,7 +168,7 @@ const dOf=a=>a.year?Math.floor(a.year/10)*10:null;
 const byA=(p,q)=>nq(p.artist).localeCompare(nq(q.artist),'fr')||(q.year||0)-(p.year||0);
 function list(){const k=nq($('exQ').value);let r=all.filter(a=>(dec==null||dOf(a)===dec)&&(!k||nq(a.title+' '+a.artist).includes(k)));
   if(sort==='az')r.sort(byA);if(sort==='new')r.sort((p,q)=>(q.year||0)-(p.year||0)||byA(p,q));if(sort==='old')r.sort((p,q)=>(p.year||9999)-(q.year||9999)||byA(p,q));if(sort==='court')r.sort((p,q)=>(p.minutes||999)-(q.minutes||999));return r}
-const miss=()=>{const v=$('exQ').value.trim();return `<div class="miss"><p><b>${esc(v||'Rien')}</b> n'est pas enregistré.</p>${v&&U.mode!=='visite'?'<button type="button" class="b3" data-miss>Le chercher pour l\'ajouter</button>':''}</div>`};
+const miss=()=>{const v=$('exQ').value.trim();if(!v)return `<div class="miss"><p>${dec!=null?'Aucun album de ces années-là.':'Ton carnet est vide. Ajoute un premier album juste au-dessus.'}</p></div>`;return `<div class="miss"><p><b>${esc(v)}</b> n'est pas enregistré.</p>${v&&U.mode!=='visite'?'<button type="button" class="b3" data-miss>Le chercher pour l\'ajouter</button>':''}</div>`};
 function draw(more){
   const k=nq($('exQ').value);
   $('exM').innerHTML=(dec!=null?`<button aria-pressed="true" data-nd>Années ${dec} ×</button>`:'')+[['albums','Albums'],['artistes','Artistes']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${view===v}">${t}</button>`).join('')+(view==='albums'?`<select id="exS" aria-label="Trier">${[['az','Par artiste'],['new','Récents d\'abord'],['old','Anciens d\'abord'],['court','Les plus courts']].map(([v,t])=>`<option value="${v}"${sort===v?' selected':''}>${t}</option>`).join('')}</select>`:'');
@@ -177,7 +182,7 @@ function draw(more){
 /* hors zone : un album par semaine, loin de ce que tu écoutes d'habitude */
 function zone(){
   const S=$('exZ');if(!Q.length){S.hidden=true;return}
-  const seen=new Set(L.flatMap(a=>U.names(a.artist).map(nq))),ds=L.map(dOf).filter(Boolean).sort((a,b)=>a-b),med=ds.length?ds[ds.length>>1]:null;
+  const seen=new Set(L.flatMap(a=>U.names(a.artist).map(nq))),ds=L.map(dOf).filter(Boolean).sort((a,b)=>a-b),med=ds.length>4?ds[ds.length>>1]:null;
   const t=new Date(),w=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5+3)/7),cnt={};Q.forEach(a=>{const k=nq(a.artist);cnt[k]=(cnt[k]||0)+1});const P=Q.filter(a=>!U.libre||U.libre(a.artist));
   let c=med?P.filter(a=>dOf(a)&&Math.abs(dOf(a)-med)>=20&&!seen.has(nq(a.artist))):[],why=a=>`Sorti en ${a.year}. Tes écoutes, elles, sont surtout des années ${med}.`;
   if(!c.length){c=P.filter(a=>!seen.has(nq(a.artist))&&cnt[nq(a.artist)]===1);why=()=>'Un artiste que tu n\'as encore jamais écouté ici.'}
@@ -205,7 +210,7 @@ function build(){
   $('exM').onchange=e=>{sort=e.target.value;draw()};
   $('exL').onclick=e=>{if(e.target.closest('[data-miss]'))return U.add($('exQ').value.trim());const t=e.target.closest('button[data-t]'),a=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(a)U.artist(a.dataset.a)};
 }
-function index(){const s=new Set();all=[...L,...Q].filter(a=>{const k=nq(a.title+'|'+a.artist);if(s.has(k))return false;s.add(k);return true});
+function index(){EC=AK=null;const s=new Set();all=[...L,...Q].filter(a=>{const k=KA(a);if(s.has(k))return false;s.add(k);return true});
   const m=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!m.has(k))m.set(k,{n,a:[],ok:0});const x=m.get(k);x.a.push(a);if(heard(a))x.ok++}));arts=[...m.values()].sort((p,q)=>nq(p.n).localeCompare(nq(q.n),'fr')||p.n.localeCompare(q.n,'fr'))}
 /* L et Q sont les mêmes listes que dans les autres pages : un ajout se voit partout */
 const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index();U.graine().then(()=>{if(built)watch();prevoir(2500)})});

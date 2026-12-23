@@ -33,7 +33,7 @@ try{var m=JSON.parse(localStorage.getItem('uziMode'));if(/github\.io$/.test(loca
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e6e4df,#141414);--ink:light-dark(#111,#f1efe8);--mute:light-dark(#6b6862,#9b978e);--line:light-dark(#11111126,#ffffff24);--paper:#f1ece1;--acc:#6fcf97;--dom:#2a2a2a;--hink:#f4f1ea}
+:root{color-scheme:light dark;--bg:light-dark(#e6e4df,#141414);--ink:light-dark(#111,#f1efe8);--mute:light-dark(#625f59,#9b978e);--line:light-dark(#11111126,#ffffff24);--paper:#f1ece1;--acc:#6fcf97;--dom:#2a2a2a;--hink:#f4f1ea}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Courier Prime",ui-monospace,monospace;overflow-x:clip}
@@ -48,17 +48,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
 .mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1797947739">
-<link rel="stylesheet" href="arch.css?v=1797950543">
-<link rel="stylesheet" href="mur.css?v=1797961682">
-<link rel="stylesheet" href="fil.css?v=1797947739">
-<link rel="stylesheet" href="uzi.css?v=1798030418">
+<link rel="stylesheet" href="app.css?v=1798056754">
+<link rel="stylesheet" href="arch.css?v=1798056754">
+<link rel="stylesheet" href="mur.css?v=1798056754">
+<link rel="stylesheet" href="fil.css?v=1798056754">
+<link rel="stylesheet" href="uzi.css?v=1798056754">
 </head>
 <body>
 <!-- en tête de page : l'écran d'arrivée est construit avant que le reste ne s'affiche -->
-<script src="uzi.js?v=1798033094"></script>
-<script src="musique.js?v=1798051111"></script>
-<script src="cloud.js?v=1797975750"></script>
+<script src="uzi.js?v=1798056754"></script>
+<script src="musique.js?v=1798056754"></script>
+<script src="cloud.js?v=1798056754"></script>
 
 <div class="view on" data-v="today">
 <section class="hero0"><div class="htop"><span class="uzi">UZI</span><button class="bulb" type="button" aria-label="Comment marche UZI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 20.8h4M8.8 14.6A6.3 6.3 0 1 1 15.2 14.6c-.6.5-.9 1.1-.9 1.8v1.1H9.7v-1.1c0-.7-.3-1.3-.9-1.8z"/></svg></button><span class="serie"><b id="sS">–</b> <span id="sSl">jours d'affilée</span></span><button class="gear" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
@@ -339,7 +339,7 @@ const MO=['janvier','février','mars','avril','mai','juin','juillet','août','se
 const WD=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const fdate=s=>{const d=pd(s);return `${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`};
+const fdate=s=>UZI.fdate(s);
 const root=document.documentElement.style;
 let A=[],i=0,cm,per='m';
 
@@ -363,7 +363,7 @@ const dur=t=>{const p=String(t||'').split(':');return p.length===3?`${+p[0]} h $
 function badge(a,n){
   const no=`N° ${String(n).padStart(3,'0')}.`,nt=a.tracklist?.length;
   const avg=nt&&a.duration?Math.round(secs(a.duration)/nt):0;
-  const same=A.filter(x=>x.artist===a.artist).length;
+  const same=A.slice(A.indexOf(a)).filter(x=>x.artist===a.artist).length; // A va du plus récent au plus ancien
   const wd=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][pd(a.date).getDay()];
   const front=`<div class="sleeve front">${holes}<article class="card">
     <div class="top"><h2 class="big">Album<br>du jour.</h2><span class="no">${no}</span></div>
@@ -392,7 +392,7 @@ function badge(a,n){
     <div class="rows" style="margin-top:0">
       ${nt>12?`<div class="row" style="display:block"><span>Titres · ${nt}</span><ol class="tl hand long">${a.tracklist.map(t=>`<li>${trk(a,t)}</li>`).join('')}</ol></div>`:nt?row('Titres',`<ol class="tl">${a.tracklist.map(t=>`<li>${trk(a,t)}</li>`).join('')}</ol>`):''}
     </div>
-    <div class="chips">${avg?`<span>${Math.floor(avg/60)}:${String(avg%60).padStart(2,'0')} / titre</span>`:''}<span>${same>1?`${same}ᵉ album de ${esc(a.artist)} ici`:`1er album de ${esc(a.artist)} ici`}</span><span>${esc(a.year)}</span></div>
+    <div class="chips">${avg?`<span>${Math.floor(avg/60)}:${String(avg%60).padStart(2,'0')} / titre</span>`:''}<span>${same>1?`${same}ᵉ album de ${esc(a.artist)} ici`:`1er album de ${esc(a.artist)} ici`}</span>${a.year?`<span>${esc(a.year)}</span>`:''}</div>
     <div class="foot"><span class="big">Side B.</span><div class="bars">${bars(a.title+a.date)}</div></div>
   </article><div class="glare"></div></div>`;
   return `${clip}<div class="inner" id="inner" role="button" tabindex="0" aria-label="Retourner le badge">${front}${back}</div>`;
@@ -420,17 +420,17 @@ function cal(){
   $('mt').textContent=MO[m][0].toUpperCase()+MO[m].slice(1)+' '+y;
   let o=['L','M','M','J','V','S','D'].map(d=>`<div class="dn">${d}</div>`).join('');
   for(let k=0;k<f;k++)o+='<div class="day off"></div>';
-  for(let d=1;d<=n;d++){const s=key(new Date(y,m,d)),x=A.findIndex(a=>a.date===s),c=A.filter(a=>a.date===s).length;
-    o+=x>=0?`<button class="day has${s===t?' today':''}" data-d="${s}" aria-label="${esc(A[x].title)}"><img src="${esc(UZI.thumb(A[x].cover,200))}" alt=""><span>${d}</span>${c>1?`<b class="ct">×${c}</b>`:''}</button>`:`<div class="day${s===t?' today':''}">${d}</div>`}
+  for(let d=1;d<=n;d++){const s=key(new Date(y,m,d)),j=A.filter(a=>UZI.jours(a).includes(s)),x=j.length?A.indexOf(j.find(a=>a.date===s)||j[0]):-1,c=j.length;
+    o+=x>=0?`<button class="day has${s===t?' today':''}" data-d="${s}" aria-label="${d} ${MO[m]} : ${j.map(a=>esc(a.title)).join(', ')}"><img src="${esc(UZI.thumb(A[x].cover,200))}" alt=""><span>${d}</span>${c>1?`<b class="ct">×${c}</b>`:''}</button>`:`<div class="day${s===t?' today':''}">${d}</div>`}
   $('cal').innerHTML=o;
 }
 
 /* ---------- récap ---------- */
-function streaks(L){const ds=[...new Set(L.map(a=>a.date))].sort();let best=0,c=0,prev=null;for(const s of ds){const d=pd(s);c=prev&&(d-prev)/864e5<1.5?c+1:1;best=Math.max(best,c);prev=d}return best}
+function streaks(L){const ds=[...new Set(L.flatMap(UZI.jours))].sort();let best=0,c=0,prev=null;for(const s of ds){const d=pd(s);c=prev&&(d-prev)/864e5<1.5?c+1:1;best=Math.max(best,c);prev=d}return best}
 function barsHTML(m,lab){const e=Object.entries(m).sort((p,q)=>q[1]-p[1]).slice(0,5);if(!e.length)return '<p class="none">Rien encore.</p>';const mx=e[0][1];return e.map(([k,v])=>`<div class="bar"><em>${esc(lab?lab(k):k)}</em><span><i style="width:${v/mx*100}%"></i></span><b>${v}</b></div>`).join('')}
 function lineup(L){
-  const c={};L.forEach(a=>a.artist.split(/\s*&\s*|\s*,\s*|\s+x\s+/i).forEach(n=>{n=n.trim();if(n)c[n]=(c[n]||0)+1}));
-  L.forEach(a=>(a.tracklist||[]).forEach(t=>{const m=t.match(/feat\.?\s*([^)]+)\)/i);if(m)m[1].split(/\s*&\s*|\s*,\s*/).forEach(n=>{n=n.trim();if(n&&!(n in c))c[n]=0})}));
+  const c={};L.forEach(a=>UZI.names(a.artist).flatMap(n=>n.split(/\s+x\s+/i)).forEach(n=>{n=n.trim();if(n)c[n]=(c[n]||0)+1}));
+  L.forEach(a=>(a.tracklist||[]).forEach(t=>{const m=t.match(/feat\.?\s*([^)]+)\)/i);if(m)UZI.names(m[1]).forEach(n=>{n=n.trim();if(n&&!(n in c))c[n]=0})}));
   const e=Object.entries(c).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0]));
   if(!e.length)return '<p class="none">Personne à l\'affiche pour l\'instant.</p>';
   const main=e.filter(x=>x[1]>0),guests=e.filter(x=>x[1]===0).slice(0,18);
@@ -448,22 +448,22 @@ function recap(){
   const tm=min>=60?`${Math.floor(min/60)} h ${String(min%60).padStart(2,'0')}`:`${min} min`;
   const avg=R.length?(R.reduce((s,a)=>s+ +a.rating,0)/R.length).toFixed(1).replace('.',',')+'/10':'—';
   $('kpis').innerHTML=`<div class="c"><div class="shop">UZI</div><div class="sm">${esc({m:'Relevé du mois',y:'Relevé de l\'année',a:'Relevé complet'}[per])} — ${esc(fdate(key(now2)))} ${hh}</div></div><hr>
-  ${ln('Albums écoutés',L.length)}${ln('Temps d\'écoute',tm)}${ln('Artistes',new Set(L.flatMap(a=>a.artist.split(/\s*&\s*|\s*,\s*/))).size)}${ln('Note moyenne',avg)}${ln('Meilleure série',streaks(L)+' j')}<hr>
+  ${ln('Albums écoutés',L.length)}${ln('Temps d\'écoute',tm)}${ln('Artistes',new Set(L.flatMap(a=>UZI.names(a.artist))).size)}${ln('Note moyenne',avg)}${ln('Meilleure série',streaks(L)+' j')}<hr>
   <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
   <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
-  $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>a.artist.split(/\s*&\s*|\s*,\s*/))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
+  $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>UZI.names(a.artist))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
   const ink=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255;return l>.6?'#111':'#fff'};
   const rk=[...R].sort((p,q)=>q.rating-p.rating);
-  $('rB').innerHTML=rk.length?`<div class="rk${rk.length>10?' sl':''}">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(UZI.thumb(a.cover,150))}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)} · ${a.year}</span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>${rk.length>10?`<p class="rkh">${rk.length} albums notés · fais défiler</p>`:''}`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
+  $('rB').innerHTML=rk.length?`<div class="rk${rk.length>10?' sl':''}">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(UZI.thumb(a.cover,150))}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>${rk.length>10?`<p class="rkh">${rk.length} albums notés · fais défiler</p>`:''}`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
 }
 
 function grid(){
-  $('grid').innerHTML=A.map((a,k)=>`<button class="mini" data-i="${k}"><div class="pc"><img src="${esc(a.cover)}" alt="Pochette de ${esc(a.title)}">${a.pending?'<span class="wt">En attente</span>':''}<em>${esc(a.artist)}</em></div><p><b>${esc(a.title)}</b>${esc(fdate(a.date))}</p></button>`).join('')+`<div class="slot">Prochain album ?</div>`;
+  $('grid').innerHTML=A.map((a,k)=>`<button class="mini" data-i="${k}"><div class="pc"><img loading="lazy" src="${esc(UZI.thumb(a.cover,400))}" alt="Pochette de ${esc(a.title)}">${a.pending?'<span class="wt">En attente</span>':''}<em>${esc(a.artist)}</em></div><p><b>${esc(a.title)}</b>${esc(fdate(a.date))}</p></button>`).join('')+`<div class="slot">Prochain album ?</div>`;
 }
 function wall(){
   const cols=innerWidth>=1000?12:innerWidth>=640?8:6,n=Math.max(cols*3,Math.ceil((A.length+1)/cols)*cols),R=[...A].reverse();
   $('mosaic').style.setProperty('--cols',cols);
-  let o=R.map(a=>`<button data-i="${A.indexOf(a)}" aria-label="${esc(a.title)}"><img src="${esc(a.cover)}" alt=""></button>`).join('');
+  let o=R.map(a=>`<button data-i="${A.indexOf(a)}" aria-label="${esc(a.title)}"><img loading="lazy" src="${esc(UZI.thumb(a.cover,150))}" alt=""></button>`).join('');
   for(let k=A.length;k<n;k++)o+=`<div class="ghost">${String(k+1).padStart(3,'0')}</div>`;
   $('mosaic').innerHTML=o;
   $('wcount').textContent=`${A.length} pochette${A.length>1?'s':''} · ${n-A.length} cases à remplir`;
@@ -472,7 +472,7 @@ let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(wall,200)})
 function stats(){
   $('sN').textContent=A.length;
   $('sM').textContent=A.reduce((s,a)=>s+(a.minutes||0),0);
-  const set=new Set(A.map(a=>a.date));let d=new Date(),c=0;
+  const set=new Set(A.flatMap(UZI.jours));let d=new Date(),c=0;
   if(!set.has(key(d)))d.setDate(d.getDate()-1);
   while(set.has(key(d))){c++;d.setDate(d.getDate()-1)}
   $('sS').textContent=c;$('sSl').textContent=c>1?'jours d\'affilée':'jour d\'affilée';document.querySelector('.serie').hidden=!c;
@@ -505,15 +505,15 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
 
 }
 </script>
-<script src="app.js?v=1797975955"></script>
-<script src="bulle.js?v=1797975750"></script>
-<script src="clips.js?v=1798030418"></script>
-<script src="explore.js?v=1798030418"></script>
-<script src="nouv.js?v=1798045806"></script>
-<script src="home.js?v=1798025143"></script>
-<script src="pile.js?v=1797957030"></script>
-<script src="guide.js?v=1798030418"></script>
-<script src="moi.js?v=1798030418"></script>
-<script src="infos.js?v=1798048081"></script>
+<script src="app.js?v=1798056754"></script>
+<script src="bulle.js?v=1798056754"></script>
+<script src="clips.js?v=1798056754"></script>
+<script src="explore.js?v=1798056754"></script>
+<script src="nouv.js?v=1798056754"></script>
+<script src="home.js?v=1798056754"></script>
+<script src="pile.js?v=1798056754"></script>
+<script src="guide.js?v=1798056754"></script>
+<script src="moi.js?v=1798056754"></script>
+<script src="infos.js?v=1798056754"></script>
 </body>
 </html>
