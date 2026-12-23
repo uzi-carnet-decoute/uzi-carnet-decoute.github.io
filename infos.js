@@ -37,6 +37,7 @@ U.infos=()=>{
   <h2 class="hh l2">Mentions légales</h2>
   ${B('Qui fait UZI','UZI · Carnet d\'écoute est un projet personnel, gratuit et non professionnel. Comme la loi le permet (article 1-1 de la loi du 21 juin 2004), la personne qui l\'édite a choisi de rester anonyme.',`Contact : ${joindre}.`)}
   ${B('Hébergeur','GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.')}
+  ${B('Droits','© 2026 UZI · Carnet d\'écoute. Tous droits réservés sur les textes, le design et le code du site : pas de copie ni de réutilisation sans accord.')}
   ${B('Pochettes et marques','Les pochettes, les titres et les noms d\'artistes appartiennent à leurs propriétaires. UZI n\'héberge aucune musique ni aucune vidéo, et n\'est lié ni à Apple, ni à Spotify, ni à Deezer, ni à YouTube, ni aux artistes.','Un contenu te pose problème ? Écris-nous, on regarde et on le retire si besoin.')}
   <p class="none">Mis à jour le ${MAJ}.</p></div>`,'paper legv');
   const b=v.querySelector('#inC');if(b){const d=()=>{b.textContent=ls.get('uziNonCompte',0)===1?'Me compter à nouveau':'Ne pas me compter'};d();b.onclick=()=>{ls.get('uziNonCompte',0)===1?ls.del('uziNonCompte'):ls.set('uziNonCompte',1);d()}}
