@@ -322,6 +322,14 @@ function repare(Q){
   ls.set(k,l.map(x=>{if(!ak(x))return x;if(mode!=='mien'||mis)return null;mis=true;return clean(y)}).filter(Boolean));
   if(mode!=='mien')ls.set('uziQDel',ls.get('uziQDel',[]).filter(d=>!ak(d)));
 }
+/* un son garde toujours ses invités, partout où il est cité. On compare les titres sans « feat. », puis on reprend le plus complet :
+   celui de la liste des titres, sinon les invités relevés pour cet album */
+const FT=/\s*(?:[([]\s*(?:feat|ft|avec|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.+$)/i,nu=t=>nq(String(t||'').replace(FT,'')),aFt=t=>FT.test(String(t||''));
+function invites(a,f){
+  const G=new Map((f||[]).map(([t,g])=>[nu(t),g])),plein=t=>{if(!t||aFt(t))return t;const g=G.get(nu(t));return g&&g.length?`${t} (feat. ${g.join(', ')})`:t};
+  const T=(a.tracklist||[]).map(plein),son=t=>{if(!t||aFt(t))return t;return T.find(x=>nq(x)===nq(t))||T.find(x=>nu(x)===nu(t))||plein(t)};
+  return{...a,...(a.tracklist?{tracklist:T}:{}),...(a.fav_track?{fav_track:son(a.fav_track)}:{}),...(a.re?{re:a.re.map(r=>r.fav_track?{...r,fav_track:son(r.fav_track)}:r)}:{})};
+}
 async function compose(){
   const b=await loadBase();let L,Q,F={...b.F},A={...b.A};
   if(mode!=='visite')repare(b.Q);
@@ -334,6 +342,7 @@ async function compose(){
     L=[...b.L,...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
     Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>![...b.Q,...b.L].some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
+  L=L.map(a=>invites(a,F[a.title]));
   L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
   Q.forEach(a=>{if(!F[a.title]&&a.feats&&a.feats.length)F[a.title]=a.feats});
   if(mode!=='visite')[...L,...Q].forEach(a=>{if(a.artistId&&!A[a.artist])A[a.artist]=a.artistId});
@@ -422,7 +431,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,nu,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
