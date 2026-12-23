@@ -125,7 +125,9 @@ UZI.pick20=save=>{
       t=setTimeout(async()=>{let r=null;try{r=(await dz('search/artist?limit=12&q='+encodeURIComponent(s))).data||[]}catch(e){}if(me!==n||!q('#pqR'))return;
         if(!r){const C=await CAT(),k=nq(s);r=[...new Set(C.map(a=>a.artist))].filter(x=>nq(x).includes(k)).slice(0,6).map(name=>({name,al:C.find(a=>a.artist===name)}))}
         /* deux artistes du même nom restent tous les deux dans la liste, sauf les pages presque vides : c'est la pochette qui les départage */
-        const m=new Map();r.filter(x=>x.nb_album!==0).forEach(x=>m.set(nq(x.name),Math.max(m.get(nq(x.name))||0,x.nb_fan||0)));const l=r.filter(x=>x.nb_album!==0&&(!x.id||x.nb_fan===m.get(nq(x.name))||x.nb_fan>=300)).sort((a,b)=>(nq(b.name)===nq(s))-(nq(a.name)===nq(s))||(b.nb_fan||0)-(a.nb_fan||0)).slice(0,6);
+        /* BU$HI répond aussi à « bushi » : d'abord les noms exacts, puis ceux qui contiennent la recherche, puis le reste */
+        const lis=t=>nq(String(t).replace(/\$/g,'s').replace(/€/g,'e')),ks=lis(s),pres=t=>lis(t)===ks?2:lis(t).includes(ks)?1:0;
+        const m=new Map();r.filter(x=>x.nb_album!==0).forEach(x=>m.set(nq(x.name),Math.max(m.get(nq(x.name))||0,x.nb_fan||0)));const l=r.filter(x=>x.nb_album!==0&&(!x.id||x.nb_fan===m.get(nq(x.name))||x.nb_fan>=300)).sort((a,b)=>pres(b.name)-pres(a.name)||(b.nb_fan||0)-(a.nb_fan||0)).slice(0,6);
         q('#pqR').innerHTML=l.map((x,i)=>`<button type="button" class="ln" data-k="${i}">${x.al?img(x.al,150):'<i class="att"></i>'}<span><b>${esc(x.name)}</b><small>${x.al?esc(x.al.title):''}</small></span><em>Ajouter</em></button>`).join('')||'<p class="pqs">Aucun artiste à ce nom.</p>';q('#pqR')._l=l;
         l.forEach((x,i)=>{if(x.id&&!x.al)visage(x.id).catch(()=>null).then(a=>{x.al=a;const b=me===n&&q(`#pqR [data-k="${i}"]`);if(!b)return;b.querySelector('.att').outerHTML=img(a||{title:x.name},150);if(a)b.querySelector('small').textContent=a.title})})},350)};
     box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
