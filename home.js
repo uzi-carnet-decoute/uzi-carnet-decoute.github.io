@@ -23,7 +23,7 @@ function choose(){
   H.innerHTML=`<h1>${NOW()<18?'Quel album<br>aujourd\'hui ?':'Un album<br>ce soir ?'}</h1>
   <div class="reel" id="reel"><div class="track" id="track"></div><div class="needle"></div></div>
   <div class="cta"><button class="b1" id="roll">Tirer un album</button></div>
-  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.</p>${Q.length<8?'<button class="lk" id="hFill">Remplir ma pile</button>':''}`;
+  <p class="lead sm" id="hq">${Q.length} album${Q.length>1?'s':''} t'attend${Q.length>1?'ent':''} dans la pile.${U.mode!=='visite'&&U.serie(L.flatMap(U.jours)).joker?'<br>Hier a sauté, mais ton joker garde ta série.':''}</p>${Q.length<8?'<button class="lk" id="hFill">Remplir ma pile</button>':''}`;
   if($('hFill'))$('hFill').onclick=()=>U.fill();
   lay(null);$('roll').onclick=roll;
 }

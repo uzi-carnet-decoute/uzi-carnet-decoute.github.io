@@ -311,3 +311,4 @@ h1,h2,h3,.uzi,.trn b,.tampon div{word-spacing:.1em}
 @media (orientation:landscape){.wrap,.htop{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.bu{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}}
 @media (max-width:300px){.nh{flex-wrap:wrap}.nh>div{flex:1 1 100%}.tab span{font-size:9px}.poster{overflow-wrap:anywhere}}
 .r span{overflow-wrap:anywhere}@media (max-width:360px){.r>span{white-space:normal}}
+input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;min-height:0;font-size:inherit}

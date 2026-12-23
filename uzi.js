@@ -11,6 +11,11 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const nq=s=>{const t=String(s||'').toLowerCase();return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()||t.replace(/\s+/g,'')};
 /* les jours où un album a été écouté : la première fois, puis chaque réécoute */
 const jours=a=>[a.date,...(a.re||[]).map(r=>r.date)];
+/* la série : jours d'écoute qui se suivent. Un jour raté ne la casse pas, à condition qu'il soit le seul en 7 jours (le joker) */
+const nj=s=>{const[y,m,d]=String(s).split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const recule=(S,j)=>{let c=0,jk=null;for(;;j--){if(S.has(j)){c++;continue}if(S.has(j-1)&&(jk==null||jk-j>=7)){jk=j;continue}return{c,jk}}};
+const serie=dates=>{const S=new Set(dates.map(nj)),t=nj(dkey()),r=recule(S,S.has(t)?t:t-1);return{n:r.c,joker:!!r.c&&!S.has(t-1)}};
+const record=dates=>{const S=new Set(dates.map(nj));let b=0;for(const j of S)if(!S.has(j+1))b=Math.max(b,recule(S,j).c);return b};
 const same=(a,b)=>nq(a.title)===nq(b.title)&&nq(a.artist)===nq(b.artist);
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
@@ -417,7 +422,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,jours,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

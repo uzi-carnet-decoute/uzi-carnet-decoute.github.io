@@ -45,20 +45,21 @@ UZI.note=(a,o={})=>{
   const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="nh">${img(a,300)}<div><h2>${esc(a.title)}</h2><p>${esc(a.artist)}${re?`<br><b>Déjà écouté le ${U.fdate(old.date)}</b>`:''}</p></div></div>
   <div class="nv"><output id="nO"></output><span id="nW"></span></div>
-  <input id="nR" type="range" min="0" max="10" step="0.5" value="${d.rating==null?7:d.rating}" aria-label="Ma note sur 10">
-  <label class="ck"><input type="checkbox" id="nN" ${d.nn||(o.edit&&d.rating==null)?'checked':''}> Je ne le note pas</label>
+  <input id="nR" type="range" min="0" max="10" step="0.5" value="${d.rating==null?5:d.rating}" aria-label="Ma note sur 10">
+  <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Sans note</label>
   <label class="fl" for="nF">Mon préféré</label><input id="nF" type="text" value="${esc(d.fav_track)}" placeholder="Le son qui t'a marqué" autocomplete="off"><div class="tr" id="nT"></div>
   <label class="fl" for="nA">Mon avis</label><textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea>
   <label class="fl" for="nD">Écouté le</label><input id="nD" type="date" max="${dkey()}" value="${esc(d.date||jour)}">
   <button class="b1 w" id="nS">${o.edit?'Enregistrer':re?'Ajouter cette réécoute':'Mettre dans mon carnet'}</button><p class="err" id="nE" role="alert"></p></div>`,'paper');
   const q=s=>v.querySelector(s);
   U.palette(a).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
-  const draw=()=>{const nn=q('#nN').checked;q('#nO').textContent=nn?'—':fr(q('#nR').value);q('#nW').textContent=nn?'Sans note':words(+q('#nR').value);q('#nR').disabled=nn;q('#nR').style.setProperty('--p',q('#nR').value*10+'%');
+  const draw=()=>{const nn=q('#nN').checked;q('#nO').textContent=nn?'?':fr(q('#nR').value);q('#nW').textContent=nn?'Glisse pour noter':words(+q('#nR').value);q('#nR').classList.toggle('nn',nn);q('#nR').setAttribute('aria-valuetext',nn?'Sans note':fr(q('#nR').value)+' sur 10');q('#nR').style.setProperty('--p',nn?'0%':q('#nR').value*10+'%');
     q('#nT').innerHTML=tr.map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${t===q('#nF').value}">${esc(t)}</button>`).join('')};
   const keep=()=>ls.set(dk,{rating:+q('#nR').value,nn:q('#nN').checked,fav_track:q('#nF').value,note:q('#nA').value,...(q('#nD').value!==jour?{date:q('#nD').value}:{})});
   /* venu de la bulle : elle garde aussi ce qui vient d'être écrit */
   const suit=()=>{if(o.edit)return;keep();const b=ls.get('uziBulle',null);if(b&&U.same(b,a))ls.set('uziBulle',{...b,note:q('#nA').value,fav:q('#nF').value})};
-  v.addEventListener('input',()=>{draw();suit()});draw();
+  /* pas de note tant qu'on n'a pas touché le curseur : le moindre geste dessus en donne une */
+  v.addEventListener('input',e=>{if(e.target.id==='nR')q('#nN').checked=false;draw();suit()});q('#nR').addEventListener('click',()=>{if(q('#nN').checked){q('#nN').checked=false;draw();suit()}});draw();
   q('#nT').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tr[+b.dataset.k];q('#nF').value=q('#nF').value===t?'':t;draw();suit()};
   // on complète la fiche tout seul quand l'album a un lien Apple
   const dp=!old&&U.findable(a)?U.details(a).then(r=>{det=r;if(!tr.length&&r.tracklist.length){tr=r.tracklist;if(v.isConnected)draw()}}).catch(()=>{}):null;

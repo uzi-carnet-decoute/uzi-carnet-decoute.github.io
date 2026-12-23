@@ -51,7 +51,7 @@ UZI.settings=()=>{
       fi._d=d;q('#rR').textContent='';
       if(!fi.dataset.s){fi.dataset.s=1;const b=document.createElement('button');b.className='b1 w';b.textContent='Remplacer ce qui est ici par cette sauvegarde';b.onclick=()=>{const n=fi._d.data,av=KEYS[m].map(k=>[k,ls.get(k,null)]);U.vide();for(const k of KEYS[m]){if(n[k]==null){if(Array.isArray(ls.get(k,null)))ls.set(k,[]);else ls.del(k)}else if(!ls.set(k,n[k])){av.forEach(([k,x])=>x==null?ls.del(k):ls.set(k,x));q('#rR').textContent='Plus de place dans ce navigateur : rien n\'a été remplacé.';return}}U.reload('Carnet restauré','Tout est revenu.','today')};fi.parentNode.appendChild(b)}
     }catch(e){q('#rR').textContent='Ce fichier n\'est pas une sauvegarde de ce carnet.'}};
-  let sure=0;on('#rX',async e=>{const w=U.cloud&&U.cloud.on;if(!sure){sure=1;e.target.textContent=w?'Oui, effacer ici (la copie en ligne reste)':'Oui, tout effacer pour de bon';return}if(w){const b=e.target;b.disabled=true;await U.cloud.sync();if(!U.cloud.fresh){q('#rR').textContent='Il reste des changements à sauvegarder. Réessaie avec du réseau.';b.disabled=false;return}}if(U.cloud)U.cloud.drop();for(const k of KEYS.mien)ls.del(k);U.vide();ls.del('uziNon');ls.del('uziBulle');ls.del('uziVu');ls.del('qpick');ls.del('uziMode');U.reload('Carnet effacé','',null)});
+  let sure=0;on('#rX',async e=>{const w=U.cloud&&U.cloud.on;if(!sure){sure=1;e.target.textContent=w?'Oui, effacer ici (la copie en ligne reste)':'Oui, tout effacer pour de bon';return}if(w){const b=e.target;b.disabled=true;await U.cloud.sync();if(!U.cloud.fresh){q('#rR').textContent='Il reste des changements à sauvegarder. Réessaie avec du réseau.';b.disabled=false;return}}if(U.cloud)U.cloud.drop();for(const k of KEYS.mien)ls.del(k);U.vide();ls.del('uziNon');ls.del('uziCpt');ls.del('uziBulle');ls.del('uziVu');ls.del('qpick');ls.del('uziMode');U.reload('Carnet effacé','',null)});
 };
 /* un fichier importé vient de l'extérieur : on ne garde que ce qu'on attend, dans la forme attendue */
 const S=(x,n=300)=>typeof x==='string'||typeof x==='number'?String(x).slice(0,n):'',N=x=>x!==''&&x!=null&&Number.isFinite(+x)?+x:null,D=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:U.dkey(),url=x=>/^https:\/\//.test(x)||/^covers\/[\w./-]+$/.test(x)?S(x,600):'',nt=x=>{const n=N(x);return n==null?null:Math.max(0,Math.min(10,n))};
@@ -72,17 +72,6 @@ async function save(v){
 function badge(){const n=U.cloud&&U.cloud.ko?1:U.cloud&&U.cloud.on?0:U.cloud&&U.cloud.off?1:U.mode==='origine'?count():0;document.querySelectorAll('.gear').forEach(g=>{g.classList.toggle('dotd',n>0);g.setAttribute('aria-label',n?U.mode==='origine'&&!(U.cloud&&U.cloud.ko)?`Réglages, ${n} changement${n>1?'s':''} à envoyer`:'Réglages, la sauvegarde demande ton attention':'Réglages')})}
 document.querySelectorAll('.gear').forEach(g=>g.onclick=()=>UZI.settings());
 
-/* ---------- arrivée d'un nouveau ---------- */
-UZI.start=()=>{
-  if(ls.get('uziAlbums',null)){U.setMode('mien');return U.reload('Te revoilà','Ton carnet est là où tu l\'as laissé.','today')}
-  if(U.cloud&&!U.cloud.on)return U.cloud.login('new',true);
-  const v=U.sheet(`<div class="wel"><p class="uzi">UZI</p><h2>Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Tu tires un album, tu l'écoutes en entier, tu gardes ce qu'il t'a fait. ${U.cloud?'Ton compte est prêt. Choisis comment commencer.':'Pas de compte : ton carnet reste sur ton téléphone.'}</p>
-  <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou blaze">
-  <button class="b1 w" id="w1">Choisir mes 20 premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button><button class="lk" id="wV">Visiter d'abord</button></div>`,'full welc');
-  const q=s=>v.querySelector(s),go=p=>{if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return 'Quitte la navigation privée et réessaie.'}
-    ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.hit&&U.hit('carnet-ouvert');U.reload('Bienvenue','Tire ton premier album.','today')};
-  q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
-};
 UZI.invite=(h,p)=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">${h||"Celui-ci<br>n'est pas à toi."}</h2><p>${p||`Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.`}</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
 
 /* ---------- partager : une image au format story ---------- */
@@ -109,5 +98,4 @@ UZI.share=async a=>{
 UZI.moiFresh=trav;
 U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
 addEventListener('uzicloud',badge);
-if(U.welcome&&(!U.cloud||U.cloud.on))UZI.start(); // sinon cloud.js a déjà ouvert l'écran de connexion
 })();

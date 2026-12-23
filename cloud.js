@@ -3,7 +3,20 @@
    carnets/{uid} = {rev,n,s} ; si le carnet est long, la suite est dans carnets/{uid}/p/1, 2… */
 (()=>{
 const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project:'uzi-carnet'},U=UZI,{ls,esc,nq}=U,CUT=280000;
-if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;return}
+/* ---------- arrivée d'un nouveau : on essaie d'abord, le compte vient après la première note ---------- */
+UZI.start=()=>{
+  if(ls.get('uziAlbums',null)){U.setMode('mien');return U.reload('Te revoilà','Ton carnet est là où tu l\'as laissé.','today')}
+  const seul=U.cloud&&!U.cloud.on;
+  const v=U.sheet(`<div class="wel gate"><p class="uzi">UZI</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>UZI choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify ou Deezer.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}
+  <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou blaze">
+  <button class="b1 w" id="w1">Choisir mes premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button>${seul?'<button class="lk ink" id="wC">J\'ai déjà un compte</button>':''}<button class="lk ink" id="wV">Visiter d'abord</button>
+  <p class="none">Gratuit, sans pub${seul?', et sans compte pour essayer':''}.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></div>`,'full welc');
+  const q=s=>v.querySelector(s),go=p=>{if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return 'Quitte la navigation privée et réessaie.'}
+    ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.hit&&U.hit('carnet-ouvert');U.reload('Bienvenue','Tire ton premier album.','today')};
+  q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
+  if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
+};
+if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
 const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue'],ONE=['uziName','qpick','uziWall','uziApp'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -103,7 +116,7 @@ function sync(){
     .finally(()=>{busy=null;if(again){again=false;soon()}});
 }
 /* tout ce qui appartient à la personne quitte l'appareil */
-function vider(){KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf'].forEach(del0);
+function vider(){KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt'].forEach(del0);
   try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 const sale=()=>!eq(local(),pickB())&&setOf(local())!==setOf(pickB());
 const soon=()=>{if(me&&!me.off){clearTimeout(timer);timer=setTimeout(auto,900)}};
@@ -142,7 +155,7 @@ function login(first,gate){
   <button class="lk ink" type="button" id="cS">${first==='in'?'Je n\'ai pas de compte':'J\'ai déjà un compte'}</button>${first==='in'?'<button class="lk ink" type="button" id="cF">Mot de passe oublié</button>':''}${gate?'<button class="lk ink" type="button" id="cV">Visiter d\'abord</button>':''}
   <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère UZI pouvez y accéder.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></form>`,gate?'full welc':'paper');
   const q=s=>v.querySelector(s),R=q('#cR'),go=q('[type=submit]');
-  q('#cS').onclick=()=>{v.close();login(first==='in'?'new':'in',gate)};
+  q('#cS').onclick=()=>{v.close();if(gate&&first==='in')return U.start();login(first==='in'?'new':'in',gate)};
   const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
   const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:e});R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
   q('form').onsubmit=async e=>{e.preventDefault();const m=q('#cE').value.trim(),p=q('#cP').value,k=go.dataset.k;R.textContent='';
@@ -184,5 +197,10 @@ function mount(el,v){
 }
 U.cloud={get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
-if(U.welcome&&!U.cloud.on)login(me?'in':'new',true);
+/* pas encore de compte : on le propose après la première note, puis de loin en loin. Jamais deux fois au même palier */
+U.data.then(({L})=>{if(me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter(x=>x<=L.length).pop()||0;if(p<=ls.get('uziCpt',0))return;
+  setTimeout(()=>{if(U.open||me||(U.tab&&U.tab()!=='today')||ls.get('uziBulle',null))return;ls.set('uziCpt',p);
+    const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">Garde ça<br>pour de bon.</h2><p>${L.length>1?`Tes ${L.length} albums ne sont`:'Ton premier album n\'est'} que sur cet appareil, et le navigateur peut tout effacer si tu ne viens plus. Un compte gratuit met ton carnet à l'abri et te le rend partout.</p><button class="b1 w" type="button" data-go>Créer mon compte</button><button class="lk ink" type="button" data-x>Plus tard</button></div>`,'paper');
+    v.querySelector('[data-go]').onclick=()=>{v.close();login('new')}},2600)});
+if(U.welcome){if(me&&!U.cloud.on)login('in',true);else U.start()}
 })();
