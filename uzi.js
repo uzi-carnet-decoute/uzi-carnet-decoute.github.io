@@ -169,7 +169,7 @@ const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
 const WEEK=6048e5,DK='uziDisco7',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponses préparées d'avance pour les artistes du premier carnet : { artiste : {t,x,o,d,s} } */
-const graine=()=>Promise.all([getJ('data/manque.json',{}),getJ('data/identite.json',{})]).then(([g,i])=>{GR=g||{};ID=i||{}});
+let grn;const graine=()=>grn||(grn=Promise.all([getJ('data/manque.json',{}),getJ('data/identite.json',{})]).then(([g,i])=>{GR=g||{};ID=i||{}}));
 /* ---------- est-ce bien lui ? ----------
    Deezer mélange parfois plusieurs artistes du même nom sur une seule page (il y a deux ZEK).
    On part donc de sa page Apple Music à lui, celle d'un album déjà dans le carnet, et on ne garde que ce qui s'y trouve,
@@ -179,12 +179,12 @@ const ap=async p=>{const d=await within(itunes(p),9000);if(!d||!d.results)throw 
 async function homonymes(name){const k=nq(name);return(await ap(`search?country=fr&media=music&entity=musicArtist&limit=50&term=${encodeURIComponent(name)}`)).filter(r=>nq(r.artistName)===k).map(r=>r.artistId)}
 const page=async id=>{const l=(await ap(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.wrapperType==='collection');return{id,ids:new Set(l.map(r=>String(r.collectionId))),t:[...new Set(l.map(r=>core(strip(r.collectionName))))],l:l.map(r=>({t:nq(strip(r.collectionName)),n:r.trackCount,y:+String(r.releaseDate).slice(0,4),u:String(r.collectionViewUrl||'').split('?')[0]}))}};
 const surPage=(P,c)=>P.t.some(y=>y===c||(Math.min(y.length,c.length)>5&&(y.startsWith(c+' ')||c.startsWith(y+' '))));
-async function identite(name,mine,id){
+async function identite(name,mine,id,juste){
   const k=nq(name),m=ID[k]||{};id=m.id||id;
   if(!id){const s=mine.find(a=>a.artistId&&nq(a.artist)===k);if(s)id=s.artistId}
   if(!id){const l=[...new Set(mine.map(appleId).filter(Boolean))].slice(0,40);
     if(l.length){const n={};(await ap(`lookup?country=fr&id=${l.join(',')}`)).forEach(r=>{if(r.artistId&&nq(r.artistName)===k)n[r.artistId]=(n[r.artistId]||0)+1});id=(Object.entries(n).sort((p,q)=>q[1]-p[1])[0]||[])[0]}}
-  if(id)return page(id);
+  if(id)return juste?{id}:page(id);
   /* on ne le connaît que par un album en commun : parmi ceux qui portent son nom, le bon est celui qui a cet album */
   const h=await homonymes(name);if(!h.length)return null;
   for(const i of h.slice(0,6)){const P=await page(i);if(mine.some(a=>P.ids.has(String(appleId(a)))||P.t.includes(core(a.title)))||(h.length===1&&P.t.length)){P.flou=h.length>=8;return P}}
@@ -203,6 +203,13 @@ function known(name,mine,o={}){
   const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
   d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return d}
 /* les projets écartés d'un artiste du carnet : jamais proposés, même dans « Ajouter des albums » */
+/* ses vidéos sur Apple Music, à partir de son numéro à lui : pas d'homonyme possible. Gardées une semaine */
+const VK='uziVideos',videosLa=n=>{const c=ls.get(VK,{})[nq(n)];return c?c.v:null};
+async function videos(name,mine,id){
+  const k=nq(name),c=ls.get(VK,{})[k];if(c&&Date.now()-c.t<WEEK)return c.v;
+  await graine();const P=await identite(name,mine||[],id,true);
+  const v=!P||P.flou?[]:(await ap(`lookup?country=fr&entity=musicVideo&limit=200&id=${P.id}`)).filter(r=>r.trackId&&r.wrapperType==='track'&&/video|movie/.test(r.kind||'')).map(r=>({m:r.trackId,t:r.trackName,n:r.artistName,s:r.artistId===+P.id?1:0,d:String(r.releaseDate||'').slice(0,10),i:String(r.artworkUrl100||'').replace(/\/[^/]*$/,''),u:String(r.trackViewUrl||'').split('?')[0],f:r.kind==='feature-movie'?1:0,e:r.trackExplicitness==='explicit'?1:0}));
+  const o=ls.get(VK,{});o[k]={t:Date.now(),v};ls.set(VK,Object.fromEntries(Object.entries(o).sort((p,q)=>q[1].t-p[1].t).slice(0,40)));return v}
 const refus=n=>new Set(((memo()[nq(n)]||GR[nq(n)]||{}).r)||[]);
 /* un son déjà entendu, même écrit un peu autrement */
 const got=(S,x)=>{if(S.has(x))return true;if(x.length<6)return false;for(const y of S){const[a,b]=x.length<y.length?[x,y]:[y,x];if(a.length>=6&&a.length>=b.length*.7&&b.startsWith(a)&&!/^\d/.test(b.slice(a.length)))return true}return false};
@@ -376,7 +383,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,videos,videosLa,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

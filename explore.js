@@ -37,7 +37,7 @@ UZI.album=(a,o={})=>{
   ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
   <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button><button class="b3" data-d="share">Partager</button>${loc?'<button class="b3" data-d="edit">Modifier</button><button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
   ${U.mus(m,{c:'b3'})}</div><p class="err" role="alert"></p><div id="alC"></div><section class="tls" id="alT"></section></div>`,'paper');
-  const T=v.querySelector('#alT'),lt=t=>{v.querySelector('#alC').innerHTML=U.clipsAlbum(m,t,!!l);T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${l&&l.fav_track&&U.nq(x)===U.nq(l.fav_track)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
+  const T=v.querySelector('#alT'),lt=t=>{U.clipsAlbum(v.querySelector('#alC'),m,t,!!l,L.concat(Q),ART);T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${l&&l.fav_track&&U.nq(x)===U.nq(l.fav_track)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
     ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
   m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
   if(!m.apple&&U.findable(m)&&navigator.onLine)U.details(m).then(d=>{if(!d.apple)return;m.apple=d.apple;U.musMaj(v.querySelector('.acts [data-mus]'),m)}).catch(()=>{});
@@ -88,7 +88,7 @@ UZI.artist=(n,y0=0)=>{
   <div class="body">${ok.length?`<div class="fig"><div><b>${R.length?U.fr((R.reduce((s,a)=>s+a.rating,0)/R.length).toFixed(1).replace('.0','')):'—'}</b>ta moyenne</div><div><b>${minutes}</b>minutes avec</div><div><b>${C.length}</b>artistes liés</div></div>`:''}
   ${best&&best.note?`<blockquote>${esc(best.note)}<cite>${esc(best.title)}, ${U.fr(best.rating)}/10</cite></blockquote>`:''}
   ${mine.length?`<h3>Au fil des années</h3><div class="yl">${Object.keys(yrs).sort((a,b)=>b-a).map(y=>`<div class="yr"><b>${y}</b><div>${yrs[y].map(a=>`<button data-t="${all.indexOf(a)}" class="${heard(a)?'':'no'}">${img(a,300,'loading="lazy"')}<span>${esc(a.title)}</span><small>${heard(a)?(a.rating!=null?U.fr(a.rating)+'/10':'écouté'):'à écouter'}</small></button>`).join('')}</div></div>`).join('')}</div>`:''}
-  ${U.clipsArtiste(n,mine)}
+  <div id="aCl"></div>
   <section class="mq" id="aMq"></section>
   ${C.length?`<h3>Sur la même route</h3><div class="tr cx">${C.slice(0,30).map(c=>`<button data-a="${esc(c.n)}">${esc(c.n)}${c.t.length>1?` <b>${c.t.length}</b>`:''}</button>`).join('')}</div>`:''}
   <div class="acts">${left.length&&U.mode!=='visite'?`<button class="b1" id="aGo">${left.length>1?'Tirer un de ses albums':'Écouter son album'}</button>`:''}${U.musA(n,id,{c:'b3'})}</div></div></div>`,'full artp');
@@ -108,7 +108,7 @@ UZI.artist=(n,y0=0)=>{
       /* la réponse date : elle reste affichée, et ne change que si rien n'a été touché entre-temps */
       return U.missing(n,mine,echo(n)).then(d=>{if(S.got.size||!v.isConnected||JSON.stringify(d)===JSON.stringify(D))return;D=d;seen(n,d);rows()}).catch(()=>{})}
     M.innerHTML=head+'<p class="none">Je cherche ses autres projets…</p>';U.missing(n,mine,{...echo(n),tick:(a,b)=>{const p=b>8&&M.querySelector('.none');if(p)p.textContent=`Je vérifie ses projets, son par son… ${a} sur ${b}`}}).then(d=>{D=d;seen(n,d);rows()}).catch(()=>{M.innerHTML=head+'<p class="none">Je n\'arrive pas à vérifier ses projets pour l\'instant.</p><button type="button" class="b3" data-re>Réessayer</button>'})};
-  look();
+  look();U.clipsPage(v.querySelector('#aCl'),n,mine,id);
   v.addEventListener('click',e=>{const t=e.target.closest('button[data-t]'),A=e.target.closest('[data-a]'),b=e.target.closest('#aMq button');
     if(b){const d=b.dataset;if(d.re!=null)look();if(d.all!=null){open=true;rows()}if(d.o!=null){const a=D[+d.o];U.album(a,{swap:short(a),add:()=>{if(!S.got.has(KA(a)))tog(a);rows()}})}
       if(d.p!=null){if(U.mode==='visite')return U.invite();const a=D[+d.p];tog(a);rows();const f=M.querySelector(`[data-p="${d.p}"]`);f&&f.focus({preventScroll:true})}return}
