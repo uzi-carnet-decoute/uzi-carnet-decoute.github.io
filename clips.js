@@ -1,7 +1,8 @@
 /* UZI · les clips et les interviews d'un artiste
    1. Apple Music, tout seul, pour n'importe quel artiste : la liste vient de sa page à lui (U.videos), donc pas d'homonyme.
    2. data/clips.json, vérifié à la main sur les chaînes officielles : lu dans l'appli, et il complète ce qu'Apple n'a pas.
-      { artiste : [{ y : numéro YouTube, t : titre, a : année, g : invités, c : chez qui (clip d'un autre où il est invité), o : 1 si YouTube refuse la lecture ailleurs que chez lui }] } */
+      { artiste : [{ y : numéro YouTube, t : titre, a : année, g : invités, c : chez qui (clip d'un autre où il est invité), o : 1 si YouTube refuse la lecture ailleurs que chez lui }] }
+      Une interview : { iv : 1, y, t, a, s : le média } ou, sur TikTok, { iv : 1, k : l'adresse, t, a, s } */
 (()=>{
 const U=UZI,{esc,nq,ls}=U,E=encodeURIComponent;let T={};const VUS=new Map();
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
@@ -30,13 +31,15 @@ function liste(n,v){
   R.forEach(c=>VUS.set(cle(c),{c,n}));
   const o=c=>c.d||(c.a?c.a+'-06':'0');return R.sort((p,q)=>o(q)<o(p)?-1:o(q)>o(p)?1:0);
 }
-const cle=c=>c.y||'m'+c.m;
+const cle=c=>c.y||(c.k?'k'+c.k.split('/').pop():'m'+c.m);
 const ici=c=>c.y&&!c.o;
+const ou=c=>c.k?'TikTok':c.y||!chezApple(c)?'YouTube':'Apple Music';
 const chezApple=c=>c.iv||ls.get('uziApp',U.mode==='origine'?'apple':'')==='apple';
-const dehors=(c,n)=>c.y?'https://www.youtube.com/watch?v='+E(c.y):chezApple(c)?c.u:'https://www.youtube.com/results?search_query='+E(`${c.c||n} ${c.t} clip officiel`);
-const sous=c=>[c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||''].filter(Boolean).join(', ')+(ici(c)?'':`<br>${c.y||!chezApple(c)?'Sur YouTube':'Sur Apple Music'}`);
+const dehors=(c,n)=>c.k?c.k:c.y?'https://www.youtube.com/watch?v='+E(c.y):chezApple(c)?c.u:'https://www.youtube.com/results?search_query='+E(`${c.c||n} ${c.t} clip officiel`);
+const sous=c=>[c.s||'',c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||''].filter(Boolean).join(', ')+(ici(c)?'':'<br>Sur '+ou(c));
+const vue=c=>c.k?'':`<img class="vi" src="${c.y?`https://i.ytimg.com/vi/${E(c.y)}/hqdefault.jpg`:esc(c.i)+'/480x480bb.jpg'}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 /* l'image officielle du clip ; si elle ne charge pas, la pochette de l'album ou ses couleurs restent dessous */
-const carte=(c,n,al)=>`<button type="button" class="clp" data-clip="${esc(cle(c))}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}<img class="vi" src="${c.y?`https://i.ytimg.com/vi/${E(c.y)}/hqdefault.jpg`:esc(c.i)+'/480x480bb.jpg'}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${sous(c)}</small></button>`;
+const carte=(c,n,al)=>`<button type="button" class="clp" data-clip="${esc(cle(c))}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}${vue(c)}<i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${sous(c)}</small></button>`;
 const bande=(h,l,n,al)=>{if(!l.length)return'';const k=l.length>14?12:l.length;
   return`<section class="clps">${h?`<h3>${h}</h3>`:''}<div class="crl">${l.slice(0,k).map(c=>carte(c,n,al&&al(c))).join('')}${l.length>k?`<button type="button" class="clp plus" data-reste="${esc(l.slice(k).map(cle).join(' '))}"><span class="cv"><b>Voir les ${l.length-k} autres</b></span></button>`:''}</div></section>`};
 /* page artiste : on montre tout de suite ce qu'on sait, puis Apple complète */
@@ -60,9 +63,13 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
   if(r){e.stopPropagation();r.outerHTML=r.dataset.reste.split(' ').map(k=>{const v=VUS.get(k);return v?carte(v.c,v.n):''}).join('');return}
   const b=e.target.closest&&e.target.closest('[data-clip]');if(!b)return;e.stopPropagation();
   const w=VUS.get(b.dataset.clip);if(!w)return;const{c,n}=w;
-  if(!ici(c)){window.open(dehors(c,n),'_blank','noopener');return}
-  U.sheet(`<div class="nt0 ecr">${X}<h2 class="hh">${esc(c.t)}</h2><p class="mup">${esc([c.c||n,c.c?'Avec '+n+(c.g?', '+c.g:''):c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', '))}</p>
-  <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${E(c.y)}?autoplay=1&playsinline=1&rel=0" title="${esc(c.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <a class="b3" href="${dehors(c,n)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></div>`,'paper');
+  const nom=[c.iv?c.s||'':c.c||n,c.iv?'Avec '+n:c.c?'Avec '+n+(c.g?', '+c.g:''):c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', '),t=`${X}<h2 class="hh">${esc(c.t)}</h2><p class="mup">${esc(nom)}</p>`;
+  /* rien ne se lance au premier toucher : sinon ça coupe le son en cours */
+  U.sheet(ici(c)?`<div class="nt0 ecr">${t}
+  <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${E(c.y)}?playsinline=1&rel=0" title="${esc(c.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <a class="b3" href="${dehors(c,n)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></div>`
+  :`<div class="nt0 ecr">${t}${c.k?'':`<div class="yt vo">${vue(c)}</div>`}
+  <p class="none">${ou(c)==='Apple Music'?'La lecture démarre dès l\'ouverture et coupe ce que tu écoutes.':`Ça s'ouvre dans ${ou(c)}.`}</p>
+  <div class="acts"><a class="b1" href="${esc(dehors(c,n))}" target="_blank" rel="noopener">${ou(c)==='Apple Music'?'Lancer sur':'Ouvrir'} ${ou(c)}</a><button type="button" class="b3" data-x>Pas maintenant</button></div></div>`,'paper');
 },true);
 })();
