@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>essai</title><style>body{margin:0}iframe{width:100vw;height:100vh;border:0}</style><iframe></iframe><script>
+localStorage.setItem('uziMode','"mien"');localStorage.setItem('uziGuide','1');if(!localStorage.getItem('uziAlbums')){localStorage.setItem('uziAlbums','[]');localStorage.setItem('uziQueue','[]')}
+const f=document.querySelector('iframe');let n=0;f.onload=()=>{const U=f.contentWindow.UZI;if(U&&!n++&&JSON.parse(localStorage.uziQueue).length===0)setTimeout(()=>U.pick20(l=>{localStorage.setItem('uziQueue',JSON.stringify(l));f.contentWindow.location.reload()}),800)};f.src='../';
+</script>

@@ -22,6 +22,12 @@ const who=n=>dz('search/artist?limit=25&q='+encodeURIComponent(n)).then(d=>(d.da
 const NOT=/\b(live|en concert|concert|unplugged|best of|greatest|hits|instrumentals?|karaoke|remix(es|ed)?|anthology|anthologie|essentials?|collection|int[ée]grale|a cappella|soundtrack|bof|commentary|sped up|slowed|tour|acoustic|acoustique|coffret|compilation|version)\b/i;
 const albums=(id,name)=>dz(`artist/${id}/albums?limit=100`).then(d=>{const m=new Map();(d.data||[]).filter(r=>r.record_type==='album'&&!NOT.test(r.title)&&String(r.release_date||'')<=U.dkey()).forEach(r=>{const k=bare(r.title),o=m.get(k);if(!o||r.title.length<o.title.length)m.set(k,r)});
   return[...m.values()].map(r=>({dz:r.id,title:r.title,artist:name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||r.cover_big||'',fans:r.fans||0,g:r.genre_id,d:String(r.release_date||'')}))});
+/* une pochette par artiste, toujours la même : son album solo le plus aimé. À défaut un album commun, puis un EP ou un single */
+const visage=id=>once('visage/'+id,async()=>{
+  const l=((await dz(`artist/${id}/albums?limit=100`)).data||[]).filter(r=>r.cover_big),f=t=>l.filter(t).sort((p,q)=>(q.fans||0)-(p.fans||0)||q.id-p.id);
+  const A=[...f(r=>r.record_type==='album'&&!NOT.test(r.title)),...f(r=>r.record_type==='ep'),...f(r=>r.record_type==='single')],de=[];
+  for(const r of A.slice(0,4)){const d=await dz('album/'+r.id).catch(()=>null);if(!d||!d.artist||d.artist.id!==id)continue;de.push(r);if((d.contributors||[]).length<2){de.unshift(r);break}}
+  const r=de[0]||A[0];return r?{title:r.title,cover:r.cover_xl||r.cover_big}:null});
 /* range les albums d'un artiste selon l'envie */
 function sorted(l,kind){
   const f=[...l].sort((p,q)=>q.fans-p.fans);
@@ -117,12 +123,16 @@ UZI.pick20=save=>{
       const b=wall.some(w=>nq(w.name)===k)&&[...q('#pqW').children].find(x=>nq(x.dataset.n)===k);if(b)b.setAttribute('aria-pressed',S.has(k));else draw();bar()};
     q('#pqA').oninput=()=>{const s=q('#pqA').value.trim(),me=++n;clearTimeout(t);if(s.length<2){q('#pqR').innerHTML='';return}
       t=setTimeout(async()=>{let r=null;try{r=(await dz('search/artist?limit=12&q='+encodeURIComponent(s))).data||[]}catch(e){}if(me!==n||!q('#pqR'))return;
-        if(!r){const C=await CAT(),k=nq(s);r=[...new Set(C.map(a=>a.artist))].filter(x=>nq(x).includes(k)).slice(0,6).map(name=>({name}))}
-        const m=new Map();r.filter(x=>x.nb_album!==0).forEach(x=>{const k=nq(x.name),o=m.get(k);if(!o||x.nb_fan>o.nb_fan)m.set(k,x)});const l=[...m.values()].sort((a,b)=>(nq(b.name)===nq(s))-(nq(a.name)===nq(s))||(b.nb_fan||0)-(a.nb_fan||0)).slice(0,6);
-        q('#pqR').innerHTML=l.map((x,i)=>`<button type="button" class="ln" data-k="${i}"><span><b>${esc(x.name)}</b></span><em>Ajouter</em></button>`).join('')||'<p class="pqs">Aucun artiste à ce nom.</p>';q('#pqR')._l=l},350)};
+        if(!r){const C=await CAT(),k=nq(s);r=[...new Set(C.map(a=>a.artist))].filter(x=>nq(x).includes(k)).slice(0,6).map(name=>({name,al:C.find(a=>a.artist===name)}))}
+        /* deux artistes du même nom restent tous les deux dans la liste, sauf les pages presque vides : c'est la pochette qui les départage */
+        const m=new Map();r.filter(x=>x.nb_album!==0).forEach(x=>m.set(nq(x.name),Math.max(m.get(nq(x.name))||0,x.nb_fan||0)));const l=r.filter(x=>x.nb_album!==0&&(!x.id||x.nb_fan===m.get(nq(x.name))||x.nb_fan>=300)).sort((a,b)=>(nq(b.name)===nq(s))-(nq(a.name)===nq(s))||(b.nb_fan||0)-(a.nb_fan||0)).slice(0,6);
+        q('#pqR').innerHTML=l.map((x,i)=>`<button type="button" class="ln" data-k="${i}">${x.al?img(x.al,150):'<i class="att"></i>'}<span><b>${esc(x.name)}</b><small>${x.al?esc(x.al.title):''}</small></span><em>Ajouter</em></button>`).join('')||'<p class="pqs">Aucun artiste à ce nom.</p>';q('#pqR')._l=l;
+        l.forEach((x,i)=>{if(x.id&&!x.al)visage(x.id).catch(()=>null).then(a=>{x.al=a;const b=me===n&&q(`#pqR [data-k="${i}"]`);if(!b)return;b.querySelector('.att').outerHTML=img(a||{title:x.name},150);if(a)b.querySelector('small').textContent=a.title})})},350)};
     box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
       if(d.n!=null){const k=nq(d.n);return toggle(S.get(k)||wall.find(w=>nq(w.name)===k))}
-      if(d.k!=null){const x=q('#pqR')._l[+d.k];n++;q('#pqA').value='';q('#pqR').innerHTML='';if(!S.has(nq(x.name)))toggle({name:x.name,id:x.id,al:(wall.find(w=>nq(w.name)===nq(x.name))||{}).al});return}
+      if(d.k!=null){const x=q('#pqR')._l[+d.k];n++;q('#pqA').value='';q('#pqR').innerHTML='';
+        const k=nq(x.name),w=wall.find(w=>nq(w.name)===k),o=S.get(k),a={name:x.name,id:x.id,al:x.al||(w||{}).al};if(w)w.al=a.al;
+        if(o&&o.id!==x.id)S.delete(k);if(!S.has(k))toggle(a);draw();return}
       if(d.more!=null)return more();if(d.b!=null)return v.close();if(d.skip!=null)return end([],'mix',artists);if(d.go!=null&&S.size)return kind()};
     if(wall.length)draw();else more();bar();
   }
