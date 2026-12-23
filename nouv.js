@@ -32,7 +32,7 @@ async function cherche(){
     /* même album en deux versions : la plus complète, non censurée */
     const B=[];alb.sort((p,q)=>q.n-p.n||q.e-p.e).forEach(a=>{if(!B.some(b=>U.twin(a,b)||(U.core(a.title)===U.core(b.title)&&nq(a.artist)===nq(b.artist))))B.push(a)});
     const vu=new Set(),V=vid.filter(v=>!vu.has(v.r.m)&&vu.add(v.r.m));
-    ls.set(NK,{j:dkey(),h,A:B,V});montre();
+    ls.set(NK,{j:dkey(),h,A:B,V});montre();U.excl&&U.excl();
   }catch(e){}finally{court=false}
 }
 

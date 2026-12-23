@@ -201,7 +201,11 @@ function known(name,mine,o={}){
   const has=new Set(mine.map(a=>core(a.title))),k=nq(name),tout=x=>x.o.every(c=>has.has(c));let c=memo()[k],g=0;
   if(!c){c=GR[k];g=1;if(!c||(mode==='mien'&&!tout(c)))return null}
   const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
-  d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return d}
+  d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return plusNeuf(name,mine,d)}
+/* les albums tout juste sortis, trouvés par l'accueil (nouv.js, une fois par jour) : sur la page de l'artiste sans attendre la semaine */
+const sortis=(name,mine)=>{const k=nq(name);return(ls.get('uziNeuf',{}).A||[]).filter(a=>Date.now()-Date.parse(a.d)<31*864e5&&names(a.artist).some(x=>nq(x)===k)&&!mine.some(b=>same(a,b)||core(b.title)===core(a.title))).map(({title,artist,year,cover,apple,artistId,n,ep})=>({title,artist,year,cover,apple,artistId,n,ep}))};
+function plusNeuf(name,mine,d){const N=sortis(name,mine).filter(a=>!d.some(b=>core(b.title)===core(a.title)));if(!N.length)return d;
+  const r=[...d.filter(a=>a.up),...N,...d.filter(a=>!a.up)];r.sure=true;r.vieux=d.vieux;return r}
 /* les projets écartés d'un artiste du carnet : jamais proposés, même dans « Ajouter des albums » */
 /* ses vidéos sur Apple Music, à partir de son numéro à lui : pas d'homonyme possible. Gardées une semaine */
 const video=(r,id)=>({m:r.trackId,t:r.trackName,n:r.artistName,s:r.artistId===+id?1:0,d:String(r.releaseDate||'').slice(0,10),i:String(r.artworkUrl100||'').replace(/\/[^/]*$/,''),u:String(r.trackViewUrl||'').split('?')[0],f:r.kind==='feature-movie'?1:0,e:r.trackExplicitness==='explicit'?1:0});
@@ -279,7 +283,7 @@ async function missing(name,mine,o={}){
   }
   D.sort((p,q)=>!!q.up-!!p.up||(q.year||0)-(p.year||0));D.sure=!!l.sure;
   if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure,...(D0.length?{r:D0.map(x=>x.a.dz)}:{})};ls.set(DK,M)}
-  return D;
+  return plusNeuf(name,mine,D);
 }
 const details=a=>{const id=appleId(a);return id?relay(()=>dApple(a,id),()=>dDeezer(a),o=>o.tracklist.length>0):dDeezer(a)};
 const findable=a=>!!(a.dz||appleId(a)||(a.title&&a.artist));
@@ -392,7 +396,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

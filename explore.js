@@ -62,7 +62,7 @@ const echo=n=>{const k=nq(n),s=[];all.forEach(a=>(F[a.title]||[]).forEach(([t,g]
 /* ---------- « !! » : cet artiste a des projets à ajouter. Ça pulse tant qu'on n'a pas ouvert sa page ---------- */
 const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>arts.find(x=>nq(x.n)===nq(n));
 function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(vk)])];U.live.set('uziVu',V);mark(n)}
-function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;const d=U.known(x.n,x.a,echo(x.n));
+function mark(n){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;let d=U.known(x.n,x.a,echo(x.n));if(!d){d=U.sortis(x.n,x.a);d.sure=true}
   document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{if(b.dataset.a!==x.n)return;const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(vk(a))))})}
 /* d'abord les artistes à l'écran, puis d'avance ceux qu'on ne connaît pas encore : les « !! » sont là avant qu'on ouvre la page */
 let wait=[],busyA=false,ko=0;const tried=new Set();
@@ -71,6 +71,7 @@ async function next(){if(busyA||ko>2||!navigator.onLine)return;const n=wait.shif
   busyA=true;tried.add(n);const neuf=!U.known(n,x.a,echo(n));try{await U.missing(n,x.a,{...echo(n),lo:true});ko=0;mark(n)}catch(e){ko++;tried.delete(n)}
   /* Apple limite le nombre de questions par minute : on souffle entre deux artistes */
   if(neuf)await new Promise(r=>setTimeout(r,2500));busyA=false;next()}
+U.excl=()=>document.querySelectorAll('#exL .ln[data-a]').forEach(b=>mark(b.dataset.a));
 const watch=()=>{if(!eye)return;eye.disconnect();wait=[];document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{mark(b.dataset.a);eye.observe(b)})};
 
 let avance=[],tA;
