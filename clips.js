@@ -26,7 +26,7 @@ function liste(n,v){
   const A=(v||[]).slice().sort((p,q)=>q.e-p.e).map(r=>pomme(r,n)).filter(c=>!c.c||!U.libre||U.libre(U.names(c.c)[0])),R=[];
   (T[nq(n)]||[]).forEach(c=>R.push({...c}));
   A.forEach(c=>{const s=R.find(x=>!x.iv===!c.iv&&(c.iv?x.m===c.m||x.t===c.t&&x.a===c.a:nu(x.t)===nu(c.t)&&(!x.c===!c.c||!x.c||chez(x,c))));
-    if(!s)R.push(c);else if(!s.m){s.m=c.m;s.a=s.a||c.a;s.d=c.d;s.g=s.g||c.g}});
+    if(!s)R.push(c);else if(!s.m){s.m=c.m;s.a=s.a||c.a;s.d=c.d;if(!s.c)s.g=s.g||c.g}});
   R.forEach(c=>VUS.set(cle(c),{c,n}));
   const o=c=>c.d||(c.a?c.a+'-06':'0');return R.sort((p,q)=>o(q)<o(p)?-1:o(q)>o(p)?1:0);
 }
