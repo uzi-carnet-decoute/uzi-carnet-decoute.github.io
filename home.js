@@ -78,7 +78,7 @@ function finished(d){
 UZI.today=a=>{U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};
 UZI.homeRender=()=>render();
 /* la pile a changé ailleurs : on redessine dès que l'accueil est à l'écran */
-UZI.homeFresh=()=>{if(rolling)return;U.homeOld=false;render();time()};
+UZI.homeFresh=()=>{if(rolling)return;U.homeOld=false;render();time();U.neuf&&U.neuf()};
 
 /* ---------- j'ai … minutes ---------- */
 let fM=0,fP=0;

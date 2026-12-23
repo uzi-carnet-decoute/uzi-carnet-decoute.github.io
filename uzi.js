@@ -204,12 +204,21 @@ function known(name,mine,o={}){
   d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return d}
 /* les projets écartés d'un artiste du carnet : jamais proposés, même dans « Ajouter des albums » */
 /* ses vidéos sur Apple Music, à partir de son numéro à lui : pas d'homonyme possible. Gardées une semaine */
+const video=(r,id)=>({m:r.trackId,t:r.trackName,n:r.artistName,s:r.artistId===+id?1:0,d:String(r.releaseDate||'').slice(0,10),i:String(r.artworkUrl100||'').replace(/\/[^/]*$/,''),u:String(r.trackViewUrl||'').split('?')[0],f:r.kind==='feature-movie'?1:0,e:r.trackExplicitness==='explicit'?1:0});
 const VK='uziVideos',videosLa=n=>{const c=ls.get(VK,{})[nq(n)];return c?c.v:null};
 async function videos(name,mine,id){
   const k=nq(name),c=ls.get(VK,{})[k];if(c&&Date.now()-c.t<WEEK)return c.v;
   await graine();const P=await identite(name,mine||[],id,true);
-  const v=!P||P.flou?[]:(await ap(`lookup?country=fr&entity=musicVideo&limit=200&id=${P.id}`)).filter(r=>r.trackId&&r.wrapperType==='track'&&/video|movie/.test(r.kind||'')).map(r=>({m:r.trackId,t:r.trackName,n:r.artistName,s:r.artistId===+P.id?1:0,d:String(r.releaseDate||'').slice(0,10),i:String(r.artworkUrl100||'').replace(/\/[^/]*$/,''),u:String(r.trackViewUrl||'').split('?')[0],f:r.kind==='feature-movie'?1:0,e:r.trackExplicitness==='explicit'?1:0}));
+  const v=!P||P.flou?[]:(await ap(`lookup?country=fr&entity=musicVideo&limit=200&id=${P.id}`)).filter(r=>r.trackId&&r.wrapperType==='track'&&/video|movie/.test(r.kind||'')).map(r=>video(r,P.id));
   const o=ls.get(VK,{});o[k]={t:Date.now(),v};ls.set(VK,Object.fromEntries(Object.entries(o).sort((p,q)=>q[1].t-p[1].t).slice(0,40)));return v}
+/* le numéro Apple de chaque artiste, trouvé par ses albums à lui : Map numéro vers nom */
+async function numeros(A,ART){
+  await graine();const M=new Map(),C=ls.get('uziNum',{}),reste=[];
+  A.forEach(({n,a})=>{const k=nq(n),s=a.find(x=>x.artistId&&nq(x.artist)===k),id=(ID[k]||{}).id||(s&&s.artistId)||(ART||{})[n]||C[k];if(id)M.set(+id,n);else reste.push({n,k,l:a.map(appleId).filter(Boolean)})});
+  const l=[...new Set(reste.flatMap(x=>x.l.slice(0,3)))];
+  for(let i=0;i<l.length;i+=80)(await ap(`lookup?country=fr&id=${l.slice(i,i+80).join(',')}`)).forEach(r=>{const x=r.artistId&&reste.find(y=>y.k===nq(r.artistName));if(x&&!C[x.k]){C[x.k]=r.artistId;M.set(r.artistId,x.n)}});
+  if(l.length)ls.set('uziNum',C);return M}
+const idDe=(M,n)=>([...M].find(x=>x[1]===n)||[])[0];
 const refus=n=>new Set(((memo()[nq(n)]||GR[nq(n)]||{}).r)||[]);
 /* un son déjà entendu, même écrit un peu autrement */
 const got=(S,x)=>{if(S.has(x))return true;if(x.length<6)return false;for(const y of S){const[a,b]=x.length<y.length?[x,y]:[y,x];if(a.length>=6&&a.length>=b.length*.7&&b.startsWith(a)&&!/^\d/.test(b.slice(a.length)))return true}return false};
@@ -383,7 +392,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,videos,videosLa,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,same,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

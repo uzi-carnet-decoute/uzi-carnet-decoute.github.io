@@ -21,6 +21,8 @@ function adder(){
     /* à la fermeture : rien ne se recharge, la liste se met à jour sur place */
     done(){if(!got.size)return;soft();const n=got.size-sw.size;U.toast(n?plur(n,'album ajouté','albums ajoutés'):plur(sw.size,'version longue dans ta pile','versions longues dans ta pile'),n&&sw.size?`Et ${plur(sw.size,'version longue','versions longues')}.`:'Ta pile est à jour.')}};
 }
+/* un album ajouté depuis l'accueil */
+U.pile=a=>{const s=adder();s.add(a);s.done()};
 const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splice(i,1)};
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){

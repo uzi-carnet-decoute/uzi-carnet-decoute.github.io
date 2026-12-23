@@ -37,6 +37,8 @@ const ou=c=>c.k?'TikTok':c.y||!chezApple(c)?'YouTube':'Apple Music';
 const chezApple=c=>c.iv||ls.get('uziApp',U.mode==='origine'?'apple':'')==='apple';
 const dehors=(c,n)=>c.k?c.k:c.y?'https://www.youtube.com/watch?v='+E(c.y):chezApple(c)?c.u:'https://www.youtube.com/results?search_query='+E(`${c.c||n} ${c.t} clip officiel`);
 const sous=c=>[c.s||'',c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||''].filter(Boolean).join(', ').replace(/, Avec /g,', avec ')+(ici(c)?'':'<br>Sur '+ou(c));
+/* pour « Vient de sortir » : une vidéo Apple toute neuve, avec la version YouTube si on l'a */
+U.clipsNeufs=l=>l.map(({n,r})=>{const c=liste(n,[r]).find(x=>x.m===r.m);return c&&{c,n,k:cle(c),im:vue(c)}}).filter(Boolean);
 const vue=c=>c.k?'':`<img class="vi" src="${c.y?`https://i.ytimg.com/vi/${E(c.y)}/hqdefault.jpg`:esc(c.i)+'/480x480bb.jpg'}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`;
 /* l'image officielle du clip ; si elle ne charge pas, la pochette de l'album ou ses couleurs restent dessous */
 const carte=(c,n,al)=>`<button type="button" class="clp" data-clip="${esc(cle(c))}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}${vue(c)}<i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${sous(c)}</small></button>`;
