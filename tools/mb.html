@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><title>mb</title><p id="e">…</p><pre id="r" style="white-space:pre-wrap;font:11px monospace"></pre><script>
 const nq=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\$/g,'s').replace(/[^a-z0-9]+/g,' ').trim(),B='https://musicbrainz.org/ws/2/',W=t=>new Promise(r=>setTimeout(r,t));
-const S=JSON.parse(localStorage.mbres||'{}');let N,last=0;
-const g=async(u,n=0)=>{const d=last+1150-Date.now();if(d>0)await W(d);last=Date.now();const r=await fetch(B+u+(u.includes('?')?'&':'?')+'fmt=json').catch(()=>null);if(!r||r.status>=500||r.status==429){if(n>4)throw 'x';await W(4000);return g(u,n+1)}return r.status==404?null:r.json()};
+const S=JSON.parse(localStorage.mbres2||'{}');let N,last=0;
+const g=async(u,n=0)=>{const d=last+1150-Date.now();if(d>0)await W(d);last=Date.now();const r=await fetch(B+u+(u.includes('?')?'&':'?')+'fmt=json').catch(()=>null);if(!r||r.status>=500||r.status==429){if(!r&&n>0)return null;if(n>4)throw 'x';await W(r?4000:1500);return g(u,n+1)}return r.status==404?null:r.json()};
 const sp=r=>(r&&r.relations||[]).map(x=>(/open\.spotify\.com\/(?:intl-\w+\/)?album\/(\w{22})/.exec(x.url&&x.url.resource)||[])[1]).filter(Boolean);
 const lu=s=>String(s).replace(/\s*[([](deluxe|version longue|r[ée][ée]dition|bonus).*$/i,'').replace(/["\\]/g,' ');
 async function un([t,a,y,dz]){const out=[];const vus=new Set();
@@ -10,6 +10,6 @@ async function un([t,a,y,dz]){const out=[];const vus=new Set();
  for(const r of(q&&q.releases||[])){const ar=(r['artist-credit']||[]).map(x=>x.name).join(' ');if(!nq(ar).includes(nq(p))&&!nq(a).includes(nq(ar)))continue;if(vus.has(r.id)||vus.size>5)continue;vus.add(r.id);const f=await g('release/'+r.id+'?inc=url-rels');for(const i of sp(f))out.push([i,r.title,(r.date||'').slice(0,4),ar])}
  return out}
 (async()=>{N=await(await fetch('sp3.json')).json();const m=()=>{const k=Object.keys(S);document.getElementById('e').textContent=(k.length>=N.length?'FINI ':'')+k.length+'/'+N.length+' avec lien '+k.filter(i=>S[i].length).length};m();
- for(let i=0;i<N.length;i++){if(S[i])continue;try{S[i]=await un(N[i])}catch(e){S[i]=[]}localStorage.mbres=JSON.stringify(S);m()}
+ for(let i=0;i<N.length;i++){if(S[i])continue;try{S[i]=await un(N[i])}catch(e){S[i]=[]}localStorage.mbres2=JSON.stringify(S);m()}
  document.getElementById('r').textContent=N.map((x,i)=>{const s=new Set();const l=S[i].filter(z=>!s.has(z[0])&&s.add(z[0]));return l.length?i+'|'+x[0]+'|'+x[1]+'|'+(x[2]||'')+' = '+l.map(z=>z.join('~')).join(' ; '):''}).filter(Boolean).join('\n')})();
 </script>
