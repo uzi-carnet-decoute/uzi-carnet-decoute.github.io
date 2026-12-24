@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8"><title>tour</title><style>iframe{width:400px;height:300px}pre{white-space:pre-wrap}</style><p id="p">…</p><pre id="a"></pre><pre id="m"></pre><iframe></iframe><script>
+localStorage.setItem('uziMode','"origine"');localStorage.setItem('uziGuide','1');
+const f=document.querySelector('iframe'),$=i=>document.getElementById(i);let go=0;const w=ms=>new Promise(r=>setTimeout(r,ms)),J=u=>fetch(u,{cache:'no-store'}).then(r=>r.json());
+f.onload=async()=>{const U=f.contentWindow.UZI;if(!U||go++)return;const st={ap:'',dz:''},say=()=>$('p').textContent=st.ap+' | '+st.dz;
+const [Q,L,S,A,M,FE]=await Promise.all(['queue','albums','selection','artists','manque','feats'].map(x=>J('../data/'+x+'.json')));await U.graine();
+/* 1 · Apple : durées et nombre de titres */
+(async()=>{const T=[...Q.map(a=>['q',a]),...L.map(a=>['l',a]),...S.map(a=>['s',a])].map(([k,a])=>({k,a,i:(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]})),I=[...new Set(T.map(x=>x.i).filter(Boolean))],R=new Map();let ko=[];
+ const lot=async l=>{for(let n=0;n<4;n++){try{const r=await U.apple('lookup?country=fr&entity=song&limit=200&id='+l.join(','));r.forEach(x=>{const i=String(x.collectionId);if(x.wrapperType==='collection')R.set(i,{c:x.trackCount,n:0,ms:0,...(R.get(i)||{}),c:x.trackCount,t:x.collectionName});else if(x.kind==='song'){const o=R.get(i)||{n:0,ms:0};o.n++;o.ms+=x.trackTimeMillis||0;R.set(i,o)}});return}catch(e){await w(15000)}}ko.push(...l)};
+ for(let i=0;i<I.length;i+=8){await lot(I.slice(i,i+8));st.ap='apple '+Math.min(I.length,i+8)+'/'+I.length;say();await w(3100)}
+ const o=[];T.forEach(x=>{const r=R.get(x.i);if(!x.i)return o.push([x.k,x.a.title,'sans lien']);if(!r||!r.n)return o.push([x.k,x.a.title,x.i,'rien',x.a.minutes||0]);const m=Math.round(r.ms/60000),tl=(x.a.tracklist||[]).length;if(Math.abs(m-(x.a.minutes||0))>1||(tl&&tl!==r.n)||(r.c-r.n>0))o.push([x.k,x.a.title,x.i,x.a.minutes||0,m,r.n+'/'+r.c,...(tl?[tl]:[])])});
+ $('a').textContent='APPLE '+T.length+' ko:'+ko.length+'\n'+o.map(x=>JSON.stringify(x)).join('\n');st.ap+=' FINI';say()})();
+/* 2 · les projets proposés, refaits avec tous les titres */
+(async()=>{const all=[...L,...Q],G=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=U.nq(n);(G.get(k)||G.set(k,{n,a:[]}).get(k)).a.push(a)}));const K=Object.keys(M).filter(k=>G.has(k)),o=[],N={};let z=0,E=0;const EC=new Map();all.forEach(a=>(FE[a.title]||[]).forEach(([t,g])=>new Set(g.map(U.nq)).forEach(k=>{const l=EC.get(k);l?l.push(t):EC.set(k,[t])})));
+ const un=async k=>{const x=G.get(k),sons=EC.get(k)||[];try{/* les invités : même calcul que la page artiste */
+   const F=f.contentWindow.UZI;const d=await F.missing(x.n,x.a,{sons,all,id:A[x.n],log:()=>{}});const old=M[k].d,ky=a=>a.dz||a.title,O=new Map(old.map(a=>[ky(a),a])),D=new Map([...d].map(a=>[ky(a),a]));N[k]=[...d];
+   old.forEach(a=>{if(!D.has(ky(a)))o.push([k,'-',a.dz,a.title,a.n])});d.forEach(a=>{const b=O.get(ky(a));if(!b)o.push([k,'+',a]);else if(b.n!==a.n||b.plus!==a.plus||b.mp!==a.mp||b.up!==a.up||b.title!==a.title)o.push([k,'~',a.dz,a.title,[b.n,b.plus,b.mp,b.up],[a.n,a.plus,a.mp,a.up]])})}catch(e){E++;o.push([k,'ERREUR',String(e).slice(0,40)])}
+   st.dz='deezer '+(++z)+'/'+K.length+' err '+E;say()};
+ for(const k of K)await un(k);$('m').textContent='MANQUE\n'+o.map(x=>JSON.stringify(x)).join('\n');st.dz+=' FINI';say()})();
+};f.src='../?tour';
+</script>
