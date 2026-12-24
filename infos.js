@@ -56,7 +56,7 @@ U.signale=(quoi,de,ref)=>{
   const moi=U.mode==='origine',L=RAISONS[quoi]||RAISONS.site;
   const v=U.sheet(`<div class="nt0 sgn">${X}<h2 class="hh">${quoi==='site'?'Dis-nous tout':'Qu\'est-ce qui<br>cloche ?'}</h2>${de?`<p class="mup">${U.esc(de)}</p>`:''}
   <div class="sgr" role="group" aria-label="Le problème">${L.map(x=>`<button type="button" class="b3" aria-pressed="false">${x}</button>`).join('')}</div>
-  <label class="fl" for="sgT">Un détail ? (si tu veux)</label><textarea id="sgT" maxlength="600"></textarea>
+  <label class="fl" for="sgT">Un détail ? (si tu veux)</label><p class="none sgd" id="sgD">Ça nous aide à améliorer l'appli pour tout le monde.</p><textarea id="sgT" maxlength="600" aria-describedby="sgD"></textarea>
   ${moi||MAIL?'':'<p class="none">« Envoyer » ouvre la page de contact de Bakus. Elle est publique et demande un compte GitHub : n\'y mets rien de personnel. Sinon, copie le message et donne-le à la personne qui t\'a montré Bakus.</p>'}
   <button type="button" class="b1 w" id="sgE">${moi?'Envoyer à Claude':'Envoyer'}</button>${moi?'':'<button type="button" class="b3 w" id="sgC">Copier le message</button>'}<p class="err" role="alert"></p></div>`,'paper');
   const q=s=>v.querySelector(s),B=[...v.querySelectorAll('.sgr button')];let r='';
