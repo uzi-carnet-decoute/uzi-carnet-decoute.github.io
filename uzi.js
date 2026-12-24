@@ -398,7 +398,7 @@ const db={
 /* message pour Claude : tout ce qui n'est que sur cet appareil (carnet d'origine) */
 function changes(all){const f=x=>all||!x.sent;return{P:ls.get('icePending',[]).filter(f),R:ls.get('uziRe',[]).filter(f),A:ls.get('uziQAdd',[]).filter(f),D:ls.get('uziQDel',[]).filter(f)}}
 function message(){
-  const c=changes(),o=['Bakkus · mes changements'],lk=a=>a.apple?' · '+a.apple:'';
+  const c=changes(),o=['Bakus · mes changements'],lk=a=>a.apple?' · '+a.apple:'';
   c.P.forEach(a=>{o.push('',`Album écouté : ${a.title} — ${a.artist}${a.year?` (${a.year})`:''}${lk(a)}`,`Écouté le : ${fdate(a.date)}`,`Note : ${a.rating==null?'pas noté':fr(a.rating)+'/10'}`);if(a.fav_track)o.push('Son préféré : '+a.fav_track);if(a.note)o.push('Mon avis : '+a.note);(a.re||[]).forEach(r=>o.push(`Réécouté le ${fdate(r.date)} : ${r.rating==null?'pas noté':fr(r.rating)+'/10'}${r.note?' · '+r.note:''}`))});
   if(c.R.length)o.push('','Réécoutes :',...c.R.map(r=>`- ${r.title} — ${r.artist}, le ${fdate(r.date)} : ${r.rating==null?'pas noté':fr(r.rating)+'/10'}${r.fav_track?' · son préféré : '+r.fav_track:''}${r.note?' · '+r.note:''}`));
   if(c.A.length)o.push('','Nouveaux albums à écouter :',...c.A.map(a=>`- ${a.title} — ${a.artist}${a.year?` (${a.year})`:''}${lk(a)}`));
