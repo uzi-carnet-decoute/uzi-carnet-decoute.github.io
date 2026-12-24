@@ -154,10 +154,15 @@ async function dDeezer(a){
 /* un album trouvé par Deezer : on cherche son vrai lien Apple Music (code-barres, puis titre et artiste) */
 const within=(p,ms)=>Promise.race([p,new Promise((_,k)=>setTimeout(()=>k(new Error('délai')),ms))]);
 async function appleLink(a,upc){
-  const ok=r=>r&&r.collectionViewUrl?{apple:r.collectionViewUrl.split('?')[0],...(r.artistId?{artistId:r.artistId}:{})}:null;
-  if(upc)try{const d=await within(itunes(`lookup?country=fr&upc=${encodeURIComponent(String(upc).replace(/^0+/,''))}`),4000),l=ok((d.results||[]).find(r=>r.collectionId));if(l)return l}catch(e){}
-  try{const d=await within(itunes(`search?media=music&entity=album&country=fr&limit=15&term=${encodeURIComponent(a.artist+' '+a.title)}`),4000),l=ok((d.results||[]).find(r=>nq(etq(r.collectionName))===nq(etq(a.title))&&(nq(r.artistName).includes(nq(names(a.artist)[0]))||nq(a.artist).includes(nq(r.artistName)))));if(l)return l}catch(e){}
-  return null;
+  const ok=r=>r&&r.collectionViewUrl?{apple:r.collectionViewUrl.split('?')[0],...(r.artistId?{artistId:r.artistId}:{})}:null,ask=(p,ms)=>within(itunes(p),ms||7000).then(d=>d.results||[]).catch(()=>[]);
+  const la=t=>nq(etq(t)),qui=r=>nq(r.artistName).includes(nq(names(a.artist)[0]))||nq(a.artist).includes(nq(r.artistName)),pile=l=>l.find(r=>la(r.collectionName)===la(a.title)&&qui(r));let l;
+  /* 1 · le code-barres, tel quel puis sans ses zéros. Certains sont faux : le titre ou le nombre de sons doit coller */
+  const u=String(upc||'');for(const c of new Set([u,u.replace(/^0+/,'')]))if(c){const r=(await ask('lookup?country=fr&upc='+encodeURIComponent(c))).filter(r=>r.collectionId);l=ok(r.find(r=>nu(etq(r.collectionName))===nu(etq(a.title)))||r.find(r=>!a.n||Math.abs(r.trackCount-a.n)<2));if(l)return l}
+  /* 2 · le titre et l'artiste */
+  l=ok(pile(await ask(`search?media=music&entity=album&country=fr&limit=25&term=${encodeURIComponent(a.artist+' '+a.title)}`)));if(l)return l;
+  /* 3 · toute la discographie de l'artiste */
+  const n=names(a.artist)[0],id=a.artistId||((await ask(`search?country=fr&entity=musicArtist&limit=5&term=${encodeURIComponent(n)}`)).find(r=>nq(r.artistName)===nq(n))||{}).artistId;
+  return id?ok(pile((await ask(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.collectionId))):null;
 }
 /* tous les projets d'un artiste. Des homonymes existent (il y a deux SCH) : on prend le plus suivi, sinon celui qui a le plus d'albums */
 /* le titre sans « (Deluxe) », « (Remastered) »… pour reconnaître deux éditions du même album */
