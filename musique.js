@@ -47,7 +47,7 @@ const change=x=>{ls.set('uziApp',x);rafraichit();exact();spotify();dispatchEvent
 document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('[data-mus]');if(!a||app())return;
   const d=lit(a);if(!d)return;e.preventDefault();e.stopPropagation();
-  const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="hh">Tu écoutes<br>où ?</h2><p class="mup">UZI ouvrira toujours tes albums dans cette appli. Tu peux changer dans les réglages.</p>${Object.keys(NOM).map(x=>`<a class="b1 w" data-app="${x}" href="${esc(lien(d,x))}" target="_blank" rel="noopener">${NOM[x]}</a>`).join('')}</div>`,'paper');
+  const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="hh">Tu écoutes<br>où ?</h2><p class="mup">Bakus ouvrira toujours tes albums dans cette appli. Tu peux changer dans les réglages.</p>${Object.keys(NOM).map(x=>`<a class="b1 w" data-app="${x}" href="${esc(lien(d,x))}" target="_blank" rel="noopener">${NOM[x]}</a>`).join('')}</div>`,'paper');
   spotify(1).then(()=>{const b=v.querySelector('[data-app=spotify]');if(b)b.href=lien(d,'spotify')});
   v.addEventListener('click',y=>{const b=y.target.closest('[data-app]');if(b){change(b.dataset.app);setTimeout(()=>v.close(),60)}});
 },true);

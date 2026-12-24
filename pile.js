@@ -87,7 +87,7 @@ async function ask(o){
   let r=spread(pool,o.n);
   if(r.length<o.n&&o.sty.length){ // la sélection ne suffit pas : on va voir chez les voisins des artistes de ces styles
     const N=mix(C.filter(a=>o.sty.includes(a.s)&&inEra(a))).slice(0,4).map(a=>({name:a.artist})),x=N.length?await within(around(N,kind,ok,o.n),12000,null):null;if(x)r=spread([...r,...x.near,...x.mine.flat()],o.n)}
-  /* Deezer ne répond pas : la sélection d'UZI plutôt que rien */
+  /* Deezer ne répond pas : la sélection de Bakus plutôt que rien */
   if(!r.length&&o.mine){r=spread(mix(byKind(C.filter(ok),kind)),o.n);if(r.length)return{list:r,solo:true}}
   return{list:r.length<o.n?spread([...r,...pool],o.n,2):r};
 }
@@ -161,7 +161,7 @@ UZI.pick20=save=>{
 
 /* ---------- remplir ma pile, à la demande ---------- */
 UZI.fill=async()=>{
-  if(U.mode==='visite')return U.invite('Remplis<br>la tienne.','Dans ton carnet, tu dis ce que tu veux écouter et UZI te propose 10 ou 20 albums.');
+  if(U.mode==='visite')return U.invite('Remplis<br>la tienne.','Dans ton carnet, tu dis ce que tu veux écouter et Bakus te propose 10 ou 20 albums.');
   const d=await U.data,has=d.L.length+d.Q.length>0,v=U.sheet('<div class="pqb"></div>','paper tall'),box=v.querySelector('.pqb'),o={mine:has,sty:[],era:[],kind:'mix',n:10};
   const ch=(g,l,on)=>`<div class="exm" role="group" data-g="${g}">${l.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${on(k)}">${t}</button>`).join('')}</div>`;
   function form(){v.firstChild.scrollTop=0;
