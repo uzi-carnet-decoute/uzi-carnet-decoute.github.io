@@ -11,6 +11,8 @@ const mix=x=>{x=[...x];for(let k=x.length-1;k>0;k--){const j=Math.random()*(k+1)
 const bare=t=>nq(String(t).replace(/\s*[([][^)\]]*[)\]]/g,''))||nq(t),K=a=>bare(a.title)+'|'+nq(U.names(a.artist)[0]);
 const within=(p,ms,d)=>Promise.race([p.catch(()=>d),new Promise(r=>setTimeout(()=>r(d),ms))]);
 let cat=null;const CAT=()=>cat||(cat=fetch('data/selection.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{cat=null;return[]}));
+/* le style d'un artiste, s'il est dans la sélection */
+UZI.styleDe=n=>CAT().then(l=>(l.find(a=>UZI.names(a.artist).some(x=>nq(x)===nq(n)))||{}).s||'');
 
 /* choix éditorial : UZI ne propose pas ces artistes de lui-même. Chacun peut toujours les chercher et les ajouter. */
 const HORS=new Set(`Nekfeu|S-Crew|1995|L'Entourage|Doums|Lomepal|Doc Gynéco|Suprême NTM|NTM|JoeyStarr|Naps|Moha La Squale|Roméo Elvis|Patrick Bruel|Slimane|Jean-Luc Lahaye|Serge Gainsbourg|Noir Désir|Bertrand Cantat|Détroit|2Pac|Tupac|Makaveli|Dr. Dre|N.W.A|N.W.A.|Kanye West|Ye|KIDS SEE GHOSTS|50 Cent|G-Unit|Snoop Dogg|Nas|Public Enemy|Flavor Flav|Puff Daddy|P. Diddy|Diddy|R. Kelly|Chris Brown|Trey Songz|Tory Lanez|XXXTENTACION|6ix9ine|Kodak Black|Soulja Boy|Michael Jackson|James Brown|Ike Turner|Ike & Tina Turner|Smokey Robinson|David Ruffin|Marvin Gaye|Bill Withers|Al Green|Miles Davis|Stan Getz|The Beatles|John Lennon|Black Sabbath|Ozzy Osbourne|David Bowie|Led Zeppelin|The Rolling Stones|Guns N' Roses|Axl Rose|Aerosmith|Mötley Crüe|Tommy Lee|Red Hot Chili Peppers|Rammstein|Till Lindemann|Lindemann|Marilyn Manson|Arcade Fire|Win Butler|Ryan Adams|Nick Carter|Gary Glitter|Lostprophets|Chuck Berry|Phil Spector|Geordie Greep|Shlømo|CARV|Basswell|Odymel|Fantasm|Koffi Olomide`.split('|').map(nq)),libre=n=>!HORS.has(nq(n))&&!U.names(n).some(x=>HORS.has(nq(x)));UZI.libre=libre;
@@ -39,6 +41,18 @@ async function deezerId(n){
   for(const[t,a]of n.sons.slice(0,3)){const y=(await liste('search/track?limit=12&q='+encodeURIComponent(tete(a)+' '+t.replace(/\s*[([].*$/,'')))).find(r=>U.nu(r.title)===U.nu(t)&&U.names(a).concat(a).some(m=>sq(m)===sq(r.artist.name))),i=y&&(sq(y.artist.name)===k?y.artist.id:await dans('track/'+y.id));if(i)return i}
   return null}
 U.visage=async n=>{const id=await deezerId(n);return id?visage(id,n.name):null};
+/* la pochette d'un artiste, partout la même (le fil, tout ton carnet) : data/visages.json pour les plus courants ('' = pas sûr, on garde son album à soi) ;
+   pour les autres on la cherche une fois, deux à la fois, puis l'appareil s'en souvient */
+U.hexa=b=>Array.from(atob(b+'=='),c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+const cleV=n=>n.toLowerCase().replace(/\s+/g,' ').trim(),VS=()=>U.ls.get('uziVis',{}),FILE=[];let actifs=0,VZ=null,vz;
+const suivant=()=>{while(actifs<2&&FILE.length){const f=FILE.shift();actifs++;f().catch(()=>{}).then(()=>setTimeout(()=>{actifs--;suivant()},150))}};
+U.faceCherche=n=>new Promise(ok=>{const s=VS()[n.cle];if(typeof s==='string')return ok(s);if(!navigator.onLine||(s&&Date.now()-s<6048e5))return ok('');
+  FILE[n.vite?'unshift':'push'](async()=>{let m='';try{const a=await U.visage(n);m=(/cover\/([0-9a-f]{32})/.exec((a&&a.cover)||'')||[])[1]||'';const o=VS(),k=Object.keys(o);if(k.length>600)k.slice(0,150).forEach(x=>delete o[x]);/* rien trouvé : on n'insiste pas avant une semaine */
+    o[n.cle]=m||Date.now();U.ls.set('uziVis',o)}finally{ok(m)}});suivant()});
+U.faces=()=>vz||(vz=fetch('data/visages.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{VZ=d}).catch(()=>{vz=null}));
+/* ce qu'on sait déjà : l'adresse de l'image, '' s'il faut garder la sienne, null s'il faut chercher */
+U.faceLa=n=>{const k=cleV(n),u=m=>`https://cdn-images.dzcdn.net/images/cover/${m}/250x250-000000-80-0-0.jpg`;if(VZ&&k in VZ)return VZ[k]?u(U.hexa(VZ[k])):'';const s=VS()[k];return typeof s==='string'?s&&u(s):s&&Date.now()-s<6048e5?'':null};
+U.face=(n,albums)=>U.faces().then(()=>{const l=U.faceLa(n);return l!=null?l:VZ?U.faceCherche({cle:cleV(n),name:n,vite:1,albums,sons:[]}).then(()=>U.faceLa(n)||''):''});
 /* range les albums d'un artiste selon l'envie */
 function sorted(l,kind){
   const f=[...l].sort((p,q)=>q.fans-p.fans);

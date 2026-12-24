@@ -44,11 +44,15 @@ const vue=c=>c.k?'':`<img class="vi" src="${c.y?`https://i.ytimg.com/vi/${E(c.y)
 const carte=(c,n,al)=>`<button type="button" class="clp" data-clip="${esc(cle(c))}"><span class="cv">${al?U.img(al,300,'loading="lazy"'):''}${vue(c)}<i>${PLAY}</i></span><b>${esc(c.t)}</b><small>${sous(c)}</small></button>`;
 const bande=(h,l,n,al)=>{if(!l.length)return'';const k=l.length>14?12:l.length;
   return`<section class="clps">${h?`<h3>${h}</h3>`:''}<div class="crl">${l.slice(0,k).map(c=>carte(c,n,al&&al(c))).join('')}${l.length>k?`<button type="button" class="clp plus" data-reste="${esc(l.slice(k).map(cle).join(' '))}"><span class="cv"><b>Voir les ${l.length-k} autres</b></span></button>`:''}</div></section>`};
+/* pour tous les artistes : chercher chez Konbini et Booska-P (pas pour le rock, le jazz, l'électro…), sur leurs chaînes officielles seulement. Rien pour un artiste écarté ni pour ZEK (trop d'homonymes) */
+const RAP=['','rf','ru','rb','af','po','ch'];
+const cherche=(n,st)=>nq(n)==='zek'||U.libre&&!U.libre(n)?'':`<p class="chz">Chercher ${esc(n)} chez</p><div class="acts chb">${[['Konbini','konbini'],...(RAP.includes(st)?[['Booska-P','Booskap91']]:[])].map(([m,k])=>`<a class="b3" href="https://www.youtube.com/@${k}/search?query=${E(n)}" target="_blank" rel="noopener" aria-label="Chercher ${esc(n)} chez ${m} sur YouTube">${m}</a>`).join('')}</div>`;
 /* page artiste : on montre tout de suite ce qu'on sait, puis Apple complète */
 U.clipsPage=(el,n,mine,id)=>{
   const dans=(c,l)=>(l||[]).some(t=>nu(t)===nu(c.t)),al=c=>c.c?null:mine.find(a=>dans(c,a.tracklist)||nu(a.title)===nu(c.t));
-  const montre=v=>{const l=liste(n,v);el.innerHTML=bande('Ses clips',l.filter(c=>!c.iv),n,al)+bande('Ses interviews',l.filter(c=>c.iv),n)};
-  montre(U.videosLa(n));U.clipsPrets.then(()=>U.videos(n,mine,id)).then(v=>{if(el.isConnected)montre(v)}).catch(()=>{});
+  const montre=v=>{const l=liste(n,v);el.innerHTML=bande('Ses clips',l.filter(c=>!c.iv),n,al)+(I=>{const q=st==null?'':cherche(n,st);return I||q?(I||'<section class="clps"><h3>Ses interviews</h3></section>')+q:''})(bande('Ses interviews',l.filter(c=>c.iv),n))};
+  let st=null,V=U.videosLa(n);(U.styleDe?U.styleDe(n):Promise.resolve('')).then(x=>{st=x;if(el.isConnected)montre(V)});
+  montre(V);U.clipsPrets.then(()=>U.videos(n,mine,id)).then(v=>{V=v;if(el.isConnected)montre(v)}).catch(()=>{});
 };
 /* fiche album : les clips de ses titres, et les interviews de l'année de sa sortie. Pas encore écouté : repliés, l'album d'abord */
 const VAGUE=/^(intro|outro|interlude|freestyle|skit)( \d+)?$/;

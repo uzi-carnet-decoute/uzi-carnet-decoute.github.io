@@ -77,6 +77,12 @@ async function next(){if(busyA||ko>2||!navigator.onLine)return;const n=wait.shif
 U.excl=()=>document.querySelectorAll('#exL .ln[data-a]').forEach(b=>mark(b.dataset.a,b));
 const watch=()=>{if(!eye)return;eye.disconnect();wait=[];document.querySelectorAll('#exL .ln[data-a]').forEach(b=>{mark(b.dataset.a,b);eye.observe(b)})};
 
+/* la pochette d'un artiste : son album le plus aimé, comme dans le fil. Pas encore connue : la sienne d'abord, puis on la pose quand il passe à l'écran */
+const mien=x=>x.a.find(heard)||x.a[0],face=x=>{const u=U.faceLa&&U.faceLa(x.n);return u?`<img src="${u}" alt="" loading="lazy" data-ko="1" onerror="this.onerror=null;this.src=this.dataset.s" data-s="${esc(mien(x).cover?U.thumb(mien(x).cover,150):U.gen(mien(x)))}">`:img(mien(x),150,`loading="lazy"${u===''?'':' data-face'}`)};
+const pose=i=>{const b=i.closest('[data-a]'),x=b&&find(b.dataset.a);i.removeAttribute('data-face');if(x)U.face(x.n,x.a).then(u=>{if(!u||!i.isConnected)return;const t=new Image();t.onload=()=>{i.dataset.ko=1;i.src=u};t.src=u}).catch(()=>{})};
+const eyeF='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){eyeF.unobserve(e.target);pose(e.target)}}),{rootMargin:'200px'}):null;
+const poseFaces=()=>{if(!eyeF)return;eyeF.disconnect();document.querySelectorAll('#exL img[data-face]').forEach(i=>eyeF.observe(i))};
+
 let avance=[],tA;
 const prevoir=ms=>{clearTimeout(tA);tA=setTimeout(()=>{const c=navigator.connection;if(U.mode==='visite'||(c&&c.saveData))return;
   avance=[];for(const x of [...arts].sort((p,q)=>q.a.length-p.a.length)){if(avance.length>=30)break;if(!tried.has(x.n)&&(!U.libre||U.libre(x.n))&&!U.known(x.n,x.a,echo(x.n)))avance.push(x.n)}next()},ms)};
@@ -173,7 +179,7 @@ function draw(more){
   const k=nq($('exQ').value);
   $('exM').innerHTML=(dec!=null?`<button aria-pressed="true" data-nd>Années ${dec} ×</button>`:'')+[['albums','Albums'],['artistes','Artistes']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${view===v}">${t}</button>`).join('')+(view==='albums'?`<select id="exS" aria-label="Trier">${[['az','Par artiste'],['new','Récents d\'abord'],['old','Anciens d\'abord'],['court','Les plus courts']].map(([v,t])=>`<option value="${v}"${sort===v?' selected':''}>${t}</option>`).join('')}</select>`:'');
   if(view==='artistes'){const r=arts.filter(x=>(!k||nq(x.n).includes(k))&&(dec==null||x.a.some(a=>dOf(a)===dec)));$('exC').textContent=plur(r.length,'artiste');
-    $('exL').className='al';$('exL').innerHTML=r.map(x=>`<button class="ln" data-a="${esc(x.n)}">${img(x.a.find(heard)||x.a[0],150,'loading="lazy"')}<span><b>${esc(x.n)}</b><small>${x.ok} sur ${plur(x.a.length,'album')}</small></span><span class="rt"><i class="ex" role="img" aria-label="Des projets à ajouter" hidden>!!</i><em class="mg"><i style="width:${x.ok/x.a.length*100}%"></i></em></span></button>`).join('')||miss();$('exP').hidden=true;watch();return}
+    $('exL').className='al';$('exL').innerHTML=r.map(x=>`<button class="ln" data-a="${esc(x.n)}">${face(x)}<span><b>${esc(x.n)}</b><small>${x.ok} sur ${plur(x.a.length,'album')}</small></span><span class="rt"><i class="ex" role="img" aria-label="Des projets à ajouter" hidden>!!</i><em class="mg"><i style="width:${x.ok/x.a.length*100}%"></i></em></span></button>`).join('')||miss();$('exP').hidden=true;watch();poseFaces();return}
   const r=list();if(!more)shown=0;const part=r.slice(shown,shown+60);shown+=part.length;$('exC').textContent=k?`${plur(r.length,'album')} dans ton carnet, dont ${r.filter(heard).length} écouté${r.filter(heard).length>1?'s':''}`:plur(r.length,'album');
   $('exL').className='gr';const h=part.map(a=>`<button data-t="${all.indexOf(a)}" title="${esc(a.title)}" class="${heard(a)?'ok':''}">${img(a,300,'loading="lazy"')}${heard(a)&&a.rating!=null?`<span class="nt">${U.fr(a.rating)}</span>`:''}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('');
   if(more)$('exL').insertAdjacentHTML('beforeend',h);else $('exL').innerHTML=h||miss();
@@ -213,7 +219,7 @@ function build(){
 function index(){EC=AK=null;const s=new Set();all=[...L,...Q].filter(a=>{const k=KA(a);if(s.has(k))return false;s.add(k);return true});
   const m=new Map();all.forEach(a=>U.names(a.artist).forEach(n=>{const k=nq(n);if(!m.has(k))m.set(k,{n,a:[],ok:0});const x=m.get(k);x.a.push(a);if(heard(a))x.ok++}));arts=[...m.values()].sort((p,q)=>nq(p.n).localeCompare(nq(q.n),'fr')||p.n.localeCompare(q.n,'fr'))}
 /* L et Q sont les mêmes listes que dans les autres pages : un ajout se voit partout */
-const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index();U.graine().then(()=>{if(built)watch();prevoir(2500)})});
+const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index();setTimeout(()=>U.faces&&U.faces(),1200);U.graine().then(()=>{if(built)watch();prevoir(2500)})});
 /* où on en est dans la liste, pour y revenir après un rechargement */
 UZI.exState=s=>{if(!s)return{view,dec,sort,q:$('exQ').value,shown};view=s.view;dec=s.dec;sort=s.sort;$('exQ').value=s.q||'';back0=s.shown||0};
 let back0=0;
