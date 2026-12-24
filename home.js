@@ -118,7 +118,7 @@ function memory(){
 function leve(){
   const h=document.documentElement,o=$('ouv');if(!o||!h.classList.contains('ouvre'))return;
   const c=H.querySelector('.cvb img')||H.querySelector('.tile:nth-child(3) img'),att=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(k=>setTimeout(k,ms))]);
-  Promise.all([c&&c.decode?att(c.decode(),900):0,document.fonts&&document.fonts.load?att(document.fonts.load('900 20px Archivo'),900):0,couleur?att(couleur,900):0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  Promise.all([c&&c.decode?att(c.decode(),900):0,document.fonts&&document.fonts.load?att(document.fonts.load('900 20px Archivo'),900):0,couleur?att(couleur,900):0,/* un logo entrevu un dixième de seconde fait brouillon : il se pose, puis s'en va */new Promise(k=>setTimeout(k,Math.max(0,700-performance.now()+((performance.getEntriesByName('first-contentful-paint')[0]||{}).startTime||0))))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(!h.classList.contains('ouvre'))return;o.classList.add('part');h.classList.remove('ouvre');setTimeout(()=>o.remove(),420)})));
 }
 U.data.then(d=>{L=d.L;Q=d.Q;render();leve();time();memory()});
