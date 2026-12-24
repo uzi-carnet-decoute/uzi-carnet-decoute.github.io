@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>v</title><p id="e">…</p><pre id="r" style="white-space:pre-wrap;font:11px monospace"></pre><script>
+const nq=s=>{const t=String(s||'').toLowerCase();return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()||t.replace(/\s+/g,'')};
+const EDI=/deluxe|edition|édition|version|remaster|réédition|reedition|bonus|expanded|anniversary|anniversaire/i,AUTRE=/\blive\b|instrumental|acoustic|acoustique|remix|rmx|a ?capp?ella|sped|slowed/i;
+const strip=t=>{const o=String(t).replace(/\s*[-–—]\s*(EP|Single)$/i,'').replace(/\s*[([][^()[\]]*[)\]]|\s+-\s+[^-]*remaster[^-]*$/gi,m=>EDI.test(m)&&!AUTRE.test(m)?'':m).trim();return o||String(t)};
+const n=t=>nq(strip(t)),W=t=>new Promise(r=>setTimeout(r,t)),$=i=>document.getElementById(i),E=encodeURIComponent;
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){$('e').textContent='STOCKAGE PLEIN'}};
+const O=get('v_o',{}),H=get('v_h',{}),Q=get('v_q',{}),C=get('v_c',{});
+let err=0,last=0;
+/* oembed : titre Spotify d'un numéro ; 0 = lien mort ; null = pas de réponse */
+const P={};function oe(id){if(id in O)return Promise.resolve(O[id]);return P[id]=P[id]||slot(async()=>{for(let k=0;k<6;k++){const r=await fetch('https://open.spotify.com/oembed?url='+E('https://open.spotify.com/album/'+id)).catch(()=>null);if(r&&r.ok){const j=await r.json();return O[id]=j.title}if(r&&(r.status==404||r.status==400))return O[id]=0;await W(2000*(k+1))}err++;delete P[id];return null})}
+let act=0;const att=[];async function slot(f){while(act>=4)await new Promise(r=>att.push(r));act++;try{return await f()}finally{act--;att.length&&att.shift()()}}
+/* MusicBrainz : 1 requête par 1,1 s, une seule file */
+let file=Promise.resolve();const mb=u=>{const p=file.then(async()=>{for(let k=0;k<6;k++){const d=last+1100-Date.now();if(d>0)await W(d);last=Date.now();const r=await fetch('https://musicbrainz.org/ws/2/'+u+'&fmt=json').catch(()=>null);if(r&&r.ok)return r.json();if(r&&(r.status==404||r.status==400))return null;await W(3000*(k+1))}throw 'mb'});file=p.catch(()=>{});return p};
+(async()=>{const L=await(await fetch('k.json')).json();let f=0;const bad=[],court=[];
+await Promise.all(L.map(([b,t,a,i],x)=>oe(i).then(s=>{if(s===null||s===0||n(s)!==n(t))bad.push(x+' '+t+' ; '+a+' => '+s);$('e').textContent=(++f)+'/'+L.length+' ecarts '+bad.length})));
+const k=L.map((v,x)=>[x,v]).filter(([x,[b,t,a,i]])=>b&&(nq(t).length<=8||!nq(t).includes(' '))&&O[i]&&n(O[i])===n(t));
+const sq=z=>nq(z).replace(/ /g,'');let c=0,ok=0;
+for(const[x,[b,t,a,i]]of k){try{const u=await mb('url?resource='+E('https://open.spotify.com/album/'+i)+'&inc=release-rels');const r=u&&(u.relations||[]).find(z=>z.release);let v='inconnu';
+if(r){const rr=await mb('release/'+r.release.id+'?inc=artist-credits');const ar=(rr&&rr['artist-credit']||[]).flatMap(z=>[sq(z.name),sq(z.artist.name)]);v=ar.includes(sq(a))?1:'MB:'+ar[0]}
+if(v===1)ok++;else court.push(x+' '+t+' ; '+a+' ? '+v)}catch(e){court.push(x+' err')}
+$('e').textContent='ecarts '+bad.length+' | courts '+(++c)+'/'+k.length+' ok '+ok}
+$('e').textContent='FINI ecarts '+bad.length+' courts '+k.length+' ok '+ok+' err '+err;$('r').textContent=bad.join('\n')+'\n--COURTS\n'+court.join('\n')})();
+</script>
