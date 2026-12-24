@@ -26,6 +26,6 @@ fetch('noms.json').then(r=>r.json()).then(async L=>{let i=0,done=Object.keys(O).
   localStorage.setItem(LK,JSON.stringify(O));e.textContent='FINI '+L.length;
   const p=new URLSearchParams(location.search).get('p');
   const b=h=>btoa(String.fromCharCode(...h.match(/../g).map(x=>parseInt(x,16)))).slice(0,22);
-  document.getElementById('o').textContent=p==='d'?L.map((x,j)=>(V0[j][2]||'')!==(O[j][2]||'')||/^x/.test(O[j][0])?`${j} ${x[0]}: ${V0[j][2]||''} > ${O[j][2]||O[j][0]}`:'').filter(Boolean).join('\n'):p==='t'?L.map((x,j)=>x[1]?`${x[0]}=${O[j][2]||'?'}`:'').filter(Boolean).join(' ; '):p?L.map((x,j)=>j+':'+(O[j][1]?b(O[j][1]):'')).slice(+p*700,(+p+1)*700).join(' '):'';
+  document.getElementById('o').textContent=p==='d'?L.map((x,j)=>(V0[j][2]||'')!==(O[j][2]||'')||/^x/.test(O[j][0])?`${j} ${x[0]}: ${V0[j][2]||''} > ${O[j][2]||O[j][0]}`:'').filter(Boolean).join('\n'):p==='t'?L.map((x,j)=>x[1]?`${x[0]}=${O[j][2]||'?'}`:'').filter(Boolean).join(' ; '):p?L.map((x,j)=>j+':'+((x=>x?b(x):'')([1116,1118,1210,1214].includes(j)?V0[j][1]:O[j][1]))).slice(+p*1371,(+p+1)*1371).join(' '):'';
 });
 </script>
