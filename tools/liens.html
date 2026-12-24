@@ -5,17 +5,13 @@ const ap=async p=>{for(let i=0;i<4;i++){try{const d=await jp('https://itunes.app
 const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}$]+/gu,' ').trim();
 const nu=s=>nq(String(s).replace(/ - (EP|Single)$/i,'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/\b(ep|deluxe|edition)\b/gi,''));
 const S=r=>[r.collectionId,r.collectionName,r.trackCount,+String(r.releaseDate).slice(0,4),r.artistName];
-(async()=>{const M=await J('../data/manque.json'),A=await J('../data/artists.json'),by={};Object.keys(A).forEach(k=>by[nq(k)]=A[k]);const out=[],say=t=>$('p').textContent=t;
- const N={},L=[];for(const k in M)for(const a of M[k].d)a.apple?L.push([k,a]):(N[k]=N[k]||[]).push(a);
- const id=a=>(/\/(\d{6,})/.exec(a.apple)||[])[1];const V=new Map();for(let i=0;i<L.length;i+=80){(await ap('lookup?country=fr&id='+L.slice(i,i+80).map(x=>id(x[1])).join(','))).forEach(r=>V.set(String(r.collectionId),r));say('verif '+i)}
- L.forEach(([k,a])=>{const r=V.get(id(a));if(!r)out.push(['MORT',k,a.title,a.dz,id(a)]);else if(nu(r.collectionName)!==nu(a.title)||(a.n&&Math.abs(r.trackCount-a.n)>2))out.push(['DIFF',k,a.title,a.dz,a.n,...S(r)])});
- for(const k in N){let i=by[k];if(!i){const r=(await ap('search?country=fr&entity=musicArtist&limit=5&term='+encodeURIComponent(N[k][0].artist))).find(x=>nq(x.artistName)===k);i=r&&r.artistId}
-  const D=i?(await ap(`lookup?country=fr&entity=album&limit=200&id=${i}`)).filter(r=>r.collectionId):[];
-  for(const a of N[k]){say(k+' '+a.title);let u=null,dz={};try{dz=await jp(`https://api.deezer.com/album/${a.dz}?output=jsonp`)}catch(e){}
-   if(dz.upc)u=(await ap('lookup?country=fr&upc='+String(dz.upc).replace(/^0+/,''))).find(r=>r.collectionId);
-   const c=u?[]:D.filter(r=>nu(r.collectionName)===nu(a.title)),q=nu(a.title).split(' ').filter(x=>x.length>2);
-   let z=u||c.length?[]:D.filter(r=>q.some(x=>nq(r.collectionName).split(' ').includes(x))).slice(0,4);
-   if(!u&&!c.length&&!z.length){z=(await ap('search?country=fr&media=music&entity=album&limit=10&term='+encodeURIComponent(a.title+' '+a.artist))).filter(r=>r.collectionId&&q.some(x=>nq(r.collectionName).includes(x))).slice(0,3)}
-   out.push([u?'UPC':c.length?'TITRE':z.length?'PEUT':'RIEN',k,a.title,a.dz,a.n,dz.upc||'',D.length,...(u?[S(u)]:c.length?c.slice(0,4).map(S):z.map(S))])}}
- $('a').textContent=out.map(x=>JSON.stringify(x)).join('\n');say('FINI '+out.length)})();
+(async()=>{const T=[["Chilly Gonzales","Chambers Composer's Commentary",11094376],["Octave Minds","Octave Minds",8476287],["Chilly Gonzales","O.P. Original Prankster",403433],["Chilly Gonzales","Guinness World Record The Works",8143476],["Vald","Ce monde est cruel",1116800732],["Chief Keef","Sorry 4 The Weight 2",14762891],["Chief Keef","Young N Wild",1145665561],["Chief Keef","Bang 3, Pt. 2",163332082],["Zaytoven","Death Before Dishonor Vol. 2",1125759242],["Grems","5713",666516611],["Grems","See Sex & Grems",261231],["La Fouine","Capitale du crime",13633236],["Cerrone","Brigade mondaine",8971403],["Gale","OQVDDF",747458991],["Guy2Bezbar","Mixtape",39852021],["Guy2Bezbar","Jungle vol. 1",39852031],["DA Uzi","Architecte bonus",140600142]],out=[],say=t=>$('p').textContent=t;
+for(const [n,t,z] of T){say(t);const R=new Map();let d={};try{d=await jp(`https://api.deezer.com/album/${z}?output=jsonp`)}catch(e){}
+ const tr=((d.tracks||{}).data||[]).slice(0,25).map(x=>x.title),pick=[tr[1],tr[Math.floor(tr.length/2)],tr[0]].filter(Boolean).slice(0,2);
+ const add=(r,q)=>r.forEach(x=>{if(!x.collectionId||!nq(x.artistName+' '+(x.collectionArtistName||'')).includes(nq(n).split(' ')[0]))return;const o=R.get(x.collectionId)||[x.collectionId,x.collectionName,x.trackCount,+String(x.releaseDate).slice(0,4),x.collectionArtistName||x.artistName,''];o[5]+=q;R.set(x.collectionId,o)});
+ for(const u of [String(d.upc||''),String(d.upc||'').padStart(14,'0')])if(u)add(await ap('lookup?country=fr&upc='+u),'U');
+ add(await ap('search?country=fr&media=music&entity=album&limit=30&term='+encodeURIComponent(n+' '+t)),'A');
+ for(const p of pick)add((await ap('search?country=fr&media=music&entity=song&limit=30&term='+encodeURIComponent(n+' '+p))).filter(x=>nu(x.trackName).includes(nu(p))),'S');
+ const l=[...R.values()].filter(o=>/[US]/.test(o[5])||nu(t).split(' ').filter(x=>x.length>3).some(x=>nq(o[1]).includes(x))).slice(0,7);out.push([t,d.nb_tracks,d.artist&&d.artist.name,pick,...l])}
+ $('a').textContent=out.map(x=>JSON.stringify(x)).join('\n');say('FINI2')})();
 </script>
