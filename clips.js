@@ -62,15 +62,22 @@ const sous=c=>[c.s||'',c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||
 /* pour « Vient de sortir » : une vidéo Apple toute neuve, avec la version YouTube si on l'a */
 U.clipsNeufs=l=>l.map(({n,r})=>{const c=liste(n,[r]).find(x=>x.m===r.m);return c&&{c,n,k:cle(c),im:vue(c)}}).filter(Boolean);
 /* ---------- regardé ou pas : e = 2 vu, 1 commencé ; note = ton avis. Gardé dans ton carnet (uziVids), et sauvegardé avec ton compte ---------- */
-const COCHE={1:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',2:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12.8l4.3 4.3L14.6 8M10.4 15.6l1.6 1.5L21.5 7.5"/></svg>'};
+const OK2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12.8l4.3 4.3L14.6 8M10.4 15.6l1.6 1.5L21.5 7.5"/></svg>';
 const vids=()=>U.mode==='visite'?[]:ls.get('uziVids',[]),vuDe=c=>vids().find(x=>x.k===cle(c)||c.m&&x.m==c.m);
-const coche=c=>{const v=vuDe(c);return v?`<em class="vuc${v.e<2?' mi':''}" role="img" aria-label="${v.e<2?'Pas fini':'Déjà regardé'}">${COCHE[v.e]||COCHE[2]}</em>`:''};
-const marque=(d,p)=>{const l=ls.get('uziVids',[]),i=l.findIndex(x=>x.k===d.k||d.m&&x.m==d.m),o={...(i<0?{k:d.k,...(d.m?{m:d.m}:{}),title:d.title,artist:d.artist}:l[i]),...p,date:U.dkey()};if(!o.note)delete o.note;
+const coche=c=>{const v=vuDe(c);return v?v.e<2?'<em class="enc">En cours</em>':`<em class="vuc" role="img" aria-label="Regardé">${OK2}</em>`:''};
+/* date = le jour où c'est regardé (ou commencé) ; deb = le jour du début, si on a fini un autre jour. Changer son avis ne change pas la date.
+   Le reste (i image, u adresse…) sert à rouvrir la vidéo depuis le calendrier */
+const marque=(d,p)=>{const l=ls.get('uziVids',[]),i=l.findIndex(x=>x.k===d.k||d.m&&x.m==d.m),z=l[i],o={...(z||{}),k:d.k,...(d.m?{m:d.m}:{}),...d.x,title:d.title,artist:d.artist,...p,date:z&&z.e===p.e?z.date:U.dkey()};
+  if(z&&z.e<2&&p.e===2&&z.date!==o.date)o.deb=z.date;if(!o.note)delete o.note;
   if(!ls.set('uziVids',i<0?[...l,o]:l.map((x,j)=>j===i?o:x))){U.toast('Plus de place dans ce navigateur');return false}repeint(d);return true};
 const oublie=d=>{ls.set('uziVids',ls.get('uziVids',[]).filter(x=>!(x.k===d.k||d.m&&x.m==d.m)));repeint(d)};
 /* les cartes déjà à l'écran prennent leur coche tout de suite */
-const repeint=d=>document.querySelectorAll('.clp[data-clip]').forEach(b=>{const w=VUS.get(b.dataset.clip);if(!w||!(cle(w.c)===d.k||d.m&&w.c.m==d.m))return;const cv=b.querySelector('.cv'),e=cv.querySelector('.vuc');if(e)e.remove();cv.insertAdjacentHTML('beforeend',coche(w.c))});
-const fiche=(c,n)=>({k:cle(c),...(c.m?{m:c.m}:{}),title:c.t,artist:c.c||n,sub:[c.iv?c.s||'':c.c||n,c.iv||c.c?n:'',c.a||''].filter(Boolean).join(', '),iv:c.iv?1:0,im:c.k?'':c.y?`https://i.ytimg.com/vi/${E(c.y)}/hqdefault.jpg`:c.i+'/480x480bb.jpg',u:dehors(c,n),ou:ou(c)});
+const repeint=d=>document.querySelectorAll('.clp[data-clip]').forEach(b=>{const w=VUS.get(b.dataset.clip);if(!w||!(cle(w.c)===d.k||d.m&&w.c.m==d.m))return;const cv=b.querySelector('.cv'),e=cv.querySelector('.vuc,.enc');if(e)e.remove();cv.insertAdjacentHTML('beforeend',coche(w.c))},U.recal&&U.recal());
+const fiche=(c,n)=>({k:cle(c),...(c.m?{m:c.m}:{}),title:c.t,artist:c.c||n,sub:[c.iv?c.s||'':c.c||n,c.iv||c.c?n:'',c.a||''].filter(Boolean).join(', '),iv:c.iv?1:0,im:c.k?'':c.y?`https://i.ytimg.com/vi/${E(c.y)}/hqdefault.jpg`:c.i+'/480x480bb.jpg',u:dehors(c,n),ou:ou(c),x:{n,...Object.fromEntries(['y','iv','s','c','g','a','o','f'].filter(f=>c[f]).map(f=>[f,c[f]])),...(c.i?{i:c.i}:{}),...(c.u?{u:c.u}:{}),...(c.k?{kt:c.k}:{})}});
+/* le calendrier : les vidéos d'un jour. Elles ne comptent jamais comme un album */
+const rendre=x=>{let c=x.n?{...x,t:x.title,k:x.kt}:null;if(!c){const l=T[nq(x.artist)]||[];c=l.find(y=>cle(y)===x.k)||(ME||[]).filter(y=>y[0]===x.k).map(y=>({iv:1,y:y[0],t:x.title,a:y[2],s:y[3]?'Booska-P':'Konbini'}))[0]||null}if(!c)return null;delete c.title;delete c.artist;return{c,n:x.n||x.artist}};
+U.vidsDu=j=>vids().filter(x=>x.date===j||x.deb===j).map(x=>({k:x.k,t:x.title,n:x.n||x.artist,iv:x.iv,s:x.s,etat:x.date===j?x.e<2?'en cours de visionnage':'regardé':'commencé',im:x.kt?'':x.i?x.i+'/300x300bb.jpg':/^[km]/.test(x.k)&&x.k.length!==11?'':`https://i.ytimg.com/vi/${E(x.k)}/mqdefault.jpg`}));
+U.vidOuvre=k=>{const x=vids().find(y=>y.k===k),w=x&&rendre(x);if(w)ouvrir(w)};
 /* on part voir la vidéo ailleurs : on s'en souvient, et on demande au retour */
 const part=d=>{if(U.mode!=='visite')ls.set('uziVidQ',{...d,t:Date.now()})};
 let demande=null;
@@ -80,10 +87,10 @@ function retour(){
 const tete=d=>`${X}${d.im?`<div class="yt vo"><img src="${esc(d.im)}" alt="" referrerpolicy="no-referrer" data-ko="1" onerror="this.remove()"></div>`:''}`;
 function demander(d){
   const v=demande=U.sheet(`<div class="nt0 ecr rev">${tete(d)}<h2 class="hh">Alors,<br>tu as regardé ?</h2><p class="mup"><b>${esc(d.title)}</b><br>${esc(d.sub)}</p>
-  <div class="acts"><button type="button" class="b1" data-r="2">Oui, en entier</button><button type="button" class="b3" data-r="1">J'ai pas fini</button><button type="button" class="b3" data-x>Pas encore regardé</button><a class="b3" href="${esc(d.u)}" target="_blank" rel="noopener" data-r="0">Aller voir maintenant</a></div></div>`,'paper');
+  <div class="acts"><button type="button" class="b1" data-r="2">Oui, en entier</button><button type="button" class="b3" data-r="1">En cours, je finirai plus tard</button><button type="button" class="b3" data-x>Pas encore regardé</button><a class="b3" href="${esc(d.u)}" target="_blank" rel="noopener" data-r="0">Aller voir maintenant</a></div></div>`,'paper');
   v.onclose=()=>{demande=null};
   v.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=+b.dataset.r;if(!r){part(d);return v.close()}
-    if(!marque(d,{e:r}))return;if(r===1){U.toast('C\'est noté',`${d.iv?'Interview':'Clip'} à finir.`);return v.close()}
+    if(!marque(d,{e:r}))return;if(r===1){U.toast('C\'est noté',`${d.iv?'Interview':'Clip'} en cours. À retrouver dans ton calendrier.`);return v.close()}
     v.onclose=null;v.close();avis(d)});
 }
 function avis(d){
@@ -122,10 +129,11 @@ U.clipsAlbum=(el,a,titres,ecoute,tout,ART)=>{
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-reste]');
   if(r){e.stopPropagation();r.outerHTML=r.dataset.reste.split(' ').map(k=>{const v=VUS.get(k);return v?carte(v.c,v.n):''}).join('');return}
   const b=e.target.closest&&e.target.closest('[data-clip]');if(!b)return;e.stopPropagation();
-  const w=VUS.get(b.dataset.clip);if(!w)return;const{c,n}=w;
+  const w=VUS.get(b.dataset.clip);if(w)ouvrir(w)},true);
+function ouvrir({c,n}){
   const nom=[c.iv?c.s||'':c.c||n,c.iv?'Avec '+n:c.c?'Avec '+n+(c.g?', '+c.g:''):c.g?'Avec '+c.g:'',c.a||''].filter(Boolean).join(', ').replace(/, Avec /g,', avec '),t=`${X}<h2 class="hh">${esc(c.t)}</h2><p class="mup">${esc(nom)}</p>`;
   const sg=U.bSig('clip',`${c.t}, ${c.c||n}${c.a?', '+c.a:''}`,dehors(c,n)),d=fiche(c,n);
-  const etat=()=>{if(U.mode==='visite')return'';const z=vuDe(c);return z?`<p class="vul"><em class="vuc${z.e<2?' mi':''}">${COCHE[z.e]||COCHE[2]}</em>${z.e<2?'Pas fini':'Regardé'} le ${U.fdate(z.date)}</p>${z.note?`<blockquote class="vun">${esc(z.note)}</blockquote>`:''}<div class="acts"><button type="button" class="b3" data-v="${z.e<2?'2':'avis'}">${z.e<2?'J\'ai fini':z.note?'Changer mon avis':'Donner mon avis'}</button><button type="button" class="b3" data-v="non">Enlever la coche</button></div>`:`<button type="button" class="lk ink" data-v="2">Déjà regardé</button>`};
+  const etat=()=>{if(U.mode==='visite')return'';const z=vuDe(c);return z?`<p class="vul">${z.e<2?`<em class="enc">En cours</em>depuis le ${U.fdate(z.date)}`:`<em class="vuc">${OK2}</em>Regardé le ${U.fdate(z.date)}`}</p>${z.note?`<blockquote class="vun">${esc(z.note)}</blockquote>`:''}<div class="acts"><button type="button" class="b3" data-v="${z.e<2?'2':'avis'}">${z.e<2?'J\'ai tout regardé':z.note?'Changer mon avis':'Donner mon avis'}</button><button type="button" class="b3" data-v="non">${z.e<2?'Retirer':'Enlever la coche'}</button></div>`:`<button type="button" class="lk ink" data-v="2">Déjà regardé</button>`};
   /* rien ne se lance au premier toucher : sinon ça coupe le son en cours */
   const v=U.sheet(ici(c)?`<div class="nt0 ecr">${t}
   <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${E(c.y)}?playsinline=1&rel=0" title="${esc(c.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -138,5 +146,7 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
   /* regardée ici, dans le lecteur : on demande en refermant. On ne sait qu'une chose, c'est qu'il a été touché */
   let lu=0;const fr=v.querySelector('iframe');if(fr&&U.mode!=='visite'){const f=()=>setTimeout(()=>{if(document.activeElement===fr&&!lu)lu=Date.now()},0);addEventListener('blur',f);
     v.onclose=()=>{removeEventListener('blur',f);const z=vuDe(c);if(lu&&Date.now()-lu>15000&&!(z&&z.e===2)&&!ls.get('uziVidQ',null))setTimeout(()=>demander(d),280)}}
-},true);
+}
+/* le calendrier s'est dessiné avant nous */
+U.recal&&U.recal();
 })();

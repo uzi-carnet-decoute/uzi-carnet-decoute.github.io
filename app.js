@@ -118,17 +118,18 @@ document.addEventListener('click',e=>{
   if(pop&&pop.dataset.d===d.dataset.d){closePop();return}
   closePop();
   const A=L.map((a,k)=>[a,k]).sort((p,q)=>String(q[0].date).localeCompare(String(p[0].date))||q[1]-p[1]).map(x=>x[0]);
-  const day=A.filter(a=>U.jours(a).includes(d.dataset.d)).reverse();if(!day.length)return;
+  const day=A.filter(a=>U.jours(a).includes(d.dataset.d)).reverse(),W=U.vidsDu?U.vidsDu(d.dataset.d):[];if(!day.length&&!W.length)return;
   const dt=U.pd(d.dataset.d),jo=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   pop=document.createElement('div');pop.className='dpop';pop.dataset.d=d.dataset.d;
-  pop.innerHTML=`<div class="dk">${jo}</div>`+day.map(a=>`<button class="dr" data-i="${A.indexOf(a)}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}${a.date!==d.dataset.d?', réécouté':''}</small></span></button>`).join('');
+  pop.innerHTML=`<div class="dk">${jo}</div><div class="dl">`+day.map(a=>`<button class="dr" data-i="${A.indexOf(a)}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}${a.date!==d.dataset.d?', réécouté':', écouté'}</small></span></button>`).join('')
+    +(W.length?`<div class="dv">Vidéos, hors série</div>`+W.map(w=>`<button class="dr" data-vid="${esc(w.k)}"><span class="dvi">${w.im?`<img src="${esc(w.im)}" alt="" referrerpolicy="no-referrer" data-ko="1" onerror="this.remove()">`:''}</span><span><b>${esc(w.t)}</b><small>${esc(w.n)}, ${w.iv?'interview':'clip'}</small><em class="${w.etat==='regardé'?'ok':''}">${w.etat}</em></span></button>`).join('')+(day.length?'':'<p class="dn3">Pas d\'album ce jour-là : ta série ne compte que les albums.</p>'):'')+'</div>';
   document.body.appendChild(pop);d.classList.add('sel');
   const r=d.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight,vw=document.documentElement.clientWidth;
   const x=Math.max(10,Math.min(vw-w-10,r.left+r.width/2-w/2)),below=r.bottom+10+hh<innerHeight-80;
   pop.style.left=x+'px';pop.style.top=((below?r.bottom+10:r.top-10-hh)+scrollY)+'px';pop.classList.add(below?'bl':'ab');
   pop.style.setProperty('--ax',(r.left+r.width/2-x)+'px');
   requestAnimationFrame(()=>pop&&pop.classList.add('on'));if(d.matches(':focus-visible'))pop.querySelector('.dr').focus({preventScroll:true});
-  pop.querySelectorAll('.dr').forEach(b=>b.addEventListener('click',()=>setTimeout(closePop,0)));
+  pop.querySelectorAll('.dr').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.vid;setTimeout(()=>{closePop();if(k)U.vidOuvre(k)},0)}));
 },true);
 addEventListener('resize',closePop);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pop&&!U.open){const s=document.querySelector('.day.sel');closePop();s&&s.focus()}});
