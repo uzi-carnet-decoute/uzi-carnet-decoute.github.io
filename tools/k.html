@@ -6,12 +6,10 @@ const n=t=>nq(strip(t)),W=t=>new Promise(r=>setTimeout(r,t)),$=i=>document.getEl
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){$('e').textContent='STOCKAGE PLEIN'}};
 const O=get('v_o',{}),H=get('v_h',{}),Q=get('v_q',{}),C=get('v_c',{});
 let err=0,last=0;
-/* oembed : titre Spotify d'un numéro ; 0 = lien mort ; null = pas de réponse */
-const P={};function oe(id){if(id in O)return Promise.resolve(O[id]);return P[id]=P[id]||slot(async()=>{for(let k=0;k<6;k++){const r=await fetch('https://open.spotify.com/oembed?url='+E('https://open.spotify.com/album/'+id)).catch(()=>null);if(r&&r.ok){const j=await r.json();return O[id]=j.title}if(r&&(r.status==404||r.status==400))return O[id]=0;await W(2000*(k+1))}err++;delete P[id];return null})}
-let act=0;const att=[];async function slot(f){while(act>=1)await new Promise(r=>att.push(r));act++;try{return await f()}finally{act--;att.length&&att.shift()()}}
+const P={};let chain=Promise.resolve();function oe(id){if(id in O)return Promise.resolve(O[id]);return chain=chain.then(async()=>{for(let k=0;k<8;k++){await W(700);const r=await fetch('https://open.spotify.com/oembed?url='+E('https://open.spotify.com/album/'+id)).catch(()=>null);if(r&&r.ok){const j=await r.json();return O[id]=j.title}if(r&&(r.status==404||r.status==400))return O[id]=0;await W(30000)}return null})}
 /* MusicBrainz : 1 requête par 1,1 s, une seule file */
 let file=Promise.resolve();const mb=u=>{const p=file.then(async()=>{for(let k=0;k<6;k++){const d=last+1100-Date.now();if(d>0)await W(d);last=Date.now();const r=await fetch('https://musicbrainz.org/ws/2/'+u+'&fmt=json').catch(()=>null);if(r&&r.ok)return r.json();if(r&&(r.status==404||r.status==400))return null;await W(3000*(k+1))}throw 'mb'});file=p.catch(()=>{});return p};
 (async()=>{const L=await(await fetch('k.json')).json();let f=0;const bad=[],court=[];
-await Promise.all(L.map(([b,t,a,i,x])=>oe(i).then(s=>{if(s===null||s===0||n(s)!==n(t))bad.push(x+' '+t+' ; '+a+' => '+s);$('e').textContent=(++f)+'/'+L.length+' ecarts '+bad.length})));
-$('e').textContent='FINI '+bad.length;$('r').textContent=bad.join('\n')})();
+let fa=0;for(const[b,t,a,i]of L){const s=await oe(i);fa++;const x=n(s||'');const ok=s&&(x===n(t)||(b===2&&(x===t||nq(s)===t)));if(!ok)bad.push(t+' ; '+a+' ; '+i+' => '+s);if(fa<=7||fa%25===0||!ok){put('v_o',O);$('e').textContent=fa+'//'+L.length+' ecarts '+bad.length;$('r').textContent=bad.join('\n')}}
+put('v_o',O);$('e').textContent='FINI '+bad.length;$('r').textContent=bad.join('\n')})();
 </script>
