@@ -51,7 +51,7 @@ const RAISONS={
   artiste:['Un album n\'est pas de lui','Il manque un album','Un clip ou une interview n\'a rien à faire là','Autre chose'],
   album:['Une info est fausse','Mauvaise pochette ou mauvais lien','Les titres ne sont pas les bons','Autre chose'],
   site:['Quelque chose ne marche pas','C\'est mal affiché','Une idée','Autre chose']};
-U.bSig=(quoi,de='',ref='',nom='Signaler une erreur')=>`<button type="button" class="lk sig" data-sig="${quoi}" data-de="${U.esc(de)}" data-ref="${U.esc(ref)}">${nom}</button>`;
+U.bSig=(quoi,de='',ref='',nom='Signaler une erreur')=>`<button type="button" class="sig" data-sig="${quoi}" data-de="${U.esc(de)}" data-ref="${U.esc(ref)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h11.5l-2.6 4.2 2.6 4.3H6"/></svg>${nom}</button>`;
 U.signale=(quoi,de,ref)=>{
   const moi=U.mode==='origine',L=RAISONS[quoi]||RAISONS.site;
   const v=U.sheet(`<div class="nt0 sgn">${X}<h2 class="hh">${quoi==='site'?'Dis-nous tout':'Qu\'est-ce qui<br>cloche ?'}</h2>${de?`<p class="mup">${U.esc(de)}</p>`:''}

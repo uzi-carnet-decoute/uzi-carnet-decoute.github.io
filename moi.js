@@ -35,7 +35,7 @@ UZI.settings=()=>{
   ${m==='mien'?`<div class="bx"><h3>Autres carnets</h3><button class="b3" id="rV">Visiter le premier carnet Bakus</button>${U.cloud&&U.cloud.on?'':'<button class="b3" id="rX">Effacer mon carnet</button>'}</div>`:''}
   <div class="bx"><h3>Comment ça marche</h3><button class="b3" id="rG">Revoir le guide</button><button class="b3" id="rI2">Installer Bakus</button></div>
   <div class="bx"><h3>Tes données</h3><button class="b3" data-infos>Confidentialité et mentions légales</button></div>
-  <div class="bx"><h3>Un souci, une idée ?</h3><button class="b3" data-sig="site">Signaler un problème</button></div>
+  <div class="bx"><h3>Un souci, une idée ?</h3>${U.bSig('site','','','Signaler un problème')}</div>
   <p class="err" role="alert" id="rR"></p></div>`,'paper');
   const q=s=>v.querySelector(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
   if(q('#rS'))U.cloud.mount(q('#rS'),v);on('#rL',()=>{v.close();U.cloud.login('in')});
