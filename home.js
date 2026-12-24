@@ -63,7 +63,7 @@ function chosen(a,from){
     c.animate([{transform:`translate(${from.r.left-r.left}px,${from.r.top-r.top}px) scale(${from.r.width/r.width})`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
     [...c.parentNode.children].slice(1).forEach((e,k)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:90+k*50,easing:'ease-out',fill:'backwards'}))}
   // un album ajouté sans lien direct : on le retrouve en arrière-plan
-  if(!a.apple&&U.findable(a)&&navigator.onLine)U.details(a).then(d=>{if(!d.apple)return;a.apple=d.apple;try{U.db.patch(a,{apple:d.apple,...(d.artistId?{artistId:d.artistId}:{})})}catch(e){}const l=$('hAm');if(l)U.musMaj(l,a);ail()}).catch(()=>{});
+  U.lienSur(a).then(ok=>{if(!ok)return;const l=$('hAm');if(l)U.musMaj(l,a);ail()}).catch(()=>{});
   $('hGo').onclick=()=>U.bulle(a);$('hCov').onclick=()=>U.album(a);if($('hRe'))$('hRe').onclick=()=>{again=true;choose();roll()};$('hDone').onclick=()=>U.note(a);
 }
 /* 3 · écoute en cours */

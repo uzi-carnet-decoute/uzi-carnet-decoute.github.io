@@ -16,7 +16,7 @@ function adder(){
     /* la version longue prend la place de la courte */
     swap(a,old){this.add(a);if(!got.has(KA(a)))return;U.db.unqueue(old);outQ(old);sw.set(KA(a),old);const p=U.pick();if(p&&p.title===old.title)U.setPick(a)},
     add(a){if(got.has(KA(a)))return;try{U.db.queue(a)}catch(e){U.toast('Impossible d\'ajouter',e.message);return}got.set(KA(a),a);Q.push(a);U.jobs=(U.jobs||0)+1;
-      U.details(a).then(d=>{if(!got.has(KA(a)))return;const f=U.featsOf(d),p={minutes:d.minutes||0,genre:d.genre||a.genre,year:a.year||d.year||'',feats:f,...(d.apple?{apple:d.apple}:{}),...(d.artistId?{artistId:d.artistId}:{}),...(!a.cover&&d.cover?{cover:d.cover}:{})};U.db.patch(a,p);Object.assign(a,p);EC=null;if(f.length&&!F[a.title])F[a.title]=f;if(d.artistId&&!ART[a.artist])ART[a.artist]=d.artistId;U.homeOld=true}).catch(()=>{}).finally(()=>U.jobs--)},
+      U.details(a).then(async d=>{if(d.abs&&!a.dz)d.dz=await U.chezDeezer(a).catch(()=>0);if(!got.has(KA(a)))return;const f=U.featsOf(d),p={minutes:d.minutes||0,genre:d.genre||a.genre,year:a.year||d.year||'',feats:f,...(d.apple?{apple:d.apple}:d.abs?{apple:'',abs:d.abs,dz:a.dz||d.dz||0}:{}),...(d.artistId?{artistId:d.artistId}:{}),...(!a.cover&&d.cover?{cover:d.cover}:{})};U.db.patch(a,p);Object.assign(a,p);EC=null;if(f.length&&!F[a.title])F[a.title]=f;if(d.artistId&&!ART[a.artist])ART[a.artist]=d.artistId;U.homeOld=true}).catch(()=>{}).finally(()=>U.jobs--)},
     del(a){U.db.unqueue(a);got.delete(KA(a));outQ(a);const old=sw.get(KA(a));if(old){sw.delete(KA(a));U.db.back(old);Q.push(old);const p=U.pick();if(p&&p.title===a.title)U.setPick(old)}},
     /* à la fermeture : rien ne se recharge, la liste se met à jour sur place */
     done(){if(!got.size)return;soft();const n=got.size-sw.size;U.toast(n?plur(n,'album ajouté','albums ajoutés'):plur(sw.size,'version longue dans ta pile','versions longues dans ta pile'),n&&sw.size?`Et ${plur(sw.size,'version longue','versions longues')}.`:'Ta pile est à jour.')}};
@@ -43,7 +43,7 @@ UZI.album=(a,o={})=>{
     ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
   m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
   const ail=()=>U.ailleurs(v.querySelector('.ail'),m,v.querySelector('.acts [data-mus]'));
-  if(!m.apple&&U.findable(m)&&navigator.onLine)U.details(m).then(d=>{if(!d.apple)return;m.apple=d.apple;U.musMaj(v.querySelector('.acts [data-mus]'),m);ail()}).catch(()=>{});ail();
+  ail();U.lienSur(m).then(ok=>{if(!ok||!v.isConnected)return;U.musMaj(v.querySelector('.acts [data-mus]'),m);ail()}).catch(()=>{});
   U.palette(m).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   let sure=0;v.addEventListener('click',e=>{const A=e.target.closest('[data-a]');if(A){v.close();return U.artist(A.dataset.a)}const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;
     try{

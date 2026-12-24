@@ -45,22 +45,23 @@ function exact(){if(app()!=='deezer')return;clearTimeout(t);t=setTimeout(async()
 
 /* ---------- absent d'une appli, présent dans une autre ----------
    On ne l'affirme que si on a pu regarder. Apple Music et Deezer : oui. Spotify : sa recherche nous est fermée, on ne dit jamais qu'un album n'y est pas */
-U.pasLa=a=>a.abs&&!a.apple&&app()==='apple'?'Pas sur Apple Music'+(a.dz&&a.abs!==2?', mais dispo sur Deezer':''):'';
+const sans=a=>a.abs===3?'Plus écoutable sur Apple Music':'Pas sur Apple Music';
+U.pasLa=a=>a.abs&&!a.apple&&app()==='apple'?sans(a)+(a.dz&&a.abs!==2?', mais dispo sur Deezer':''):'';
 /* son numéro Deezer ; 0 = Deezer a répondu et ne l'a pas ; undefined = on ne sait pas */
-async function chezDeezer(a){
+const chezDeezer=U.chezDeezer=async a=>{
   const k=cle(a.title,a.artist);if(a.dz||DZ[k])return a.dz||DZ[k];const r0=U.racine(a.title),n0=nq(a.artist),n1=U.names(a.artist)[0]||a.artist,t0=String(a.title).replace(/\s*[([].*$/,'')||a.title;
   for(const q of [mots(a.title,n1),E(`artist:"${n1.replace(/"/g,'')}" album:"${t0.replace(/"/g,'')}"`)]){
     let d;try{d=await U.jsonp(`https://api.deezer.com/search/album?limit=25&output=jsonp&q=${q}`)}catch(e){return}if(!d||d.error||!d.data)return;
     const l=d.data.filter(x=>U.racine(x.title)===r0&&n0.includes(nq(x.artist.name))),m=l.find(x=>nq(x.title)===nq(a.title))||l[0];
     if(m){DZ[k]=m.id;ls.set('uziDz',Object.fromEntries(Object.entries(DZ).slice(-400)));rafraichit();return m.id}}
-  return 0}
+  return 0};
 /* sous les boutons de l'album : où l'écouter quand son appli ne l'a pas */
 let der=null;
 U.ailleurs=async(el,a,btn)=>{
   if(!el)return;der=[el,a,btn];const me=el.n=(el.n||0)+1,x=app();let t='',l=[],cache=true;
-  if(x==='apple'&&a.abs&&!a.apple){await spotify(1);if(a.dz&&a.abs!==2)l.push('deezer');if(idS(a.title,a.artist))l.push('spotify');t='Pas sur Apple Music'+(l.length?`, mais dispo sur ${l.map(y=>NOM[y]).join(' et ')}.`:' pour l\'instant.')}
-  else if(x==='deezer'&&a.apple&&!a.dz&&await chezDeezer(a)===0){l=['apple'];t='Pas trouvé sur Deezer, mais dispo sur Apple Music.'}
-  else if(x==='spotify'){await spotify();const y=a.apple?'apple':a.dz&&a.abs!==2?'deezer':'';if(SP&&y&&!idS(a.title,a.artist)){l=[y];cache=false;t=`Si tu ne le trouves pas sur Spotify, il est sur ${NOM[y]}.`}}
+  if(x==='apple'&&a.abs&&!a.apple){await spotify(1);if(a.dz&&a.abs!==2)l.push('deezer');if(idS(a.title,a.artist))l.push('spotify');t=sans(a)+(l.length?`, mais dispo sur ${l.map(y=>NOM[y]).join(' et ')}.`:' pour l\'instant.')}
+  else if(x==='deezer'&&a.apple&&!a.dz&&await chezDeezer(a)===0&&!(await U.muets([U.idLien(a.apple)])).size){l=['apple'];t='Pas trouvé sur Deezer, mais dispo sur Apple Music.'}
+  else if(x==='spotify'){await spotify();const y=a.apple&&(!SP||idS(a.title,a.artist)||!(await U.muets([U.idLien(a.apple)])).size)?'apple':a.dz&&a.abs!==2?'deezer':'';if(SP&&y&&!idS(a.title,a.artist)){l=[y];cache=false;t=`Si tu ne le trouves pas sur Spotify, il est sur ${NOM[y]}.`}}
   if(el.n!==me||!el.isConnected)return;
   if(btn)btn.hidden=!!(l.length&&cache);
   const d={t:a.title,n:a.artist,u:a.apple||'',z:a.dz||0};

@@ -3,6 +3,6 @@
 "chilly gonzales":{"ok": ["Octave Minds"], "non": ["Enya: A Treatise on Unguilty Pleasures", "Chilly Gonzales über Enya"]},
 "grems":{"ok": ["See Sex & Grems"]},
 "plk":{"ok": ["Dedans"]},
-"jeanjass":{"ok": ["Hat Trick", "Instrumental", "Bootleg"]},
+"jeanjass":{"ok": ["Hat Trick", "Instrumental"], "non": ["Bootleg"]},
 "zaytoven":{"ok": ["TMZ", "Keys To The Streets", "6toven", "Trapping Made It Happen"]}
 }
