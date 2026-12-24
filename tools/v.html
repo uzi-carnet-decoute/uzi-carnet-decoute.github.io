@@ -1,0 +1,72 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>v</title><p id="e">…</p><pre id="r" style="white-space:pre-wrap;font:11px monospace"></pre><script>
+const nq=s=>{const t=String(s||'').toLowerCase();return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()||t.replace(/\s+/g,'')};
+const EDI=/deluxe|edition|édition|version|remaster|réédition|reedition|bonus|expanded|anniversary|anniversaire/i,AUTRE=/\blive\b|instrumental|acoustic|acoustique|remix|rmx|a ?capp?ella|sped|slowed/i;
+const strip=t=>{const o=String(t).replace(/\s*[-–—]\s*(EP|Single)$/i,'').replace(/\s*[([][^()[\]]*[)\]]|\s+-\s+[^-]*remaster[^-]*$/gi,m=>EDI.test(m)&&!AUTRE.test(m)?'':m).trim();return o||String(t)};
+const n=t=>nq(strip(t)),W=t=>new Promise(r=>setTimeout(r,t)),$=i=>document.getElementById(i),E=encodeURIComponent;
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){$('e').textContent='STOCKAGE PLEIN'}};
+const O=get('v_o',{}),H=get('v_h',{}),Q=get('v_q',{}),C=get('v_c',{});
+let SP,T,G,X=[],phase='',last=0,err=0;
+/* oembed : titre Spotify d'un numéro ; 0 = lien mort ; null = pas de réponse */
+const P={};function oe(id){if(id in O)return Promise.resolve(O[id]);return P[id]=P[id]||slot(async()=>{for(let k=0;k<6;k++){const r=await fetch('https://open.spotify.com/oembed?url='+E('https://open.spotify.com/album/'+id)).catch(()=>null);if(r&&r.ok){const j=await r.json();return O[id]=j.title}if(r&&(r.status==404||r.status==400))return O[id]=0;await W(2000*(k+1))}err++;delete P[id];return null})}
+let act=0;const att=[];async function slot(f){while(act>=4)await new Promise(r=>att.push(r));act++;try{return await f()}finally{act--;att.length&&att.shift()()}}
+/* MusicBrainz : 1 requête par 1,1 s, une seule file */
+let file=Promise.resolve();const mb=u=>{const p=file.then(async()=>{for(let k=0;k<6;k++){const d=last+1100-Date.now();if(d>0)await W(d);last=Date.now();const r=await fetch('https://musicbrainz.org/ws/2/'+u+'&fmt=json').catch(()=>null);if(r&&r.ok)return r.json();if(r&&(r.status==404||r.status==400))return null;await W(3000*(k+1))}throw 'mb'});file=p.catch(()=>{});return p};
+const spid=r=>(r.relations||[]).map(x=>(/open\.spotify\.com\/(?:intl-\w+\/)?album\/(\w{22})/.exec(x.url&&x.url.resource)||[])[1]).filter(Boolean);
+const lu=s=>String(s).replace(/["\\]/g,' ');
+const rel=(q)=>mb(q+'&inc=url-rels+artist-credits+release-groups&limit=100');
+/* [id, titre, titre du groupe, type, 1er artiste, année] */
+const lignes=l=>l.flatMap(r=>{const g=r['release-group']||{},a=(r['artist-credit']||[])[0]||{};return spid(r).map(i=>[i,r.title,g.title||r.title,g['primary-type']||'',a.name||'',(r.date||'').slice(0,4),a.artist&&a.artist.id])});
+async function disco(mbid,prem){let j=prem,all=[...prem.releases];for(let o=100;o<Math.min(j['release-count'],600);o+=100){const s=await rel('release?artist='+mbid+'&offset='+o);if(!s)break;all.push(...s.releases)}return all}
+const connus={};
+async function artiste(nom){if(H[nom])return;let out={ok:0,l:[]};
+ const q=await mb('artist?query='+E('artist:"'+lu(nom)+'" OR alias:"'+lu(nom)+'"')+'&limit=8');const x=nq(nom);
+ const c=(q&&q.artists||[]).filter(a=>nq(a.name)===x||(a.aliases||[]).some(z=>nq(z.name)===x)).slice(0,3);
+ for(const a of c){const p=await rel('release?artist='+a.id);if(!p)continue;let all=p.releases;
+  const vu=()=>all.some(r=>connus[nom].has(n(r.title)));
+  if(!vu()&&p['release-count']>100){all=await disco(a.id,p)}
+  if(vu()){if(all===p.releases)all=await disco(a.id,p);out={ok:1,l:garde(all,a.id,nom)};break}}
+ H[nom]=out;put('v_h',H)}
+function garde(all,mbid,nom){const vus=new Set();return lignes(all).filter(z=>{if(vus.has(z[0]))return 0;vus.add(z[0]);return z[4]!=='Various Artists'}).map(z=>[z[0],z[1],z[2],z[3],z[6]===mbid?nom:z[4],z[5]])}
+async function invite(g,[tr,h]){if(H[g])return;let out={ok:0,l:[]};
+ const q=await mb('recording?query='+E('recording:"'+lu(tr)+'" AND artist:"'+lu(g)+'"')+'&limit=8');
+ for(const r of(q&&q.recordings||[])){const ac=r['artist-credit']||[],a=ac.find(z=>nq(z.name)===nq(g));if(a&&n(r.title)===n(tr)&&ac.some(z=>nq(z.name)===nq(h))){const p=await rel('release?artist='+a.artist.id);if(p)out={ok:1,l:garde(await disco(a.artist.id,p),a.artist.id,g)};break}}
+ H[g]=out;put('v_h',H)}
+/* recherche album par album, pour ce qui manque encore */
+async function seul([k,t,a]){if(Q[k])return;const q=await mb('release?query='+E('release:"'+lu(strip(t))+'" AND artist:"'+lu(a)+'"')+'&limit=15');const ids=[],vus=new Set();
+ for(const r of(q&&q.releases||[])){const ar=(r['artist-credit']||[]).map(z=>nq(z.name));if(n(r.title)!==n(t)||!ar.includes(nq(a))||vus.size>=5)continue;vus.add(r.id);const f=await mb('release/'+r.id+'?inc=url-rels');if(f)ids.push(...spid(f));if(ids.length)break}
+ Q[k]=ids;put('v_q',Q)}
+function cands([k,t,a]){const L=(H[a]&&H[a].l||[]).filter(z=>(n(z[1])===n(t)||n(z[2])===n(t))&&(/ - Single$/i.test(t)||z[3]!=='Single'));
+ const s=z=>(nq(z[1])===nq(t)?0:2)+(z[3]==='Single'?1:0);L.sort((p,q)=>s(p)-s(q)||(p[5]||'9999').localeCompare(q[5]||'9999'));return[...new Set([...L.map(z=>z[0]),...(Q[k]||[])])]}
+async function lien(x){if(SP[x[0]])return 1;for(const i of cands(x).slice(0,4)){const s=await oe(i);if(s&&n(s)===n(x[1]))return 1}return 0}
+/* anciens liens : mort ou titre différent */
+const vieux=([k,i])=>oe(i).then(s=>{if(s===0)X.push([k,i,'MORT']);else if(s!==null){const t=k.slice(0,k.lastIndexOf('|'));if(n(s)!==t&&nq(s)!==t)X.push([k,i,s])}});
+/* titres courts : l'artiste est-il le bon ? */
+async function court([k,i]){const[t,a]=[k.slice(0,k.lastIndexOf('|')),k.slice(k.lastIndexOf('|')+1)];if(C[i]!==undefined)return;
+ for(const h in H)if(nq(h)===a&&H[h].l.some(z=>z[0]===i)){C[i]=1;return}
+ const u=await mb('url?resource='+E('https://open.spotify.com/album/'+i)+'&inc=release-rels');const r=u&&(u.relations||[]).find(z=>z.release);
+ if(!r){C[i]=2;return}const f=await mb('release/'+r.release.id+'?inc=artist-credits');const ar=(f&&f['artist-credit']||[]).map(z=>[nq(z.name),nq(z.artist.name)]).flat();
+ C[i]=!f?2:ar.some(z=>z===a||z.replace(/ /g,'')===a.replace(/ /g,''))?1:'MB: '+f['artist-credit'].map(z=>z.name).join(', ');put('v_c',C)}
+const courts=()=>Object.entries(SP).filter(([k])=>{const t=k.slice(0,k.lastIndexOf('|'));return t.length<=8||!t.includes(' ')});
+const stat=()=>{const h=Object.values(H),c=Object.values(C);$('e').textContent=phase+' | oembed '+Object.keys(O).length+' | anciens anomalies '+X.length+' | artistes '+h.length+' confirmés '+h.filter(z=>z.ok).length+' | liens MB '+h.reduce((s,z)=>s+z.l.length,0)+' | courts '+c.length+' mauvais '+c.filter(z=>typeof z=='string').length+' | err '+err};
+async function etape(nom,l,f){let i=0;for(const x of l){phase=nom+' '+(++i)+'/'+l.length;try{await f(x)}catch(e){err++}stat()}}
+/* export : ouvrir avec #export */
+async function sortie(){const add=[],sans=[];for(const x of T){if(SP[x[0]])continue;let ok;for(const i of cands(x).slice(0,4))if(O[i]&&n(O[i])===n(x[1])){ok=i;break}ok?add.push([x[1],x[2],ok]):sans.push([x[1],x[2],x[3],cands(x).slice(0,4).map(i=>O[i])])}
+ const pris=new Set([...Object.values(SP),...add.map(z=>z[2])]),B=[];for(const h in H)for(const z of H[h].l)if(!pris.has(z[0])&&(z[3]==='Album'||z[3]==='EP')){pris.add(z[0]);B.push(z)}
+ let i=0;await Promise.all(B.map(async z=>{const s=await oe(z[0]);if(++i%100==0)phase='bonus '+i+'/'+B.length,stat()}));
+ const bonus=B.filter(z=>O[z[0]]&&(n(O[z[0]])===n(z[1])||n(O[z[0]])===n(z[2]))).map(z=>[O[z[0]],z[4],z[0]]);
+ const cr=Object.entries(SP).filter(([k,i])=>typeof C[i]=='string').map(([k,i])=>[k,i,C[i]]);
+ return{add,bonus,X,cr,sans,court:[courts().length,courts().filter(([k,i])=>C[i]===1).length]}}
+(async()=>{SP=await(await fetch('../data/spotify.json',{cache:'no-store'})).json();({T,G}=await(await fetch('c.json',{cache:'no-store'})).json());
+ for(const [k,t,a] of T)(connus[a]=connus[a]||new Set()).add(n(t));
+ if(location.hash==='#export'){phase='export';const r=await sortie();put('v_o',O);$('e').textContent='EXPORT '+r.add.length+'+'+r.bonus.length;$('r').textContent=JSON.stringify(r);return}
+ const olds=Object.entries(SP);let fini=0;Promise.all(olds.map(v=>vieux(v).then(()=>{if(++fini%50==0){put('v_o',O);stat()}}))).then(()=>{put('v_o',O);fini=-1;stat()});
+ const mes=[...new Set(T.filter(x=>x[3]).map(x=>x[2]))],sel=[...new Set(T.filter(x=>!x[3]).map(x=>x[2]))].filter(a=>!mes.includes(a));
+ await etape('1 mes artistes',mes,artiste);
+ const manque=[];for(const x of T)if(!await lien(x))manque.push(x);
+ await etape('2 albums manquants',manque,async x=>{await seul(x);await lien(x);put('v_o',O)});
+ await etape('3 sélection',sel,artiste);
+ await etape('4 titres courts',courts(),court);
+ await etape('5 invités',Object.keys(G).filter(g=>!connus[g]),g=>invite(g,G[g]));
+ put('v_o',O);put('v_c',C);phase='FINI';stat();
+ $('r').textContent=X.map(x=>x.join(' ; ')).join('\n')})();
+</script>
