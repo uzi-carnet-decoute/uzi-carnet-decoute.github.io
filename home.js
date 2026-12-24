@@ -5,7 +5,7 @@ const root=document.documentElement.style,H=$('home');
 let L=[],Q=[],rolling=false,again=false;
 const today=dkey(),NOW=()=>new Date().getHours();
 const shuffle=x=>{x=[...x];for(let k=x.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[x[k],x[j]]=[x[j],x[k]]}return x};
-const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.classList.remove('col');return}U.palette(a).then(p=>{root.setProperty('--h1',p.vdom);root.setProperty('--h2',p.vacc);H.classList.add('col')})};
+let couleur=null;const tint=a=>{if(!a){root.removeProperty('--h1');root.removeProperty('--h2');H.classList.remove('col');return}couleur=U.palette(a).then(p=>{root.setProperty('--h1',p.vdom);root.setProperty('--h2',p.vacc);H.classList.add('col')})};
 const picked=()=>{const p=U.pick();return p?[...Q,...L].find(a=>a.title===p.title&&(!p.artist||U.nq(a.artist)===U.nq(p.artist))):null};
 
 function render(){
@@ -114,6 +114,13 @@ function memory(){
   $('mem').innerHTML=`<button class="memc" id="memB">${img(a,600)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}${U.mus(a,{c:'b3',f:'Le remettre'})}</div>`;
   U.palette(a).then(p=>{S.style.setProperty('--m1',p.dom);S.style.setProperty('--m2',p.acc)});$('memB').onclick=()=>U.album(a);
 }
-U.data.then(d=>{L=d.L;Q=d.Q;render();time();memory()});
+/* l'écran d'ouverture s'en va quand l'accueil est vraiment prêt : pochette, couleurs et lettres en place, d'un seul coup */
+function leve(){
+  const h=document.documentElement,o=$('ouv');if(!o||!h.classList.contains('ouvre'))return;
+  const c=H.querySelector('.cvb img')||H.querySelector('.tile:nth-child(3) img'),att=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(k=>setTimeout(k,ms))]);
+  Promise.all([c&&c.decode?att(c.decode(),900):0,document.fonts&&document.fonts.load?att(document.fonts.load('900 20px Archivo'),900):0,couleur?att(couleur,900):0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!h.classList.contains('ouvre'))return;o.classList.add('part');h.classList.remove('ouvre');setTimeout(()=>o.remove(),420)})));
+}
+U.data.then(d=>{L=d.L;Q=d.Q;render();leve();time();memory()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!rolling&&$('track'))$('track').style.transform=`translateX(${off(2)}px)`},200)});
 })();

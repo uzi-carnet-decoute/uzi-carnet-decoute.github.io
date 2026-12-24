@@ -8,7 +8,9 @@ const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v)
   del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* un titre fait seulement de signes (+, ÷, ×) garde ses signes : sinon ils seraient tous « le même album » */
-const nq=s=>{const t=String(s||'').toLowerCase();return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()||t.replace(/\s+/g,'')};
+/* le même titre repasse des milliers de fois : on ne le nettoie qu'une */
+const garde=f=>{let M=new Map();return s=>{const k=String(s||'');let v=M.get(k);if(v===undefined){if(M.size>3e4)M=new Map();M.set(k,v=f(k))}return v}};
+const nq=garde(s=>{const t=String(s||'').toLowerCase();return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()||t.replace(/\s+/g,'')});
 /* les jours où un album a été écouté : la première fois, puis chaque réécoute */
 const jours=a=>[a.date,...(a.re||[]).map(r=>r.date)];
 /* la série : jours d'écoute qui se suivent. Un jour raté ne la casse pas, à condition qu'il soit le seul en 7 jours (le joker) */
@@ -17,7 +19,7 @@ const recule=(S,j)=>{let c=0,jk=null;for(;;j--){if(S.has(j)){c++;continue}if(S.h
 const serie=dates=>{const S=new Set(dates.map(nj)),t=nj(dkey()),r=recule(S,S.has(t)?t:t-1);return{n:r.c,joker:!!r.c&&!S.has(t-1)}};
 const record=dates=>{const S=new Set(dates.map(nj));let b=0;for(const j of S)if(!S.has(j+1))b=Math.max(b,recule(S,j).c);return b};
 /* « - EP », « (EP) », « - Single » : une étiquette du magasin, pas le titre. « X » et « X - EP » sont le même projet */
-const etq=t=>{const s=String(t||''),r=s.replace(/\s*(?:-\s*|[([]\s*)(?:EP|Single)\s*[)\]]?\s*$/i,'').replace(/(\S)\s+E\.?P\.?\s*$/i,'$1');return nq(r)?r:s};
+const etq=garde(t=>{const s=String(t||''),r=s.replace(/\s*(?:-\s*|[([]\s*)(?:EP|Single)\s*[)\]]?\s*$/i,'').replace(/(\S)\s+E\.?P\.?\s*$/i,'$1');return nq(r)?r:s});
 const same=(a,b)=>nq(etq(a.title))===nq(etq(b.title))&&nq(a.artist)===nq(b.artist);
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
@@ -118,7 +120,7 @@ async function search(q){
   if(/^https?:\/\//i.test(q.trim()))throw LIEN();
   return relay(()=>apple(q),()=>deezer(q),r=>r.length>0);
 }
-const appleId=a=>a.dz?null:a.id||(/\/(\d{6,})(?:\?|$)/.exec(a.apple||'')||[])[1]||null;
+const numA=garde(u=>(/\/(\d{6,})(?:\?|$)/.exec(u)||[])[1]||null),appleId=a=>a.dz?null:a.id||numA(a.apple);
 const hms=sec=>sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 const day0=(o,v,a)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');if(m&&+m[1]){o.released=`${+m[3]} ${MO[+m[2]-1]} ${m[1]}`;o.year=a.year||+m[1]}};
 /* Apple range souvent les invités dans le nom d'artiste du son : on les remet dans le titre, en « feat. » */
@@ -190,8 +192,8 @@ async function lienSur(a){
 /* tous les projets d'un artiste. Des homonymes existent (il y a deux SCH) : on prend le plus suivi, sinon celui qui a le plus d'albums */
 /* le titre sans « (Deluxe) », « (Remastered) »… pour reconnaître deux éditions du même album */
 /* « Pt. 2 », « part. II » et « Partie 2 » sont le même volume */
-const ROM={ii:2,iii:3,iv:4,vi:6,vii:7,viii:8,ix:9},num=s=>s.replace(/\b(?:part|partie|pt)\b/g,'pt').replace(/\bvolume\b/g,'vol').replace(/\b(pt|vol) (i|v|x)\b/g,(m,p,r)=>p+' '+{i:1,v:5,x:10}[r]).replace(/\b(ii|iii|iv|vi|vii|viii|ix)\b/g,r=>ROM[r]);
-const core=t=>num(nq(etq(etq(t).replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]dition|bonus|expanded|version|anniversar|explicit|feat\.|original)[^)\]]*[)\]]/ig,'')))||nq(t));
+const ROM={ii:2,iii:3,iv:4,vi:6,vii:7,viii:8,ix:9},num=garde(s=>s.replace(/\b(?:part|partie|pt)\b/g,'pt').replace(/\bvolume\b/g,'vol').replace(/\b(pt|vol) (i|v|x)\b/g,(m,p,r)=>p+' '+{i:1,v:5,x:10}[r]).replace(/\b(ii|iii|iv|vi|vii|viii|ix)\b/g,r=>ROM[r]));
+const core=garde(t=>num(nq(etq(etq(t).replace(/\s*[([][^)\]]*(deluxe|remaster|[ée]dition|bonus|expanded|version|anniversar|explicit|feat\.|original)[^)\]]*[)\]]/ig,'')))||nq(t)));
 /* l'album derrière toutes ses éditions : « Architecte (Bonus Version) » et « Architecte » sont le même */
 const EDI='deluxe|remaster\\w*|r[ée]{2}dition|[ée]dition|bonus|expanded|extended|extension|version|anniversar\\w*|anniversaire|explicit|original|complete|int[ée]grale|collector|v2|reloaded|augment[ée]e?',
   racine=t=>{const x=etq(t),y=x.replace(new RegExp('\\s*[([][^)\\]]*(?:'+EDI+')(?![a-z])[^)\\]]*[)\\]]','ig'),'').replace(new RegExp('\\s*[-:,]\\s*(?:the |l.)?(?:[\\w.]+ )?(?:'+EDI+')(?![a-z])[^-:]*$','i'),'').replace(/\s+\d+(?:th|e|[èe]me)? anni?versa\w*(?: edition)?\s*$/i,'').replace(/\s+(?:super )?(?:deluxe|bonus|r[ée]{2}dition)(?: (?:edition|version))?\s*$/i,'');return core(nq(y)?y:x).replace(/ /g,'')};
@@ -399,7 +401,7 @@ async function compose(){
     if(b.ok){const left=P.filter(p=>!b.L.some(x=>same(x,p)));if(left.length!==P.length){ls.set('icePending',left);P=left}}
     const re=ls.get('uziRe',[]),add=ls.get('uziQAdd',[]),del=ls.get('uziQDel',[]);
     L=[...b.L,...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
-    Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>![...b.Q,...b.L].some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
+    const tous=[...b.Q,...b.L];Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!tous.some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
   L=L.map(a=>invites(a,F[a.title]));
   L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
