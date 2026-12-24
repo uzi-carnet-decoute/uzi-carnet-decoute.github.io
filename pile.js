@@ -105,7 +105,7 @@ async function ask(o){
 }
 /* durée, année, titres (Deezer), puis tous les liens Apple Music en une seule demande */
 const done=new Map();
-function complete(l){return Promise.all(l.filter(a=>a.dz&&!(a.minutes&&a.apple)).map(a=>{const k=a.dz;if(!done.has(k))done.set(k,dz('album/'+k).then(async c=>{if(c.duration&&!a.minutes)a.minutes=Math.round(c.duration/60);a.upc=String(c.upc||'').replace(/^0+/,'');const f=U.featsOf({tracklist:(await U.entier(c,dz)).map(t=>t.title)});if(f.length)a.feats=f}).catch(()=>{}));return done.get(k)})).then(async()=>{
+function complete(l){return Promise.all(l.filter(a=>a.dz&&!(a.minutes&&a.apple)).map(a=>{const k=a.dz;if(!done.has(k))done.set(k,dz('album/'+k).then(async c=>{a.upc=String(c.upc||'').replace(/^0+/,'');const t=await U.entier(c,dz),s=U.secondes(c,t);if(s&&!a.minutes)a.minutes=Math.round(s/60);const f=U.featsOf({tracklist:t.map(t=>t.title)});if(f.length)a.feats=f}).catch(()=>{}));return done.get(k)})).then(async()=>{
   const w=l.filter(a=>a.upc&&!a.apple);if(!w.length)return;const d=await jsonp('https://itunes.apple.com/lookup?country=fr&upc='+w.map(a=>a.upc).join(',')).catch(()=>null);
   if(d)w.forEach(a=>{const r=(d.results||[]).find(r=>r.collectionViewUrl&&bare(r.collectionName)===bare(a.title)&&(nq(r.artistName).includes(nq(a.artist))||nq(a.artist).includes(nq(r.artistName))));if(r){a.apple=r.collectionViewUrl.split('?')[0];a.artistId=r.artistId;if(!a.s)a.year=+String(r.releaseDate).slice(0,4)||a.year}})})}
 const tidy=a=>{const o={title:a.title,artist:a.artist,year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0};if(a.artistId)o.artistId=a.artistId;if(a.dz&&!a.apple)o.dz=a.dz;if(a.feats)o.feats=a.feats;if(a.genre)o.genre=a.genre;return o};
