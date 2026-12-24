@@ -14,7 +14,7 @@ def api(p,**q):
         sys.exit(f'YouTube répond {e.code} : {m}'.replace(K,'***'))
 def duree(s):
     m=re.fullmatch(r'P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?',s or '');return sum(int(x or 0)*n for x,n in zip(m.groups(),(86400,3600,60,1))) if m else 0
-out=[]
+out=[]  # une ligne par vidéo gardée
 for media,h in enumerate(('@konbini','@Booskap91')):
     c=api('channels',part='contentDetails',forHandle=h).get('items')
     if not c:sys.exit('Chaîne introuvable : '+h)
