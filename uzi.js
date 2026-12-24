@@ -198,7 +198,7 @@ const pomp=()=>{if(occ)return;const r=F1.shift()||F2.shift();if(!r)return;occ=tr
 const calm=lo=>new Promise(r=>{(lo?F2:F1).push(r);pomp()});
 const dz=(p,n=0,lo=false)=>calm(lo).then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1,lo));throw new Error('deezer')}return d});
 const Tk=new Map();
-function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round(secondes(d,t)/60),lb:d.label||'',de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
+function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round(secondes(d,t)/60),lb:d.label||'',...(d.available===false?{ko:1}:{}),de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
 const WEEK=6048e5,DK='uziDisco10',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziDisco8');ls.del('uziDisco9');ls.del('uziTitres');
@@ -243,7 +243,7 @@ function editions(C,P,mine,no){
     if(M.has(x.rc))return no(x,'cette édition n\'est pas sur Apple Music, et l\'album est déjà là');
     if(C.some(y=>y!==x&&y.a.apple&&y.rc===x.rc&&cov(y.i.t,x.s||new Set(x.i.t))>=.5))return no(x,'une autre édition est sur Apple Music');
     const m=P.l.filter(e=>e.u&&e.n>2&&e.rc===x.rc).sort((p,q)=>Math.abs(p.n-x.i.n)-Math.abs(q.n-x.i.n))[0];
-    if(m){const{dz,...a}=x.a;x.a={...a,title:m.nom,apple:m.u,year:m.y||a.year,cover:m.i||a.cover};x.i={...x.i,n:m.n};x.c=core(m.nom)}else x.a.abs=1;return true})}
+    if(m){const{dz,...a}=x.a;x.a={...a,title:m.nom,apple:m.u,year:m.y||a.year,cover:m.i||a.cover};x.i={...x.i,n:m.n};x.c=core(m.nom)}else x.a.abs=x.i.ko?2:1;return true})}
 /* réponse déjà connue, ou null. Une réponse qui date s'affiche quand même (vieux) : on la revérifie derrière */
 function known(name,mine,o={}){
   const has=new Set(mine.map(a=>core(a.title))),k=nq(name),tout=x=>x.o.every(c=>has.has(c)||has.has(core(c)));let c=memo()[k],g=0;
@@ -392,7 +392,7 @@ window.fetch=function(input,init){
   return data.then(d=>new Response(JSON.stringify(d[{albums:'L',queue:'Q',feats:'F',artists:'A'}[m[1]]]),{status:200,headers:{'Content-Type':'application/json'}}));
 };
 /* écritures */
-const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{}),...(a.feats&&a.feats.length?{feats:a.feats}:{})});
+const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover||'',apple:a.apple||'',minutes:a.minutes||0,...(a.artistId?{artistId:a.artistId}:{}),...(a.genre?{genre:a.genre}:{}),...(a.dz?{dz:a.dz}:{}),...(a.abs&&!a.apple?{abs:a.abs}:{}),...(a.feats&&a.feats.length?{feats:a.feats}:{})});
 /* la note et l'avis se modifient pendant 24 h après leur ajout, ensuite ils restent la trace du jour.
    Les fiches d'avant cette règle ont 24 h à partir de sa mise en ligne */
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
