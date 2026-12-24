@@ -67,7 +67,11 @@ const echo=n=>{if(!EC)range();const k=nq(n);return{sons:EC.get(k)||[],all,id:ART
 const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>{if(!AK)range();return AK.get(nq(n))};
 function seen(n,d){const V=vus();V[nq(n)]=[...new Set([...(V[nq(n)]||[]),...d.map(vk)])];U.live.set('uziVu',V);mark(n)}
 function mark(n,bt){const x=find(n);if(!x||(U.libre&&!U.libre(x.n)))return;let d=U.known(x.n,x.a,echo(x.n));if(!d){d=U.sortis(x.n,x.a);d.sure=true}
-  (bt?[bt]:[...document.querySelectorAll('#exL .ln[data-a]')].filter(b=>b.dataset.a===x.n)).forEach(b=>{const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;e.classList.toggle('new',on&&d.some(a=>!v.includes(vk(a))))})}
+  (bt?[bt]:[...document.querySelectorAll('#exL .ln[data-a]')].filter(b=>b.dataset.a===x.n)).forEach(b=>{const e=b.querySelector('.ex'),on=!!(d&&d.sure&&d.length),v=vus()[nq(x.n)]||[];e.hidden=!on;
+    /* il ne reste que des projets que son appli n'a pas : un simple point, qui n'appelle pas */
+    const la=on?d.filter(a=>!U.pasLa(a)):[],peu=on&&!la.length;e.classList.toggle('peu',peu);e.textContent=peu?'':'!!';e.setAttribute('aria-label',peu?'Il reste des projets, mais pas sur ton appli de musique':'Des projets à ajouter');
+    e.classList.toggle('new',la.some(a=>!v.includes(vk(a))))})}
+addEventListener('uziapp',()=>U.excl());
 /* d'abord les artistes à l'écran, puis d'avance ceux qu'on ne connaît pas encore : les « !! » sont là avant qu'on ouvre la page */
 let wait=[],busyA=false,ko=0;const tried=new Set();
 const eye='IntersectionObserver'in window?new IntersectionObserver(es=>{es.forEach(e=>{const n=e.target.dataset.a;if(e.isIntersecting){if(!wait.includes(n)&&!tried.has(n))wait.unshift(n)}else wait=wait.filter(x=>x!==n)});next()},{rootMargin:'120px'}):null;
