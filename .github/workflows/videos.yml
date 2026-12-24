@@ -1,0 +1,31 @@
+name: Vidéos Konbini et Booska-P
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/videos.py', '.github/workflows/videos.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/videos.py
+        env:
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+      - name: Mettre à jour la liste si elle a changé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A data
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm 'Vidéos Konbini et Booska-P : liste de la semaine'
+          git pull -q --rebase && git push -q
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || true
