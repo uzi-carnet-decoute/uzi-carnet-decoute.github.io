@@ -19,9 +19,9 @@ async function visage(id,k){const l=((await dz(`artist/${id}/albums?limit=100`))
   for(const r of A.slice(0,4)){const d=await dz('album/'+r.id).catch(()=>null);if(!d||!d.artist||d.artist.id!==id)continue;de.push(r);if((d.contributors||[]).length<2){de.unshift(r);break}}
   return de[0]||A[0]||null}
 const V0=JSON.parse(localStorage.getItem('cvres2')||'{}'),OKN='136 185 262 298 309 322 478 512 513 530 776 775 784 804 825 829 1081 1189 1241 1244 1273 1274 1319 1366 1367'.split(' ');
-const LK='cvres3';let O=JSON.parse(localStorage.getItem(LK)||'{}');
+const DOUTE=[178, 305, 332, 398, 392, 641, 321, 497, 495, 487, 651, 186, 479, 494, 498, 783, 217, 491, 500, 364, 656, 658, 251, 594, 383, 89, 543, 194, 330, 210, 602, 710, 886, 688, 869, 880, 876, 698, 747, 400, 860, 379, 835, 492, 451, 196, 794, 870, 486, 674, 571, 184, 171, 592];const LK='cvres4';let O=JSON.parse(localStorage.getItem(LK)||'{}');
 fetch('noms.json').then(r=>r.json()).then(async L=>{let i=0,done=Object.keys(O).length;const e=document.getElementById('e');
-  await Promise.all(Array.from({length:8},async()=>{while(i<L.length){const j=i++;if(O[j])continue;let v=['-'];try{const o=V0[j]||[],w=(o[0]==='a'||o[0]==='s'||OKN.includes(String(j)))&&o[4]&&L[j][0]!=='XANAX'?[o[0],o[4]]:null;if(w){const a=await visage(w[0],nq(L[j][0]));v=a?[w[1],a.md5_image,a.title,a.record_type,w[0]]:['v']}}catch(x){v=['x'+x]}
+  await Promise.all(Array.from({length:8},async()=>{while(i<L.length){const j=i++;if(O[j])continue;let v=['-'];try{const o=V0[j]||[],w=(o[0]==='a'||o[0]==='s'||OKN.includes(String(j)))&&o[4]&&!DOUTE.includes(j)?[o[4],o[0]]:null;if(w){const a=await visage(w[0],nq(L[j][0]));v=a?[w[1],a.md5_image,a.title,a.record_type,w[0]]:['v']}}catch(x){v=['x'+x]}
     O[j]=v;done++;e.textContent=done+'/'+L.length;if(done%20===0)localStorage.setItem(LK,JSON.stringify(O))}}));
   localStorage.setItem(LK,JSON.stringify(O));e.textContent='FINI '+L.length;
   const p=new URLSearchParams(location.search).get('p');
