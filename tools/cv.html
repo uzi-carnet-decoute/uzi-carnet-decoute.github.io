@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><title>cv</title><style>body{font:12px monospace;margin:8px}#o{word-break:break-all}</style><p id="e">0</p><pre id="o" style="white-space:pre-wrap"></pre><script>
 const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\$/g,'s').replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase();
-const FT=/\s*(?:[([]\s*(?:feat|ft|avec|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.+$)/i,nu=t=>nq(String(t||'').replace(FT,'')),NOT=/\b(live|remix(es|ed)?|karaoke|instrumentals?|best of|greatest hits|anthology|anthologie|version acoustique)\b/i;
+const FT=/\s*(?:[([]\s*(?:feat|ft|avec|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.+$)/i,nu=t=>nq(String(t||'').replace(FT,'')),NOT=/\b(live|en concert|concert|en vivo|ao vivo|unplugged|best of|greatest|hits|singles|instrumentals?|karaoke|remix(es|ed)?|anthology|anthologie|essentials?|essentiel|essenciel|collection|collections|r[eé]trospective|ultimate|centennial|int[ée]grale|a cappella|soundtrack|bof|creed ii|commentary|sped up|slowed|tour|acoustic|acoustique|coffret|compilation|presents|favoritas|plus belles|chansons d'amour|me comprendre|ladies & gentlemen|singulier 81|u218|salsero original|las 30 grandes|caetanear|una carnaval)\b|\bgold$/i,net=t=>t.replace(/\s*[([][^)\]]*(deluxe|edition|[ée]dition|remaster|version|reissue)[^)\]]*[)\]]/ig,'');
 const NON={zek:['wakeupvol1','selecao','selecao20','neochromehallstarsgame']};
 let last=0;const Z=[];const pause=()=>new Promise(r=>Z.push(r));setInterval(()=>{const r=Z.shift();r&&r()},115);
 let c=0;const dz=async(p,t=0)=>{await pause();return new Promise((ok,ko)=>{const s=document.createElement('script'),k='cb'+(c++),f=()=>{clearTimeout(o);delete window[k];s.remove()},o=setTimeout(()=>{f();ko('t')},9000);window[k]=d=>{f();d&&d.error?ko(d.error.code):ok(d)};s.onerror=()=>{f();ko('n')};s.src='https://api.deezer.com/'+p+(p.includes('?')?'&':'?')+'output=jsonp&callback='+k;document.head.appendChild(s)}).catch(async e=>{if(t<3&&e!==800){await new Promise(r=>setTimeout(r,1500*(t+1)));return dz(p,t+1)}throw e})};
@@ -15,16 +15,17 @@ async function qui([n,m,al,so]){const k=nq(n);
   const d=((await dz(`search/artist?q=${Q(n)}&limit=10`).catch(()=>({}))).data||[]).filter(r=>nq(r.name)===k&&r.nb_album).sort((p,q)=>q.nb_fan-p.nb_fan);
   return d[0]?[d[0].id,d.length>1&&d[1].nb_fan*20>d[0].nb_fan?'d':'n']:null}
 async function visage(id,k){const l=((await dz(`artist/${id}/albums?limit=100`)).data||[]).filter(r=>r.md5_image&&!(NON[k]||[]).includes(nq(r.title))),f=t=>l.filter(t).sort((p,q)=>(q.fans||0)-(p.fans||0)||q.id-p.id);
-  const A=[...f(r=>r.record_type==='album'&&!NOT.test(r.title)),...f(r=>r.record_type==='ep'),...f(r=>r.record_type==='single')],de=[];
+  const A=[...f(r=>r.record_type==='album'&&!NOT.test(net(r.title))),...f(r=>r.record_type==='ep'),...f(r=>r.record_type==='single')],de=[];
   for(const r of A.slice(0,4)){const d=await dz('album/'+r.id).catch(()=>null);if(!d||!d.artist||d.artist.id!==id)continue;de.push(r);if((d.contributors||[]).length<2){de.unshift(r);break}}
   return de[0]||A[0]||null}
-const LK='cvres2';let O=JSON.parse(localStorage.getItem(LK)||'{}');
+const V0=JSON.parse(localStorage.getItem('cvres2')||'{}'),OKN='136 185 262 298 309 322 478 512 513 530 776 775 784 804 825 829 1081 1189 1241 1244 1273 1274 1319 1366 1367'.split(' ');
+const LK='cvres3';let O=JSON.parse(localStorage.getItem(LK)||'{}');
 fetch('noms.json').then(r=>r.json()).then(async L=>{let i=0,done=Object.keys(O).length;const e=document.getElementById('e');
-  await Promise.all(Array.from({length:8},async()=>{while(i<L.length){const j=i++;if(O[j])continue;let v=['-'];try{const w=await qui(L[j]);if(w){const a=await visage(w[0],nq(L[j][0]));v=a?[w[1],a.md5_image,a.title,a.record_type,w[0]]:['v']}}catch(x){v=['x'+x]}
+  await Promise.all(Array.from({length:8},async()=>{while(i<L.length){const j=i++;if(O[j])continue;let v=['-'];try{const o=V0[j]||[],w=(o[0]==='a'||o[0]==='s'||OKN.includes(String(j)))&&o[4]&&L[j][0]!=='XANAX'?[o[0],o[4]]:null;if(w){const a=await visage(w[0],nq(L[j][0]));v=a?[w[1],a.md5_image,a.title,a.record_type,w[0]]:['v']}}catch(x){v=['x'+x]}
     O[j]=v;done++;e.textContent=done+'/'+L.length;if(done%20===0)localStorage.setItem(LK,JSON.stringify(O))}}));
   localStorage.setItem(LK,JSON.stringify(O));e.textContent='FINI '+L.length;
   const p=new URLSearchParams(location.search).get('p');
   const b=h=>btoa(String.fromCharCode(...h.match(/../g).map(x=>parseInt(x,16)))).slice(0,22);
-  document.getElementById('o').textContent=p==='d'?L.map((x,j)=>/[adsn]$/.test(O[j][0])&&O[j][0]!=='d'&&O[j][0]!=='n'?'':`${j} ${x[0]} ${O[j][0]} ${O[j][2]||''}`).filter(Boolean).join('\n'):p==='t'?L.map((x,j)=>x[1]?`${x[0]}=${O[j][2]||'?'}`:'').filter(Boolean).join(' ; '):p?L.map((x,j)=>j+':'+(O[j][1]?b(O[j][1]):'')).slice(+p*700,(+p+1)*700).join(' '):'';
+  document.getElementById('o').textContent=p==='d'?L.map((x,j)=>(V0[j][2]||'')!==(O[j][2]||'')||/^x/.test(O[j][0])?`${j} ${x[0]}: ${V0[j][2]||''} > ${O[j][2]||O[j][0]}`:'').filter(Boolean).join('\n'):p==='t'?L.map((x,j)=>x[1]?`${x[0]}=${O[j][2]||'?'}`:'').filter(Boolean).join(' ; '):p?L.map((x,j)=>j+':'+(O[j][1]?b(O[j][1]):'')).slice(+p*700,(+p+1)*700).join(' '):'';
 });
 </script>
