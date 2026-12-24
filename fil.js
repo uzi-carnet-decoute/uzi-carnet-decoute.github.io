@@ -6,7 +6,7 @@
 const U=UZI,{esc,hash,ls}=U,$=id=>document.getElementById(id);
 const key=n=>n.toLowerCase().replace(/\s+/g,' ').trim(),PAPER='#efeee9',INK='#141313',RED='#b8121d',HAND='"Shadows Into Light Two", cursive';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),still=matchMedia('(prefers-reduced-motion: reduce)');
-let G=null,ART={};
+let G=null,ART={},VZ=new Map();
 
 /* ---------- le graphe ---------- */
 function build(L,Q,F,pos){
@@ -15,7 +15,7 @@ function build(L,Q,F,pos){
   const link=(l,p)=>{const u=[...new Set(l)];for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const [a,b]=u[i].id<u[j].id?[u[i],u[j]]:[u[j],u[i]],k=a.id+'|'+b.id;if(!E.has(k)){const e={a,b,p:[],ok:false};E.set(k,e);a.es.push(e);b.es.push(e)}const e=E.get(k);e.p.push(p);if(p.al.ok)e.ok=true}};
   for(const al of albums){const m=U.names(al.artist).map(node);m.forEach(n=>{n.main=true;if(!n.albums.includes(al))n.albums.push(al)});if(m.length>1)link(m,{k:'album',t:al.title,al});for(const [t,g] of(F[al.title]||[]))link([...m,...g.map(node)],{k:'son',t,al})}
   const nodes=[...N.values()],edges=[...E.values()];
-  nodes.forEach(n=>{n.deg=n.es.length;n.ok=n.albums.some(a=>a.ok)||n.es.some(e=>e.ok);n.heard=n.albums.some(a=>a.ok);n.pr=n.deg+(n.main?25:0)+(n.heard?30:0)+n.albums.length;n.w=n.main?88+Math.min(5,n.albums.length)*5:58+Math.min(4,n.deg)*3;n.sz=n.main?.9+Math.min(.45,n.deg/90):.76;n.v=0;n.r=((hash(n.id)%9)-4)*.018;const p=pos[n.id];if(p){n.at=p[2];n.md=p[3]}});
+  nodes.forEach(n=>{n.deg=n.es.length;n.ok=n.albums.some(a=>a.ok)||n.es.some(e=>e.ok);n.heard=n.albums.some(a=>a.ok);n.pr=n.deg+(n.main?25:0)+(n.heard?30:0)+n.albums.length;n.w=n.main?88+Math.min(5,n.albums.length)*5:58+Math.min(4,n.deg)*3;n.sz=n.main?.9+Math.min(.45,n.deg/90):.76;n.v=0;n.r=((hash(n.id)%9)-4)*.018;const v=VZ.get(n.id);if(v){if(v[1])n.at=v[0];n.md=v[1];n.nul=!v[1]}});
   nodes.sort((a,b)=>b.pr-a.pr);place(nodes,pos);
   const b=[1e9,1e9,-1e9,-1e9];nodes.forEach(n=>{b[0]=Math.min(b[0],n.x);b[1]=Math.min(b[1],n.y);b[2]=Math.max(b[2],n.x);b[3]=Math.max(b[3],n.y);n.hx=n.x;n.hy=n.y});
   return{nodes,edges,albums,bb:b};
@@ -33,10 +33,18 @@ function place(nodes,pos){
 
 /* ---------- images : une planche de miniatures pour tous, la pochette nette seulement au zoom ---------- */
 const SHEET={im:null,t:64,c:28},IM=new Map(),again=()=>V.forEach(v=>v.fresh());
-{const im=new Image();im.dataset.ko=1;im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{SHEET.im=im;SP.clear();again()})};im.src='covers/fil-1.webp'}
+{const im=new Image();im.dataset.ko=1;im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{SHEET.im=im;SP.clear();again()})};im.src='covers/fil-2.webp'}
+/* la pochette d'un artiste : son album solo le plus aimé, la même partout. data/visages.json la donne pour les plus courants, dans l'ordre de la planche ;
+   pour les autres on la cherche une fois, deux à la fois, puis l'appareil s'en souvient */
+const HEX=b=>Array.from(atob(b+'=='),c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+const VS=()=>ls.get('uziVis',{}),FILE=[];let actifs=0;
+const suivant=()=>{while(actifs<2&&FILE.length){const f=FILE.shift();actifs++;f().catch(()=>{}).then(()=>setTimeout(()=>{actifs--;suivant()},150))}};
+const trouve=n=>new Promise(ok=>{const s=VS()[n.id];if(typeof s==='string')return ok(s);if(!navigator.onLine||(s&&Date.now()-s<6048e5))return ok('');
+  FILE[n.main?'unshift':'push'](async()=>{let m='';try{const a=await U.visage({name:n.name,albums:n.albums,sons:n.es.flatMap(e=>e.p.filter(p=>p.k==='son').map(p=>[p.t,p.al.artist]))});m=(/cover\/([0-9a-f]{32})/.exec((a&&a.cover)||'')||[])[1]||'';const o=VS(),k=Object.keys(o);if(k.length>600)k.slice(0,150).forEach(x=>delete o[x]);/* rien trouvé : on n'insiste pas avant une semaine */
+    o[n.id]=m||Date.now();ls.set('uziVis',o)}finally{ok(m)}});suivant()});
 const pick=n=>n.cv||(n.cv=n.albums.find(x=>x.ok&&x.cover)||n.albums.find(x=>x.cover)||n.albums[0]||(n.es[0]&&n.es[0].p[0].al));
-function sharp(n){let q=IM.get(n);if(q)return q.im;q={im:null};IM.set(n,q);const a=pick(n),im=new Image(),src=n.main||!n.md?(a&&a.cover?U.thumb(a.cover,300):''):`https://cdn-images.dzcdn.net/images/cover/${n.md}/250x250-000000-80-0-0.jpg`;im.dataset.ko=1;
-  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{q.im=im;for(const b of BK)SP.delete(n.id+b);again()})};im.onerror=()=>{if(n.at==null&&a&&!q.g){q.g=1;im.src=U.gen(a)}};im.src=src||(a?U.gen(a):'');return null}
+function sharp(n){let q=IM.get(n);if(q)return q.im;q={im:null};IM.set(n,q);const a=pick(n),im=new Image(),sien=()=>a&&a.cover?U.thumb(a.cover,300):a?U.gen(a):'',adr=m=>m?`https://cdn-images.dzcdn.net/images/cover/${m}/250x250-000000-80-0-0.jpg`:sien();im.dataset.ko=1;
+  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{q.im=im;for(const b of BK)SP.delete(n.id+b);again()})};im.onerror=()=>{q.g=(q.g||0)+1;if(n.at==null&&a&&q.g<3)im.src=q.g<2&&im.src!==sien()?sien():U.gen(a)};if(n.md||n.nul)im.src=adr(n.md);else trouve(n).then(m=>{im.src=adr(m)});return null}
 function photo(g,n,x,y,s,big){const im=big||(n.at==null||!SHEET.im)?sharp(n):IM.get(n)?.im;if(im)g.drawImage(im,x,y,s,s);else if(SHEET.im&&n.at!=null){const T=SHEET.t;g.drawImage(SHEET.im,n.at%SHEET.c*T,Math.floor(n.at/SHEET.c)*T,T,T,x,y,s,s)}else{g.fillStyle='#d9d5ca';g.fillRect(x,y,s,s)}}
 /* polaroid : dessiné une fois par taille, puis réutilisé */
 const SP=new Map(),BK=[72,136,260],R=1.27;
@@ -187,7 +195,7 @@ function gold(){const p=U.pick(),c=$('fgold'),a=p&&G.albums.find(x=>x.title===p.
   c.onclick=()=>{if(c.classList.contains('act'))return back();stop();const l=links(n).filter(x=>x.e.p.some(q=>q.al===a)).slice(0,PER);sheetNode(n,links(n),0);focus(n,l.map(x=>x.o),l.map(x=>x.e));c.classList.add('act')}}
 
 function setMode(m){M.mode=m;ls.set('filMode',m);M.reset();document.querySelectorAll('.fseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
-const ready=Promise.all([U.data,fetch('data/fil.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,p])=>{for(const k in d.A)ART[key(k)]=d.A[k];/* un carnet perso a sa propre toile : les places du premier carnet l'éclateraient */G=build(d.L,d.Q,d.F,U.mode==='mien'?{}:p);
+const ready=Promise.all([U.data,fetch('data/fil.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('data/visages.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,p,v])=>{let i=0;for(const k in v)VZ.set(k,v[k]?[i++,HEX(v[k])]:[-1,'']);for(const k in d.A)ART[key(k)]=d.A[k];/* un carnet perso a sa propre toile : les places du premier carnet l'éclateraient */G=build(d.L,d.Q,d.F,U.mode==='mien'?{}:p);
   const cv=$('filsvg');M=View(cv,{pad:()=>{const b=document.querySelector('.fbar');return[(b?b.offsetHeight:90)+6,12,16,12]},stat:s=>{const v=M.mode==='all'?G.nodes.length:G.nodes.filter(n=>n.ok).length;$('filstat').textContent=s<v?`${v} artistes. Zoome pour lire chaque polaroid.`:`${v} artistes`}});M.mode=ls.get('filMode','all')});
 function open(){opened=true;const F=$('fil');F.classList.add('on');document.documentElement.style.overflow='hidden';
   ready.then(()=>{if(!opened)return;

@@ -194,6 +194,8 @@ const ap=async p=>{const d=await within(itunes(p),9000);if(!d||!d.results)throw 
 async function homonymes(name){const k=nq(name);return(await ap(`search?country=fr&media=music&entity=musicArtist&limit=50&term=${encodeURIComponent(name)}`)).filter(r=>nq(r.artistName)===k).map(r=>r.artistId)}
 const page=async id=>{const l=(await ap(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.wrapperType==='collection');return{id,ids:new Set(l.map(r=>String(r.collectionId))),t:[...new Set(l.map(r=>core(strip(r.collectionName))))],l:l.map(r=>({t:nq(strip(r.collectionName)),n:r.trackCount,y:+String(r.releaseDate).slice(0,4),u:String(r.collectionViewUrl||'').split('?')[0]}))}};
 const surPage=(P,c)=>P.t.some(y=>y===c||(Math.min(y.length,c.length)>5&&(y.startsWith(c+' ')||c.startsWith(y+' '))));
+/* les titres refusés à la main pour un artiste */
+const ecartes=async n=>{await graine();return((ID[nq(n)]||{}).non||[]).map(nq)};
 async function identite(name,mine,id,juste){
   const k=nq(name),m=ID[k]||{};id=m.id||id;
   if(!id){const s=mine.find(a=>a.artistId&&nq(a.artist)===k);if(s)id=s.artistId}
@@ -363,7 +365,7 @@ const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
-const CACHES=['uziVideos','spinePal2','uziTitres','uziDisco7','uziNeuf','uziDz','uziNum'];
+const CACHES=['uziVideos','spinePal2','uziTitres','uziDisco7','uziNeuf','uziDz','uziNum','uziVis'];
 const vide=()=>{CACHES.forEach(ls.del);MM=null};
 const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
@@ -434,7 +436,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,nu,reste,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,esc,nq,nu,ecartes,reste,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */

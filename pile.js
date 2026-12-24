@@ -19,15 +19,26 @@ const HORS=new Set(`Nekfeu|S-Crew|1995|L'Entourage|Doums|Lomepal|Doc Gynéco|Sup
 const memo={},once=(k,f)=>memo[k]||(memo[k]=f().catch(e=>{delete memo[k];throw e}));
 const dz=p=>once(p,()=>jsonp(DZ+p+(p.includes('?')?'&':'?')+'output=jsonp').then(d=>{if(d.error)throw new Error('deezer');return d}));
 const who=n=>dz('search/artist?limit=25&q='+encodeURIComponent(n)).then(d=>(d.data||[]).filter(r=>nq(r.name)===nq(n)).sort((p,q)=>q.nb_fan-p.nb_fan)[0]);
-const NOT=/\b(live|en concert|concert|unplugged|best of|greatest|hits|instrumentals?|karaoke|remix(es|ed)?|anthology|anthologie|essentials?|collection|int[ée]grale|a cappella|soundtrack|bof|commentary|sped up|slowed|tour|acoustic|acoustique|coffret|compilation|version)\b/i;
+const NOT=/\b(live|en concert|unplugged|best of|greatest|hits|instrumentals?|karaoke|remix(es|ed)?|anthology|anthologie|essentials?|collection|int[ée]grale|a cappella|soundtrack|bof|commentary|sped up|slowed|tour|acoustic|acoustique|coffret|compilation|version)\b/i;
 const albums=(id,name)=>dz(`artist/${id}/albums?limit=100`).then(d=>{const m=new Map();(d.data||[]).filter(r=>r.record_type==='album'&&!NOT.test(r.title)&&String(r.release_date||'')<=U.dkey()).forEach(r=>{const k=bare(r.title),o=m.get(k);if(!o||r.title.length<o.title.length)m.set(k,r)});
   return[...m.values()].map(r=>({dz:r.id,title:r.title,artist:name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||r.cover_big||'',fans:r.fans||0,g:r.genre_id,d:String(r.release_date||'')}))});
+/* pas de compilation, de live ni de bande originale pour représenter quelqu'un ; « Deluxe » ou « Remastered » ne gênent pas */
+const PASV=/\b(live|en concert|en vivo|ao vivo|unplugged|best of|greatest|hits|singles|instrumentals?|karaoke|remix(es|ed)?|anthology|anthologie|essentials?|essentiel|essenciel|collection|collections|r[eé]trospective|ultimate|centennial|int[ée]grale|a cappella|soundtrack|bof|commentary|sped up|slowed|tour|acoustic|acoustique|coffret|compilation|presents|favoritas|plus belles|chansons d'amour|me comprendre|ladies & gentlemen|singulier 81|u218|salsero original|las 30 grandes|caetanear)\b|\bgold$/i,sobre=t=>/\blive\b/i.test(t)?t:String(t).replace(/\s*[([][^)\]]*(deluxe|edition|[ée]dition|remaster|version|reissue)[^)\]]*[)\]]/ig,'');
 /* une pochette par artiste, toujours la même : son album solo le plus aimé. À défaut un album commun, puis un EP ou un single */
-const visage=id=>once('visage/'+id,async()=>{
-  const l=((await dz(`artist/${id}/albums?limit=100`)).data||[]).filter(r=>r.cover_big),f=t=>l.filter(t).sort((p,q)=>(q.fans||0)-(p.fans||0)||q.id-p.id);
-  const A=[...f(r=>r.record_type==='album'&&!NOT.test(r.title)),...f(r=>r.record_type==='ep'),...f(r=>r.record_type==='single')],de=[];
+const visage=(id,name)=>once('visage/'+id,async()=>{
+  const non=await U.ecartes(name||''),l=((await dz(`artist/${id}/albums?limit=100`)).data||[]).filter(r=>r.cover_big&&!non.includes(nq(r.title))),f=t=>l.filter(t).sort((p,q)=>(q.fans||0)-(p.fans||0)||q.id-p.id);
+  const A=[...f(r=>r.record_type==='album'&&!PASV.test(sobre(r.title))),...f(r=>r.record_type==='ep'),...f(r=>r.record_type==='single')],de=[];
   for(const r of A.slice(0,4)){const d=await dz('album/'+r.id).catch(()=>null);if(!d||!d.artist||d.artist.id!==id)continue;de.push(r);if((d.contributors||[]).length<2){de.unshift(r);break}}
   const r=de[0]||A[0];return r?{title:r.title,cover:r.cover_xl||r.cover_big}:null});
+/* la même pochette pour un artiste du fil. On le retrouve par un album ou un son où il est vraiment, pas par son seul nom : gare aux homonymes */
+const sq=s=>nq(String(s).replace(/\$/g,'s')).replace(/ /g,''),tete=a=>U.names(a)[0]||a,liste=p=>dz(p).then(d=>d.data||[]).catch(()=>[]);
+async function deezerId(n){
+  const k=sq(n.name),dans=async p=>{const d=await dz(p).catch(()=>null),z=d&&(d.contributors||[]).find(y=>sq(y.name)===k);return z&&z.id};
+  for(const a of n.albums.slice(0,2)){const l=(await liste('search/album?limit=12&q='+encodeURIComponent(tete(a.artist)+' '+a.title.replace(/\s*[([].*$/,'')))).filter(r=>bare(r.title)===bare(a.title)),x=l.find(r=>sq(r.artist.name)===k);
+    if(x)return x.artist.id;const y=l.find(r=>U.names(a.artist).concat(a.artist).some(m=>sq(m)===sq(r.artist.name))),i=y&&await dans('album/'+y.id);if(i)return i}
+  for(const[t,a]of n.sons.slice(0,3)){const y=(await liste('search/track?limit=12&q='+encodeURIComponent(tete(a)+' '+t.replace(/\s*[([].*$/,'')))).find(r=>U.nu(r.title)===U.nu(t)&&U.names(a).concat(a).some(m=>sq(m)===sq(r.artist.name))),i=y&&(sq(y.artist.name)===k?y.artist.id:await dans('track/'+y.id));if(i)return i}
+  return null}
+U.visage=async n=>{const id=await deezerId(n);return id?visage(id,n.name):null};
 /* range les albums d'un artiste selon l'envie */
 function sorted(l,kind){
   const f=[...l].sort((p,q)=>q.fans-p.fans);
@@ -129,14 +140,14 @@ UZI.pick20=save=>{
         const lis=t=>nq(String(t).replace(/\$/g,'s').replace(/€/g,'e')),ks=lis(s),pres=t=>lis(t)===ks?2:lis(t).includes(ks)?1:0;
         const m=new Map();r.filter(x=>x.nb_album!==0).forEach(x=>m.set(nq(x.name),Math.max(m.get(nq(x.name))||0,x.nb_fan||0)));const l=r.filter(x=>x.nb_album!==0&&(!x.id||x.nb_fan===m.get(nq(x.name))||x.nb_fan>=300)).sort((a,b)=>pres(b.name)-pres(a.name)||(b.nb_fan||0)-(a.nb_fan||0)).slice(0,6);
         q('#pqR').innerHTML=l.map((x,i)=>`<button type="button" class="ln" data-k="${i}">${x.al?img(x.al,150):'<i class="att"></i>'}<span><b>${esc(x.name)}</b><small>${x.al?esc(x.al.title):''}</small></span><em>Ajouter</em></button>`).join('')||'<p class="pqs">Aucun artiste à ce nom.</p>';q('#pqR')._l=l;
-        l.forEach((x,i)=>{if(x.id&&!x.al)visage(x.id).catch(()=>null).then(a=>{x.al=a;const b=me===n&&q(`#pqR [data-k="${i}"]`);if(!b)return;b.querySelector('.att').outerHTML=img(a||{title:x.name},150);if(a)b.querySelector('small').textContent=a.title})})},350)};
+        l.forEach((x,i)=>{if(x.id&&!x.al)visage(x.id,x.name).catch(()=>null).then(a=>{x.al=a;const b=me===n&&q(`#pqR [data-k="${i}"]`);if(!b)return;b.querySelector('.att').outerHTML=img(a||{title:x.name},150);if(a)b.querySelector('small').textContent=a.title})})},350)};
     box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
       if(d.n!=null){const k=nq(d.n);return toggle(S.get(k)||wall.find(w=>nq(w.name)===k))}
       if(d.k!=null){const x=q('#pqR')._l[+d.k];n++;q('#pqA').value='';q('#pqR').innerHTML='';
         const k=nq(x.name),w=wall.find(w=>nq(w.name)===k),o=S.get(k),a={name:x.name,id:x.id,al:x.al||(w||{}).al};if(w)w.al=a.al;
         if(o&&o.id!==x.id)S.delete(k);if(!S.has(k))toggle(a);draw();
         /* touché avant que sa pochette n'arrive : elle se pose dès qu'elle est là */
-        if(!a.al&&x.id)visage(x.id).then(v=>{if(!v)return;a.al=v;if(w)w.al=v;if(q('#pqW'))draw()}).catch(()=>{});return}
+        if(!a.al&&x.id)visage(x.id,x.name).then(v=>{if(!v)return;a.al=v;if(w)w.al=v;if(q('#pqW'))draw()}).catch(()=>{});return}
       if(d.more!=null)return more();if(d.b!=null)return v.close();if(d.skip!=null)return end([],'mix',artists);if(d.go!=null&&S.size)return kind()};
     if(wall.length)draw();else more();bar();
   }
