@@ -137,10 +137,13 @@ async function dApple(a,id){
   if(c.collectionViewUrl)o.apple=c.collectionViewUrl.split('?')[0];if(c.copyright)o.label=c.copyright.replace(/^[℗©\s]*(\d{4})?\s*/,'').split(/,|under exclusive/i)[0].trim().slice(0,60);
   if(c.artworkUrl100&&!a.cover)o.cover=big(c.artworkUrl100);if(c.artistId)o.artistId=c.artistId;return o;
 }
+/* Deezer donne les titres d'un album par paquets de 25 : on va chercher la suite */
+const entier=async(c,get)=>{const t=((c.tracks||{}).data||[]).slice(),n=+c.nb_tracks||0;
+  while(t.length&&t.length<n){const d=await get(`album/${c.id}/tracks?output=jsonp&limit=200&index=${t.length}`);if(!d||d.error)throw new Error('deezer');if(!(d.data||[]).length)break;t.push(...d.data)}return t};
 async function dDeezer(a){
   let id=a.dz;if(!id){const l=await deezer(`${a.artist} ${a.title}`),m=l.find(x=>nq(etq(x.title))===nq(etq(a.title))&&nq(a.artist).includes(nq(x.artist)));if(!m)throw new Error('introuvable');id=m.dz}
   const c=await jsonp(`${DZ}album/${id}?output=jsonp`);if(c.error)throw new Error('deezer');
-  const t=((c.tracks||{}).data||[]),o={tracklist:t.map(x=>x.title)};if(c.duration){o.minutes=Math.round(c.duration/60);o.duration=hms(c.duration)}day0(o,c.release_date,a);
+  const t=await entier(c,p=>jsonp(DZ+p)),o={tracklist:t.map(x=>x.title)};if(c.duration){o.minutes=Math.round(c.duration/60);o.duration=hms(c.duration)}day0(o,c.release_date,a);
   const g=((c.genres||{}).data||[])[0];if(g)o.genre=g.name;if(c.label)o.label=c.label;if(!a.cover&&c.cover_xl)o.cover=c.cover_xl;if(!a.apple){const l=await appleLink(a,c.upc);if(l)Object.assign(o,l)}return o;
 }
 /* un album trouvé par Deezer : on cherche son vrai lien Apple Music (code-barres, puis titre et artiste) */
@@ -180,10 +183,10 @@ const pomp=()=>{if(occ)return;const r=F1.shift()||F2.shift();if(!r)return;occ=tr
 const calm=lo=>new Promise(r=>{(lo?F2:F1).push(r);pomp()});
 const dz=(p,n=0,lo=false)=>calm(lo).then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1,lo));throw new Error('deezer')}return d});
 const Tk=new Map();
-function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(d=>{const t=((d.tracks||{}).data||[]);return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),lb:d.label||'',de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
+function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round((d.duration||0)/60),lb:d.label||'',de:nq((d.artist||{}).name),ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco7',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');
+const WEEK=6048e5,DK='uziDisco8',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziTitres');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponses préparées d'avance pour les artistes du premier carnet : { artiste : {t,x,o,d,s} } */
 let grn;const graine=()=>grn||(grn=Promise.all([getJ('data/manque.json',{}),getJ('data/identite.json',{})]).then(([g,i])=>{GR=g||{};ID=i||{}}));
@@ -369,7 +372,7 @@ const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
-const CACHES=['uziVideos','spinePal2','uziTitres','uziDisco7','uziNeuf','uziDz','uziNum','uziVis'];
+const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco8','uziNeuf','uziDz','uziNum','uziVis'];
 const vide=()=>{CACHES.forEach(ls.del);MM=null};
 const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
@@ -434,13 +437,13 @@ addEventListener('keydown',e=>{if(!stack.length)return;const o=stack[stack.lengt
 async function titles(a){
   if(a.tracklist&&a.tracklist.length)return a.tracklist;
   /* la version compte : un autre lien, ce sont d'autres titres */
-  const k=nq(a.title)+'|'+nq(a.artist)+'|'+(appleId(a)||a.dz||''),m=ls.get('uziTitres',{});if(m[k])return m[k];
+  const k=nq(a.title)+'|'+nq(a.artist)+'|'+(appleId(a)||a.dz||''),m=ls.get('uziTitres2',{});if(m[k])return m[k];
   const t=(await details(a)).tracklist||[];if(!t.length)throw new Error('vide');
-  const n=ls.get('uziTitres',{}),e=Object.entries(n).slice(-250);e.push([k,t]);ls.set('uziTitres',Object.fromEntries(e));return t;
+  const n=ls.get('uziTitres2',{}),e=Object.entries(n).slice(-250);e.push([k,t]);ls.set('uziTitres2',Object.fromEntries(e));return t;
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,esc,nq,nu,ecartes,reste,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={ls,entier,esc,nq,nu,ecartes,reste,invites,same,jours,serie,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
