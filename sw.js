@@ -1,5 +1,5 @@
 /* UZI · mode hors ligne : réseau d'abord pour la page et les données, cache sinon */
-const V='uzi-v4',IMG='uzi-img-v1';
+const V='uzi-v5',IMG='uzi-img-v1';
 const CORE=['./','./index.html','./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./manifest.webmanifest','./logo-192.png','./logo-180.png'];
 /* le code de la page (et les trois onglets chargés à la demande, qui portent la version d'app.js) : prêt même sans réseau dès la première visite */
 async function code(c){try{const h=await (await c.match('./index.html')).text(),l=[...h.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=\d+)"/g)].map(m=>m[1]),v=(/app\.js\?v=(\d+)/.exec(h)||[])[1];if(v)l.push(...['arch.js','mur.js','fil.js'].map(f=>f+'?v='+v));

@@ -7,7 +7,7 @@ const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project
 UZI.start=()=>{
   if(ls.get('uziAlbums',null)){U.setMode('mien');return U.reload('Te revoilà','Ton carnet est là où tu l\'as laissé.','today')}
   const seul=U.cloud&&!U.cloud.on;
-  const v=U.sheet(`<div class="wel gate"><p class="uzi">Bakus</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Bakus choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify ou Deezer.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}
+  const v=U.sheet(`<div class="wel gate"><p class="uzi">Bakkus</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Bakkus choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify ou Deezer.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}
   <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou surnom">
   <button class="b1 w" id="w1">Choisir mes premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button>${seul?'<button class="lk ink" id="wC">J\'ai déjà un compte</button>':''}<button class="lk ink" id="wV">Visiter d'abord</button>
   <p class="none">Gratuit, sans pub${seul?', et sans compte pour essayer':''}.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></div>`,'full welc');
@@ -147,13 +147,13 @@ async function enter(kind,email,password){
   const b=ls.get('uziBase',null)||{};if(b.mode)U.setMode(b.mode);return b.mode||null;
 }
 function login(first,gate){
-  const v=U.sheet(`<form class="${gate?'wel gate':'nt0'}" novalidate>${gate?'<p class="uzi">Bakus</p>':X}<h2 class="hh">${first==='in'?'Retrouve<br>ton carnet.':gate?'Un album par jour.<br>Ta bulle.<br>Une trace.':'Ne perds<br>plus rien.'}</h2><p>Un compte gratuit, et ton carnet te suit sur tous tes appareils.</p>
+  const v=U.sheet(`<form class="${gate?'wel gate':'nt0'}" novalidate>${gate?'<p class="uzi">Bakkus</p>':X}<h2 class="hh">${first==='in'?'Retrouve<br>ton carnet.':gate?'Un album par jour.<br>Ta bulle.<br>Une trace.':'Ne perds<br>plus rien.'}</h2><p>Un compte gratuit, et ton carnet te suit sur tous tes appareils.</p>
   <label class="fl" for="cE">Ton adresse mail</label><input id="cE" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(me?me.email:'')}">
   <label class="fl" for="cP">Mot de passe</label><input id="cP" type="password" autocomplete="${first==='in'?'current-password':'new-password'}" ${first==='in'?'':'placeholder="8 caractères minimum"'}>
   ${first==='in'?'':'<label class="ck"><input id="cA" type="checkbox"><span>J\'ai 15 ans ou plus, ou l\'accord d\'un parent.</span></label>'}<p class="err" role="alert" id="cR"></p>
   <button class="b1 w" type="submit" data-k="${first==='in'?'in':'new'}">${first==='in'?'Me connecter':'Créer mon compte'}</button>
   <button class="lk ink" type="button" id="cS">${first==='in'?'Je n\'ai pas de compte':'J\'ai déjà un compte'}</button>${first==='in'?'<button class="lk ink" type="button" id="cF">Mot de passe oublié</button>':''}${gate?'<button class="lk ink" type="button" id="cV">Visiter d\'abord</button>':''}
-  <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère Bakus pouvez y accéder.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></form>`,gate?'full welc':'paper');
+  <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère Bakkus pouvez y accéder.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></form>`,gate?'full welc':'paper');
   const q=s=>v.querySelector(s),R=q('#cR'),go=q('[type=submit]');
   q('#cS').onclick=()=>{v.close();if(gate&&first==='in')return U.start();login(first==='in'?'new':'in',gate)};
   const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
