@@ -3,6 +3,7 @@
 const U=UZI,{ls,esc,nq}=U,E=encodeURIComponent;
 const NOM={apple:'Apple Music',spotify:'Spotify',deezer:'Deezer'};
 const app=()=>{const x=ls.get('uziApp','');return NOM[x]?x:U.mode==='origine'?'apple':''};
+U.chezApple=()=>app()==='apple';
 /* « (version longue) » est un nom à nous : les autres applis ne le connaissent pas */
 const mots=(t,n)=>E((String(t).replace(/\s*\(version longue\)$/i,'')+' '+n).replace(/[/\\?#%]+/g,' ').replace(/\s+/g,' ').trim());
 const DZ=ls.get('uziDz',{}),cle=(t,n)=>nq(t)+'|'+nq(n);
