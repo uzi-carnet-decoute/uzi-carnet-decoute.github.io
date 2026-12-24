@@ -13,10 +13,13 @@ const cleS=(t,n)=>nq(String(t).replace(/\s*\((version longue|(\d{4} )?remaster(e
 U.cleSpotify=cleS;
 const spotify=f=>{if(!f&&app()!=='spotify')return;return spQ=spQ||fetch('data/spotify.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SP=j;rafraichit()}).catch(()=>{spQ=null})};
 /* d : ce que le bouton sait de l'album (t titre, n artiste, u lien Apple, z numéro Deezer) ou de l'artiste (n, u) */
+/* le même album peut porter « - EP » ou « - Single » d'un magasin à l'autre, ou citer ses artistes dans un autre ordre */
+const SUF=/\s*-\s*(ep|single)$/i;
+const idS=(t,n)=>{if(!t||!SP)return;const T=[t,t.replace(SUF,''),SUF.test(t)?'':t+' - EP'].filter(Boolean);for(const a of [n,...U.names(n).slice(1)])for(const x of T){const i=SP[cleS(x,a)];if(i)return i}};
 /* sur téléphone, l'appli Spotify cherche le dernier morceau de l'adresse : rien ne doit suivre la recherche */
 function lien(d,x){
   const q=d.t?mots(d.t,d.n):mots(d.n,'');
-  if(x==='spotify'){const i=d.t&&SP&&SP[cleS(d.t,d.n)];return i?'https://open.spotify.com/album/'+i:'https://open.spotify.com/search/'+q}
+  if(x==='spotify'){const i=idS(d.t,d.n);return i?'https://open.spotify.com/album/'+i:'https://open.spotify.com/search/'+q}
   if(x==='deezer'){const z=d.t&&(d.z||DZ[cle(d.t,d.n)]);return z?'https://www.deezer.com/album/'+z:'https://www.deezer.com/search/'+q}
   return d.u||'https://music.apple.com/fr/search?term='+q;
 }
