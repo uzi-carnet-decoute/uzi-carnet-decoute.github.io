@@ -504,7 +504,13 @@ window.UZI={ls,muets,lienSur,idLien,racine,editions,entier,secondes,esc,nq,nu,ec
 const day=dkey();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dkey()!==day&&!stack.length)location.reload()});
 if(mode!=='visite'&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 /* hors ligne */
-if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname)){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  /* du nouveau est arrivé pendant qu'on affichait la copie : un petit bouton pour le voir, sinon ça se fait tout seul en quittant l'appli */
+  let maj=false;const libre=()=>!stack.length&&!ls.get('uziBulle',null)&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data&&e.data.maj;if(!m||maj||(m==='data'&&mode==='mien'))return;maj=true;
+    const b=document.createElement('button');b.type='button';b.className='maj';b.textContent='Nouveautés prêtes. Afficher';b.onclick=()=>reload('','',null);document.body.appendChild(b);setTimeout(()=>b.classList.add('on'),50);setTimeout(()=>{b.classList.remove('on');setTimeout(()=>b.remove(),400)},9000)});
+  document.addEventListener('visibilitychange',()=>{if(maj&&document.hidden&&libre())reload('','',null)})}
 function off(){let b=document.getElementById('offl');if(!navigator.onLine){if(!b){b=document.createElement('div');b.id='offl';b.textContent='Hors ligne, ton carnet reste là';document.body.appendChild(b)}}else if(b)b.remove()}
 addEventListener('online',off);addEventListener('offline',off);addEventListener('DOMContentLoaded',off);
 })();

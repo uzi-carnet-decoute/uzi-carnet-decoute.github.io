@@ -90,7 +90,7 @@ blockquote{margin:16px 0;font:400 26px/1.22 "Shadows Into Light Two",cursive;ove
 .tab::after{display:none}
 .send .bt{width:58px;height:58px;margin-top:-18px;background:var(--red);box-shadow:0 0 0 5px var(--bg)}.send .bt svg{width:28px;height:28px;margin:0;stroke-width:2.6}
 .send span:last-child{font:700 11.5px/1 var(--sans);letter-spacing:-.01em;text-transform:none;color:var(--ink);margin-top:5px}
-.toast{font-family:var(--sans);border-radius:14px;z-index:300}.toast small{font:500 13px/1.3 var(--sans)}
+.maj{position:fixed;left:50%;bottom:calc(var(--tabh) + 26px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:90;min-height:46px;padding:0 20px;border:0;border-radius:99px;background:#f4f1ea;color:#111;font:700 15px/1.1 var(--sans);white-space:nowrap;box-shadow:0 10px 30px -8px #0009;opacity:0;transition:opacity .25s,transform .25s;cursor:pointer}.maj.on{opacity:1;transform:translate(-50%,0)}.seuil .maj{display:none}.toast{font-family:var(--sans);border-radius:14px;z-index:300}.toast small{font:500 13px/1.3 var(--sans)}
 
 /* fouille */
 .exs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:20px}
