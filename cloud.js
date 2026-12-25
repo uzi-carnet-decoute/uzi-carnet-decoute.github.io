@@ -13,7 +13,7 @@ UZI.start=()=>{
   <p class="none">Gratuit, sans pub${seul?', et sans compte pour essayer':''}.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></div>`,'full welc');
   const q=s=>v.querySelector(s),go=p=>{if(!ls.set('uziAlbums',[])||!ls.set('uziQueue',p)){U.toast('Impossible d\'enregistrer ici','Quitte la navigation privée et réessaie.');return 'Quitte la navigation privée et réessaie.'}
     ls.set('uziName',q('#wN').value.trim());ls.del('qpick');U.setMode('mien');U.hit&&U.hit('carnet-ouvert');U.reload('Bienvenue','Tire ton premier album.','today')};
-  q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
+  q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close();setTimeout(()=>U.bulleAmp&&U.bulleAmp(),700)};
   if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
 };
 if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
@@ -156,7 +156,7 @@ function login(first,gate){
   <p class="none">Ton adresse et ton carnet sont gardés chez Google (Firebase). Seuls toi et la personne qui gère Bakus pouvez y accéder.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></form>`,gate?'full welc':'paper');
   const q=s=>v.querySelector(s),R=q('#cR'),go=q('[type=submit]');
   q('#cS').onclick=()=>{v.close();if(gate&&first==='in')return U.start();login(first==='in'?'new':'in',gate)};
-  const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close()};
+  const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close();setTimeout(()=>U.bulleAmp&&U.bulleAmp(),700)};
   const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:e});R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
   q('form').onsubmit=async e=>{e.preventDefault();const m=q('#cE').value.trim(),p=q('#cP').value,k=go.dataset.k;R.textContent='';
     if(!m||!p){R.textContent=m?SAY.MISSING_PASSWORD:SAY.MISSING_EMAIL;return}if(k==='new'&&p.length<8){R.textContent=SAY.WEAK_PASSWORD;return}if(k==='new'&&!q('#cA').checked){R.textContent='Coche la case sur ton âge pour continuer.';return}

@@ -29,6 +29,15 @@ UZI.guide=(at=0)=>{if(at<0)at=N;
   if(q('#gC'))q('#gC').onclick=()=>{v.close();U.cloud.login('new')};
   os();set(at);if(at)requestAnimationFrame(()=>go(at,'auto'));
 };
-function bulbs(){const n=!ls.get('uziGuide',0);document.querySelectorAll('.bulb').forEach(b=>b.classList.toggle('new',n))}
+/* tant que le guide n'a pas été ouvert, une bulle montre l'ampoule. La croix la range pour de bon ; l'ampoule, elle, continue de briller */
+function bulbs(){const n=!ls.get('uziGuide',0);document.querySelectorAll('.bulb').forEach(b=>b.classList.toggle('new',n));if(!n||ls.get('uziAmp',0))document.querySelectorAll('.ampb').forEach(x=>x.remove())}
+function bulle(){
+  if(ls.get('uziGuide',0)||ls.get('uziAmp',0)||document.querySelector('.ampb')||document.documentElement.classList.contains('seuil'))return;
+  const b=[...document.querySelectorAll('.bulb')].find(x=>x.offsetParent);if(!b)return;const d=document.createElement('div');d.className='ampb';
+  d.innerHTML='<button type="button" class="abt"><b>Nouveau ici ?</b>Touche l\'ampoule pour découvrir tout ce que Bakus sait faire.</button><button type="button" class="abx" aria-label="Fermer la bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  const p=b.parentNode;p.classList.add('avecb');p.appendChild(d);d.style.setProperty('--px',Math.round(b.getBoundingClientRect().left+b.offsetWidth/2-p.getBoundingClientRect().left-d.offsetLeft)+'px');
+  d.querySelector('.abt').onclick=()=>UZI.guide();d.querySelector('.abx').onclick=()=>{ls.set('uziAmp',1);bulbs()}}
 document.querySelectorAll('.bulb').forEach(b=>b.onclick=()=>UZI.guide());bulbs();
+/* une fois l'écran d'ouverture parti ; et juste après « Visiter d'abord » */
+U.data.then(()=>setTimeout(bulle,1500));U.bulleAmp=bulle;
 })();
