@@ -1,11 +1,14 @@
 /* UZI · le fil : toute la toile sur un seul canvas
    - les positions viennent de data/fil.json (calculées une fois) ; un nouvel artiste se place près de ses liens
    - chaque artiste a son polaroid ; à chaque zoom, ceux qui ont la place sont agrandis, les autres restent à leur taille
+   - deux polaroids ne se touchent jamais : la toile est écartée une fois au départ (ecarter), et à chaque zoom un petit
+     polaroid qui serait sous un grand attend qu'on zoome (me.hid)
    - toucher un artiste range ses liens autour de lui, 12 à la fois */
 (()=>{
 const U=UZI,{esc,hash,ls}=U,$=id=>document.getElementById(id);
 const key=n=>n.toLowerCase().replace(/\s+/g,' ').trim(),PAPER='#efeee9',INK='#141313',RED='#b8121d',HAND='"Shadows Into Light Two", cursive';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),still=matchMedia('(prefers-reduced-motion: reduce)');
+const R=1.27;/* hauteur d'un polaroid pour une largeur de 1 */
 let G=null,ART={},VZ=new Map();
 
 /* ---------- le graphe ---------- */
@@ -15,8 +18,8 @@ function build(L,Q,F,pos){
   const link=(l,p)=>{const u=[...new Set(l)];for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const [a,b]=u[i].id<u[j].id?[u[i],u[j]]:[u[j],u[i]],k=a.id+'|'+b.id;if(!E.has(k)){const e={a,b,p:[],ok:false};E.set(k,e);a.es.push(e);b.es.push(e)}const e=E.get(k);e.p.push(p);if(p.al.ok)e.ok=true}};
   for(const al of albums){const m=U.names(al.artist).map(node);m.forEach(n=>{n.main=true;if(!n.albums.includes(al))n.albums.push(al)});if(m.length>1)link(m,{k:'album',t:al.title,al});for(const [t,g] of(F[al.title]||[]))link([...m,...g.map(node)],{k:'son',t,al})}
   const nodes=[...N.values()],edges=[...E.values()];
-  nodes.forEach(n=>{n.deg=n.es.length;n.ok=n.albums.some(a=>a.ok)||n.es.some(e=>e.ok);n.heard=n.albums.some(a=>a.ok);n.pr=n.deg+(n.main?25:0)+(n.heard?30:0)+n.albums.length;n.w=n.main?88+Math.min(5,n.albums.length)*5:58+Math.min(4,n.deg)*3;n.sz=n.main?.9+Math.min(.45,n.deg/90):.76;n.v=0;n.r=((hash(n.id)%9)-4)*.018;const v=VZ.get(n.id);if(v){if(v[1])n.at=v[0];n.md=v[1];n.nul=!v[1]}});
-  nodes.sort((a,b)=>b.pr-a.pr);place(nodes,pos);
+  nodes.forEach(n=>{n.deg=n.es.length;n.ok=n.albums.some(a=>a.ok)||n.es.some(e=>e.ok);n.heard=n.albums.some(a=>a.ok);n.pr=n.deg+(n.main?25:0)+(n.heard?30:0)+n.albums.length;n.w=n.main?88+Math.min(5,n.albums.length)*5:58+Math.min(4,n.deg)*3;n.sz=n.main?.9+Math.min(.45,n.deg/90):.76;n.v=0;n.r=((hash(n.id)%9)-4)*.018;{const q=Math.abs(n.r);n.bx=1+R*q;n.by=R+q+.06};const v=VZ.get(n.id);if(v){if(v[1])n.at=v[0];n.md=v[1];n.nul=!v[1]}});
+  nodes.sort((a,b)=>b.pr-a.pr);place(nodes,pos);ecarter(nodes);
   const b=[1e9,1e9,-1e9,-1e9];nodes.forEach(n=>{b[0]=Math.min(b[0],n.x);b[1]=Math.min(b[1],n.y);b[2]=Math.max(b[2],n.x);b[3]=Math.max(b[3],n.y);n.hx=n.x;n.hy=n.y});
   return{nodes,edges,albums,bb:b};
 }
@@ -31,6 +34,17 @@ function place(nodes,pos){
     if(all){fx-=a.x*.012;fy-=a.y*.006}a.x+=clamp(fx,-40,40)*h;a.y+=clamp(fy,-40,40)*h}}
 }
 
+/* pousse les polaroids qui se touchent, juste ce qu'il faut : les invités bougent plus que les artistes du carnet, la forme de la toile reste */
+function ecarter(nodes){
+  const C=230,A=1.2,t0=performance.now();
+  for(let q=0;q<700;q++){const g=new Map();let mal=0;nodes.forEach((n,i)=>{n.i=i;const k=Math.floor(n.x/C)*1e4+Math.floor(n.y/C);(g.get(k)||g.set(k,[]).get(k)).push(n)});
+    for(const a of nodes){const i=Math.floor(a.x/C),j=Math.floor(a.y/C);
+      for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){const l=g.get((i+u)*1e4+j+v);if(l)for(const b of l){if(b.i<=a.i)continue;
+        const dx=b.x-a.x||.5,dy=b.y-a.y||.5,ox=(a.w*a.bx+b.w*b.bx)/2*A-Math.abs(dx),oy=(a.w*a.by+b.w*b.by)/2*A-Math.abs(dy);if(ox<=3||oy<=3)continue;mal++;
+        const t=a.main===b.main?.5:a.main?.25:.75;if(ox<oy){const m=Math.sign(dx)*ox*.8;a.x-=m*t;b.x+=m*(1-t)}else{const m=Math.sign(dy)*oy*.8;a.y-=m*t;b.y+=m*(1-t)}}}}
+    if(!mal||performance.now()-t0>600)break}
+}
+
 /* ---------- images : une planche de miniatures pour tous, la pochette nette seulement au zoom ---------- */
 const SHEET={im:null,t:64,c:28},IM=new Map(),again=()=>V.forEach(v=>v.fresh());
 {const im=new Image();im.dataset.ko=1;im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{SHEET.im=im;SP.clear();again()})};im.src='covers/fil-2.webp'}
@@ -42,7 +56,7 @@ function sharp(n){let q=IM.get(n);if(q)return q.im;q={im:null};IM.set(n,q);const
   im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{q.im=im;for(const b of BK)SP.delete(n.id+b);again()})};im.onerror=()=>{q.g=(q.g||0)+1;if(n.at==null&&a&&q.g<3)im.src=q.g<2&&im.src!==sien()?sien():U.gen(a)};if(n.md||n.nul)im.src=adr(n.md);else trouve(n).then(m=>{im.src=adr(m)});return null}
 function photo(g,n,x,y,s,big){const im=big||(n.at==null||!SHEET.im)?sharp(n):IM.get(n)?.im;if(im)g.drawImage(im,x,y,s,s);else if(SHEET.im&&n.at!=null){const T=SHEET.t;g.drawImage(SHEET.im,n.at%SHEET.c*T,Math.floor(n.at/SHEET.c)*T,T,T,x,y,s,s)}else{g.fillStyle='#d9d5ca';g.fillRect(x,y,s,s)}}
 /* polaroid : dessiné une fois par taille, puis réutilisé */
-const SP=new Map(),BK=[72,136,260],R=1.27;
+const SP=new Map(),BK=[72,136,260];
 function pola(n,px){const b=px<=80?72:px<=150?136:260,k=n.id+b;let p=SP.get(k);if(p){SP.delete(k);SP.set(k,p);return p}
   if(SP.size>420)SP.delete(SP.keys().next().value);
   const m=b*.16,w=b,h=b*R,cv=document.createElement('canvas');cv.width=Math.ceil(w+2*m);cv.height=Math.ceil(h+2*m);const g=cv.getContext('2d');g.translate(cv.width/2,cv.height/2);g.rotate(n.r);g.imageSmoothingQuality='high';
@@ -58,24 +72,27 @@ document.fonts&&document.fonts.load(`400 20px ${HAND}`,'Aéz').then(()=>{SP.clea
 /* ---------- une vue (l'écran du fil, ou l'aperçu dans Fouille) ---------- */
 const V=[];
 function View(cv,o){
-  let c=cv.getContext('2d',{alpha:false});const bg={cv:document.createElement('canvas'),ok:false};bg.c=bg.cv.getContext('2d',{alpha:false});const me={k:1,x:0,y:0,kf:1,W:0,H:0,mode:'all',sel:null,on:new Set(),dim:0,born:null};let raf=0,need=false,last=0;const LC=new Map();
+  let c=cv.getContext('2d',{alpha:false});const bg={cv:document.createElement('canvas'),ok:false};bg.c=bg.cv.getContext('2d',{alpha:false});const me={k:1,x:0,y:0,kf:1,W:0,H:0,mode:'all',sel:null,on:new Set(),hid:new Set(),dim:0,born:null};let raf=0,need=false,last=0;const LC=new Map();
   me.dirty=()=>{if(!need){need=true;if(!raf)raf=requestAnimationFrame(frame)}};
   me.size=()=>{const r=cv.getBoundingClientRect();if(!r.width)return false;const d=Math.min(2,devicePixelRatio||1);if(me.W!==r.width||me.H!==r.height||me.d!==d){me.W=r.width;me.H=r.height;me.d=d;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);LC.clear();bg.ok=false;me.fitK();me.dirty()}return true};
   me.pad=()=>o.pad?o.pad():[14,14,14,14];
   me.fitK=()=>{const [t,r,b,l]=me.pad(),B=G.bb;me.kf=Math.min((me.W-l-r)/(B[2]-B[0]+130),(me.H-t-b)/(B[3]-B[1]+150))};
   me.box=B=>{const [t,r,b,l]=me.pad(),w=me.W-l-r,h=me.H-t-b,k=Math.min(w/(B[2]-B[0]+130),h/(B[3]-B[1]+150),me.kf*7);return{k,x:l+w/2-(B[0]+B[2])/2*k,y:t+h/2-(B[1]+B[3])/2*k}};
   me.vis=n=>me.mode==='all'||n.ok;
-  /* largeur d'un polaroid à l'écran : sa taille naturelle, ou une taille lisible s'il a la place */
-  const z=()=>me.k/me.kf,wide=(n,on)=>n.fs?n.fs*clamp(me.k/n.fk,.6,2.4):on?Math.max(n.w*me.k,(o.tile||54)*n.sz*Math.pow(z(),.3)):n.w*me.k*clamp(.6+.4*(z()-1)/2.2,.6,1);
+  /* largeur d'un polaroid à l'écran : sa taille naturelle, ou une taille lisible s'il a la place. Plus on zoome, plus il revient à sa taille, pour laisser voir les autres */
+  const z=()=>me.k/me.kf,wide=(n,on)=>n.fs?n.fs*clamp(me.k/n.fk,.6,2.4):on?Math.max(n.w*me.k,Math.min((o.tile||54)*n.sz*Math.pow(z(),.3),n.w*me.k*(1+(z()<2?99:Math.max(0,(4.6-z())/1.6))))):n.w*me.k*clamp(.6+.4*(z()-1)/2.2,.6,1);
   me.fresh=()=>{bg.ok=false;me.dirty()};
   function lod(){
-    const b=Math.round(Math.log(z())/.14),id=me.mode+b;if(id===me.lk)return;me.lk=id;let on=LC.get(id);
-    if(!on){on=new Set();const k=me.kf*Math.exp(b*.14),K=me.k;me.k=k;const C=170,g=new Map(),cap=o.cap||1e9;
-      for(const n of G.nodes){if(on.size>=cap)break;if(!me.vis(n))continue;const w=wide(n,true)+(o.gap||5),h=w*R,x=n.hx*k,y=n.hy*k,i=Math.floor(x/C),j=Math.floor(y/C);let ok=true;
+    const b=Math.round(Math.log(z())/.14),id=me.mode+b;if(id===me.lk)return;me.lk=id;let [on,hid]=LC.get(id)||[];
+    if(!on){on=new Set();hid=new Set();const k=me.kf*Math.exp(b*.14),K=me.k;me.k=k;const C=Math.max(170,165*k),g=new Map(),cap=o.cap||1e9;
+      for(const n of G.nodes){if(on.size>=cap)break;if(!me.vis(n))continue;const W=wide(n,true),w=W*n.bx+(o.gap||10),h=W*n.by+(o.gap||10),x=n.hx*k,y=n.hy*k,i=Math.floor(x/C),j=Math.floor(y/C);let ok=true;
         for(let a=-1;a<=1&&ok;a++)for(let d=-1;d<=1&&ok;d++){const l=g.get((i+a)*1e4+j+d);if(l)for(const q of l)if(Math.abs(q[0]-x)<(q[2]+w)/2&&Math.abs(q[1]-y)<(q[3]+h)/2){ok=false;break}}
         if(ok){on.add(n);const kk=i*1e4+j;(g.get(kk)||g.set(kk,[]).get(kk)).push([x,y,w,h])}}
-      me.k=K;LC.set(id,on)}
-    me.on=on;o.stat&&o.stat(on.size);
+      /* un petit polaroid sous un grand : il attend le zoom suivant */
+      for(const n of G.nodes){if(on.has(n)||!me.vis(n))continue;const W=wide(n),w=W*n.bx-7,h=W*n.by-7,x=n.hx*k,y=n.hy*k,i=Math.floor(x/C),j=Math.floor(y/C);
+        for(let a=-1;a<=1&&!hid.has(n);a++)for(let d=-1;d<=1;d++){const l=g.get((i+a)*1e4+j+d);if(l&&l.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2&&Math.abs(q[1]-y)<(q[3]+h)/2)){hid.add(n);break}}}
+      me.k=K;LC.set(id,[on,hid])}
+    me.on=on;me.hid=hid;o.stat&&o.stat(on.size);
   }
   const pins=()=>{for(const n of G.nodes)n.ph=wide(n,me.sel?me.sel.set.has(n):me.on.has(n))*(R/2-.08)};
   const curve=(e,of=0)=>{const ax=e.a.x*me.k+me.x,ay=e.a.y*me.k+me.y-e.a.ph,bx=e.b.x*me.k+me.x,by=e.b.y*me.k+me.y-e.b.ph;if((ax<-20&&bx<-20)||(ay<-20&&by<-20)||(ax>me.W+20&&bx>me.W+20)||(ay>me.H+20&&by>me.H+20))return;c.moveTo(ax,ay);c.quadraticCurveTo((ax+bx)/2+of*3,(ay+by)/2+Math.min(46,(Math.abs(ax-bx)+Math.abs(ay-by))*.08)+of*5,bx,by)};
@@ -86,7 +103,7 @@ function View(cv,o){
       /* les polaroids à leur taille naturelle */
       c.globalAlpha=u;for(let i=G.nodes.length-1;i>=0;i--){const n=G.nodes[i];if(!me.vis(n)||!alive(n)||me.on.has(n))continue;const w=wide(n),x=n.x*me.k+me.x,y=n.y*me.k+me.y;if(x<-w||y<-w||x>me.W+w||y>me.H+w)continue;
         if(w>34){const p=pola(n,w*me.d);c.drawImage(p.cv,x-w*p.s/2,y-w*p.t/2,w*p.s,w*p.t)}else{const h=w*R,q=Math.max(.6,w*.08);c.fillStyle='#0000001c';c.fillRect(x-w/2+.8,y-h/2+1,w,h);c.fillStyle='#fbfaf6';c.fillRect(x-w/2,y-h/2,w,h);photo(c,n,x-w/2+q,y-h/2+q,w-2*q)}}}
-  const alive=n=>!me.born||me.born.has(n);
+  const alive=n=>(!me.born||me.born.has(n))&&!me.hid.has(n);
   function frame(now){
     raf=0;need=false;let hit=false;if(!me.W)return;const dt=Math.min(60,now-last||16);last=now;let go=false;
     lod();const S=me.sel,D=S?1:0,st=still.matches?1:dt/170;me.dim+=clamp(D-me.dim,-st,st);if(Math.abs(D-me.dim)>.001)go=true;const u=1-me.dim;
@@ -100,7 +117,7 @@ function View(cv,o){
     if(!hit)web(u);
     if(S){pins();c.globalAlpha=me.dim;c.strokeStyle='#d01020';for(const e of S.es){c.lineWidth=Math.min(3.4,1.6+e.p.length*.3);c.beginPath();curve(e);if(e.p.length>1)curve(e,1.4);c.stroke()}}
     /* cartes : de la moins à la plus importante */
-    for(let i=G.nodes.length-1;i>=0;i--){const n=G.nodes[i],w=me===V[0]?n:n.pv||(n.pv={v:0}),inS=S&&S.set.has(n),t=alive(n)&&(S?inS:me.on.has(n)&&me.vis(n))?1:0;
+    for(let i=G.nodes.length-1;i>=0;i--){const n=G.nodes[i],w=me===V[0]?n:n.pv||(n.pv={v:0}),inS=S&&S.set.has(n),t=(S?inS:alive(n)&&me.on.has(n)&&me.vis(n))?1:0;
       if(w.v!==t){w.v=still.matches||o.still?t:w.v+clamp(t-w.v,-dt/150,dt/150);if(w.v!==t)go=true}if(w.v<.02||(S&&n===S.c))continue;card(n,w.v)}
     if(S)card(S.c,1);
     if(go)me.dirty();
@@ -108,7 +125,7 @@ function View(cv,o){
   function card(n,v){
     const w=wide(n,true)*(.72+.28*v),x=n.x*me.k+me.x,y=n.y*me.k+me.y;if(x<-w||y<-w||x>me.W+w||y>me.H+w)return;const p=pola(n,w*me.d);c.globalAlpha=v;c.drawImage(p.cv,x-w*p.s/2,y-w*p.t/2,w*p.s,w*p.t);
   }
-  me.at=(px,py)=>{const S=me.sel,l=S?[S.c,...S.list]:G.nodes;let b=null,bd=1e9;for(const n of l){if(!me.vis(n))continue;const up=S||me.on.has(n),w=Math.max(wide(n,up),20),dx=Math.abs(px-n.x*me.k-me.x),dy=Math.abs(py-n.y*me.k-me.y);if(dx<w/2+4&&dy<w*R/2+5){const d=Math.hypot(dx,dy)-(up?1e3:0);if(d<bd){bd=d;b=n}}}return b};
+  me.at=(px,py)=>{const S=me.sel,l=S?[S.c,...S.list]:G.nodes;let b=null,bd=1e9;for(const n of l){if(!me.vis(n)||(!S&&me.hid.has(n)))continue;const up=S||me.on.has(n),w=Math.max(wide(n,up),20),dx=Math.abs(px-n.x*me.k-me.x),dy=Math.abs(py-n.y*me.k-me.y);if(dx<w/2+4&&dy<w*R/2+5){const d=Math.hypot(dx,dy)-(up?1e3:0);if(d<bd){bd=d;b=n}}}return b};
   me.edgeAt=(px,py)=>{if(!me.sel)return null;for(const e of me.sel.es){const ax=e.a.x*me.k+me.x,ay=e.a.y*me.k+me.y-e.a.ph,bx=e.b.x*me.k+me.x,by=e.b.y*me.k+me.y-e.b.ph,l=(bx-ax)**2+(by-ay)**2||1,t=clamp(((px-ax)*(bx-ax)+(py-ay)*(by-ay))/l,0,1);if(Math.hypot(px-ax-t*(bx-ax),py-ay-t*(by-ay)-4)<13)return e}return null};
   me.reset=()=>{me.lk=null;bg.ok=false;LC.clear();me.dirty()};
   V.push(me);return me;
@@ -130,6 +147,9 @@ function focus(c,list,es){
   requestAnimationFrame(()=>{if(!M.sel||M.sel.c!==c)return;const [t]=M.pad(),h=M.H-t-sheetH()-8,w=M.W-(innerWidth<760?0:400),k=M.kf*3.2,m=list.length,rx=Math.min(w/2-38,300),ry=Math.min(h/2-42,260),mv=[];
     const S=clamp(Math.min(w,h)/(m>8?6:4.8),46,88);c.fs=S*1.4;c.fk=k;mv.push({n:c,a:c.x,b:c.y,c:c.hx,d:c.hy});
     if(m===1)mv[0].c-=rx*.5/k;list.forEach((n,i)=>{if(m===1){n.fs=c.fs;n.fk=k;mv.push({n,a:n.x,b:n.y,c:c.hx+rx*.5/k,d:c.hy});return}const a=-Math.PI/2+(i+.5*(m%2?0:1))/m*Math.PI*2,j=m>8?(i%2?1:.8):.94;n.fs=S*(n.main?1:.9);n.fk=k;mv.push({n,a:n.x,b:n.y,c:c.hx+Math.cos(a)*rx*j/k,d:c.hy+Math.sin(a)*ry*(m>8?(i%2?1:.86):.94)/k})});
+    /* deux voisins de la couronne qui se touchent s'écartent, sans sortir de l'écran */
+    for(let q=0;q<60&&m>1;q++){let mal=0;for(let i=0;i<mv.length;i++)for(let j=i+1;j<mv.length;j++){const A=mv[i],B=mv[j],dx=(B.c-A.c)*k||.5,dy=(B.d-A.d)*k||.5,ox=(A.n.fs*A.n.bx+B.n.fs*B.n.bx)/2+5-Math.abs(dx),oy=(A.n.fs*A.n.by+B.n.fs*B.n.by)/2+5-Math.abs(dy);if(ox<=.5||oy<=.5)continue;mal++;const t=i?.5:0,X=ox<oy?Math.sign(dx)*ox/k:0,Y=ox<oy?0:Math.sign(dy)*oy/k;A.c-=X*t;A.d-=Y*t;B.c+=X*(1-t);B.d+=Y*(1-t)}
+      mv.forEach((e,i)=>{if(i){const gx=(w/2-e.n.fs*e.n.bx/2-3)/k,gy=(h/2-e.n.fs*e.n.by/2)/k;e.c=clamp(e.c,c.hx-gx,c.hx+gx);e.d=clamp(e.d,c.hy-gy,c.hy+gy)}});if(!mal)break}
     old.forEach((_,n)=>{if(!M.sel.set.has(n))mv.push({n,a:n.x,b:n.y,c:n.hx,d:n.hy})});
     fly({k,x:w/2-c.hx*k,y:t+h/2-6-c.hy*k},560,mv)});
 }
