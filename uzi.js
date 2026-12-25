@@ -77,7 +77,7 @@ function tones(px,red){
   else{const a=mean(k1),k2=R.find(k=>gap(k,k1)>=5&&S(W,k)>S(W,k1)*.2&&S(n,k)>N*.02),b=k2==null?null:mean(k2);
     v={h1:a.h,c1:cl(a.c*1.15,.06,.19),L1:.34+.13*aL,h2:b?b.h:(a.h+14)%360,c2:b?cl(b.c*1.25,.09,.2):cl(a.c*1.35,.08,.21),L2:.68,part:cl(n.reduce((p,q)=>p+q,0)/N*2.2,.25,1)}}
   const o={vdom:css(v.L1,v.c1,v.h1,.115),vacc:css(v.L2,v.c2,v.h2,.34),dom:css(.25+.1*aL,Math.min(.11,v.c1*.72)*v.part,v.h1,.085),acc:css(.77,Math.min(.15,v.c2),v.h2),ink:has?css(.5,Math.max(.09,v.c1),v.h1,.17):'#151515'};
-  if(red){o.vdom='#a50c25';o.vacc='#ff5a52'}
+  if(red){o.vdom='#5a0235';o.vacc='#c22a7c'}
   return o;
 }
 const hexL=x=>{const m=/^#([0-9a-f]{6})$/i.exec(x||'');if(!m)return null;const v=parseInt(m[1],16);return lch(v>>16,v>>8&255,v&255)};

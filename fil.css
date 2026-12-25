@@ -19,7 +19,7 @@
 .fbar h3{margin:0;font:900 23px/1 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase;color:#111;flex:none}
 .fsearch{position:relative;flex:1;min-width:0;max-width:340px;margin-left:auto}
 .fsearch input{width:100%;box-sizing:border-box;height:34px;border:1.5px solid #111;border-radius:22px;background:#fbfaf6;padding:0 12px 0 30px;font:400 14px "Courier Prime",monospace;color:#111;outline:none}
-.fsearch input:focus{box-shadow:0 0 0 3px #c1121f33}
+.fsearch input:focus{box-shadow:0 0 0 3px #66023c33}
 .fsearch svg{position:absolute;left:10px;top:10px;width:14px;height:14px}
 .fsug{position:absolute;left:0;right:0;top:40px;background:#fbfaf6;border:1.5px solid #111;border-radius:14px;overflow:hidden;display:none;box-shadow:0 10px 24px #0003}
 .fsug.on{display:block}
@@ -43,13 +43,13 @@
 #fil.sheet .fsheet{transform:none}
 @media(min-width:760px){.fsheet{left:auto;right:16px;bottom:16px;width:380px;max-height:70vh;border:2px solid #111}}
 .fsheet .sx{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:1.5px solid #1114;background:none;font-size:16px;cursor:pointer;color:#111}
-.fsheet .sk{font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#c1121f}
+.fsheet .sk{font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#66023c}
 .fsheet h4{margin:3px 40px 2px 0;font:900 21px/1.02 Archivo,sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:#111}
-.fsheet h4 em{font-style:normal;color:#c1121f;font-weight:400;font-family:"Permanent Marker",cursive;font-size:.8em;margin:0 .18em}
+.fsheet h4 em{font-style:normal;color:#66023c;font-weight:400;font-family:"Permanent Marker",cursive;font-size:.8em;margin:0 .18em}
 .fsheet .ss{font:400 12px "Courier Prime",monospace;color:#111a;margin:0 0 9px}
 .fchips{display:flex;flex-wrap:wrap;gap:7px}
 .fchips button{border:1.5px solid #111;background:none;border-radius:20px;padding:5px 9px;font:700 12px Archivo,sans-serif;color:#111;cursor:pointer}
-.fchips button b{color:#c1121f;margin-left:5px;font-family:"Courier Prime",monospace}
+.fchips button b{color:#66023c;margin-left:5px;font-family:"Courier Prime",monospace}
 .fchips button.main{background:#111;color:#fbfaf6}
 .fchips button.main b{color:#ff5a5a}
 .fpl{list-style:none;margin:0;padding:0}
@@ -61,7 +61,7 @@
 .fpl small{display:block;font:400 12px "Courier Prime",monospace;color:#111a;margin-top:2px}
 .fpl .row{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
 .fpl a{font:800 11px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fbfaf6;background:#111;padding:6px 10px;border-radius:14px;text-decoration:none}
-.fpl .st{font:700 10px "Courier Prime",monospace;letter-spacing:.12em;color:#c1121f;border:1.5px solid #c1121f;padding:2px 5px;transform:rotate(-4deg);display:inline-block}
+.fpl .st{font:700 10px "Courier Prime",monospace;letter-spacing:.12em;color:#66023c;border:1.5px solid #66023c;padding:2px 5px;transform:rotate(-4deg);display:inline-block}
 .fpl .st.p{color:#111a;border-color:#1114}
 .fsec{font:700 11px "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;color:#111a;margin:14px 0 8px}
 
@@ -83,7 +83,7 @@
 @keyframes fpop{0%{transform:rotate(var(--r)) translateY(-26px) scale(1.5);opacity:0}60%{opacity:1}100%{transform:rotate(var(--r))}}
 .fs-e.draw .y{transition:none}
 .fleg.out{opacity:0;pointer-events:none}
-.fam{display:inline-flex;align-items:center;gap:6px;margin:0;background:#c1121f;color:#fff;font:800 11px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:7px 11px;border-radius:20px;text-decoration:none;box-shadow:0 4px 12px #c1121f44}
+.fam{display:inline-flex;align-items:center;gap:6px;margin:0;background:#66023c;color:#fff;font:800 11px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:7px 11px;border-radius:20px;text-decoration:none;box-shadow:0 4px 12px #66023c44}
 .fam svg{width:12px;height:12px}
 .frow{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .fseg{display:flex;border:1.5px solid #111;border-radius:20px;overflow:hidden;background:#fbfaf6}
@@ -91,7 +91,7 @@
 .fseg button[aria-pressed="true"]{background:#111;color:#fbfaf6}
 .frep{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;background:#fbfaf6;border-radius:20px;padding:5px 10px;font:800 11px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#111;cursor:pointer}
 .frep svg{width:12px;height:12px}
-.frep.run{background:#c1121f;border-color:#c1121f;color:#fff}
+.frep.run{background:#66023c;border-color:#66023c;color:#fff}
 .frep.run svg{animation:frs 1s linear infinite}
 @keyframes frs{to{transform:rotate(-360deg)}}
 .fgold{order:3;display:inline-flex;align-items:center;gap:7px;border:1.5px solid #b8860b;background:linear-gradient(135deg,#f7e3a1,#e2b33c 55%,#f5dc8c);color:#4a3405;border-radius:20px;padding:5px 10px;font:800 11px Archivo,sans-serif;letter-spacing:.02em;cursor:pointer;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 10px #d4a01755}

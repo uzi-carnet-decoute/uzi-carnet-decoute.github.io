@@ -1,7 +1,7 @@
 /* Bakus · partager son carnet : une image au format story, avec les préférés, les artistes et les chiffres. Rien n'est mis en ligne, et les avis écrits n'y sont jamais.
    Et, avec un compte, un lien vers une page à part (voir.html) que la personne ouvre et coupe quand elle veut. */
 (()=>{
-const U=UZI,{esc,fr,pd}=U,W=1080,H=1920,M=72,RED='#c8102e',CR='#f6f3ea',NO='#141313';
+const U=UZI,{esc,fr,pd}=U,W=1080,H=1920,M=72,RED='#66023c',CR='#f6f3ea',NO='#141313';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 const F=(s,w='900')=>`${w} ${s}px Archivo, Arial, sans-serif`;
 const charge=s=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;if(/^https?:/.test(s))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ko;i.src=s});
@@ -15,7 +15,7 @@ U.resume=L=>{
   const R=L.filter(a=>a.rating!=null),rec=(p,q)=>String(q.date).localeCompare(String(p.date)),c=new Map();
   L.forEach(a=>U.names(a.artist).forEach(n=>{const k=U.nq(n),e=c.get(k)||[n,0,0];e[1]++;e[2]+=+a.rating||0;c.set(k,e)}));
   return{n:L.length,min:L.reduce((s,a)=>s+minutes(a),0),moy:R.length?R.reduce((s,a)=>s+ +a.rating,0)/R.length:null,note:R.length>0,
-    top:(R.length?[...R].sort((p,q)=>q.rating-p.rating||!!q.fav-!!p.fav||rec(p,q)):[...L].sort(rec)).slice(0,5),art:[...c.values()].sort((p,q)=>q[1]-p[1]||q[2]-p[2]).map(e=>e[0]).slice(0,6)}};
+    top:(R.length?U.rang(R):[...L].sort(rec)).slice(0,5),art:[...c.values()].sort((p,q)=>q[1]-p[1]||q[2]-p[2]).map(e=>e[0]).slice(0,6)}};
 async function dessine(L,per){
   const S=U.resume(L),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),f=document.fonts;
   const [I]=await Promise.all([Promise.all(S.top.map(a=>poch(a,600))),f&&f.load('400 165px Bakus','Bakus').catch(()=>{}),f&&f.load('900 80px Archivo').catch(()=>{}),f&&f.load('700 40px Archivo').catch(()=>{})]);

@@ -13,7 +13,7 @@ let SP=null,spQ=null;
 const cleS=(t,n)=>nq(String(t).replace(/\s*\((version longue|(\d{4} )?remaster(ed)?( \d{4})?)\)$/i,''))+'|'+nq(U.names(n)[0]||n);
 U.cleSpotify=cleS;
 const spotify=f=>{if(!f&&app()!=='spotify')return;return spQ=spQ||fetch('data/spotify.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SP=j;rafraichit()}).catch(()=>{spQ=null})};
-/* YouTube Music : pas de recherche ouverte non plus. Les liens d'albums et d'artistes viennent de MusicBrainz, une base musicale libre (data/youtube.json) */
+/* YouTube Music : pas de recherche ouverte non plus. Les liens d'albums et d'artistes viennent de la copie publique de MusicBrainz (données libres), vérifiés auprès de YouTube le 25 décembre 2026 (data/youtube.json). Album absent : on ouvre la recherche */
 let YT=null,ytQ=null;
 const youtube=f=>{if(!f&&app()!=='youtube')return;return ytQ=ytQ||fetch('data/youtube.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{YT=j;rafraichit()}).catch(()=>{ytQ=null})};
 /* d : ce que le bouton sait de l'album (t titre, n artiste, u lien Apple, z numéro Deezer) ou de l'artiste (n, u) */

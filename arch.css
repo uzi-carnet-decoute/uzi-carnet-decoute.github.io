@@ -21,7 +21,7 @@
 .ahint{margin:8px 0 0;font:400 11px "Courier Prime",monospace;color:var(--mute);text-align:center}
 .sp.nl{transform:translateX(-5px) rotate(-1.5deg)}.sp.nr{transform:translateX(5px) rotate(1.5deg)}
 .acur{display:flex;flex-direction:column;align-items:center;margin-top:10px}
-.acur::before{content:"";width:2px;height:10px;background:#c1121f;margin-bottom:5px}
+.acur::before{content:"";width:2px;height:10px;background:var(--vif);margin-bottom:5px}
 .acur button{border:0;background:none;cursor:pointer;font:700 12px "Courier Prime",monospace;color:var(--ink);padding:4px 10px;min-height:44px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1.5px solid currentColor}
 .acur button.inpile{color:var(--mute);border-bottom-style:dashed;cursor:default}
 .acur button b{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.03em}
@@ -33,7 +33,7 @@
 .af .cv img{width:100%;height:100%;object-fit:cover;display:block}
 .af.on .cv{animation:afcv .6s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes afcv{0%{transform:translateY(-70px) rotate(-18deg) scale(.4);opacity:0}100%{transform:rotate(-3deg)}}
-.af .k{font:700 10px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#c1121f}
+.af .k{font:700 10px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#66023c}
 .af h4{margin:3px 34px 0 0;font:900 22px/1.02 Archivo,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
 .af .tt{font:400 18px/1.15 "Shadows Into Light Two",cursive;margin-top:2px}
 .af dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:7px 10px;margin:12px 0 0;font:400 12px/1.3 "Courier Prime",monospace;align-items:baseline}

@@ -123,9 +123,7 @@ function recap(){
   <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
   <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
   $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>UZI.names(a.artist))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
-  const ink=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return '#fff';const n=parseInt(m[1],16),l=(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255;return l>.6?'#111':'#fff'};
-  const rk=[...R].sort((p,q)=>q.rating-p.rating);
-  $('rB').innerHTML=rk.length?`<div class="rk${rk.length>10?' sl':''}">${rk.map((a,k)=>{const c=a.accent||'#555';return `<button data-i="${A.indexOf(a)}" style="background:${esc(c)};--ri:${ink(c)}" aria-label="Ouvrir ${esc(a.title)}"><span class="rn">${k+1}</span><img src="${esc(UZI.thumb(a.cover,150))}" alt=""><span class="rm"><span class="rt">${esc(a.title)}</span><span class="ra">${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span></span><span class="rsc">${esc(String(a.rating).replace('.',','))}</span></button>`}).join('')}</div>${rk.length>10?`<p class="rkh">${rk.length} albums notés · fais défiler</p>`:''}`:'<p class="none">Donne une note à tes albums pour voir ton classement ici.</p>';
+  UZI.classe&&UZI.classe(A);
 }
 
 function grid(){

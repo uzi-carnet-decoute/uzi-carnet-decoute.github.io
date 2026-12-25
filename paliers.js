@@ -4,7 +4,7 @@
 const U=UZI,$=id=>document.getElementById(id);
 const P=[
  {n:3,id:'wall',t:'Le mur.',p:'Tes pochettes, collées sur un mur. Plus ta note est haute, plus la pochette est grande.',v(){ICEtab('carnet');setTimeout(()=>$('wall').scrollIntoView({behavior:'smooth'}),700)}},
- {n:5,id:'recap',t:'Le relevé.',p:'Ton ticket de caisse, ton affiche de festival et ton classement, rien qu\'avec tes albums.',v(){ICEtab('recap');setTimeout(()=>$('recap').scrollIntoView({behavior:'smooth'}),350)}},
+ {n:5,id:'recap',t:'Le relevé.',p:'Ton ticket de caisse, ton affiche de festival et ton classement en duels, rien qu\'avec tes albums.',v(){ICEtab('recap');setTimeout(()=>$('recap').scrollIntoView({behavior:'smooth'}),350)}},
  {n:10,id:'exFil',t:'Le fil.',p:'Qui a fait un son avec qui ? Tous tes artistes, reliés les uns aux autres.',v(){ICEtab('fil')}}];
 const reste=n=>`${n} album${n>1?'s':''}`;
 /* la phrase de l'accueil */
@@ -13,7 +13,7 @@ U.surprise=n=>{if(U.mode!=='mien')return'';const s=P.find(x=>x.n>n);return!s?'':
 U.palier=n=>{if(U.mode==='mien'&&P.some(x=>x.n===n))try{sessionStorage.setItem('uziPal',n)}catch(e){}};
 U.data.then(({L})=>{
   if(U.mode!=='mien')return;const n=L.length;
-  P.forEach(x=>{if(n>=x.n)return;const e=$(x.id),d=document.createElement('div');e.classList.add('ferme');d.className='wrap verrou';
+  P.forEach(x=>{if(n>=x.n)return;const e=$(x.id),d=document.createElement('div');e.classList.add('ferme');if(x.id==='recap')$('clst').classList.add('ferme');d.className='wrap verrou';
     d.innerHTML=`<b>Nouvelle fonctionnalité à ${x.n} albums</b><span>${n?`Encore ${reste(x.n-n)} à noter.`:'Note ton premier album pour commencer.'}</span>`;e.before(d)});
   let q=0;try{q=+sessionStorage.getItem('uziPal')||0;sessionStorage.removeItem('uziPal')}catch(e){}
   const x=P.find(x=>x.n===q&&n>=x.n);if(!x)return;
