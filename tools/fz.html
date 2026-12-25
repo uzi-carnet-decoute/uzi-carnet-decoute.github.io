@@ -1,5 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><pre id="a" style="white-space:pre-wrap"></pre><script>localStorage.clear();localStorage.setItem('uziMode','"origine"');localStorage.setItem('uziApp','"apple"')</script>
-<div hidden><div id="home"></div></div><script src="uzi.js?2"></script><script>
+<div hidden><div id="home"></div></div><script src="uzi.js?4"></script><script>
 const o=x=>document.getElementById('a').textContent+=x+'\n';
-(async()=>{for(const q of ['search?media=music&entity=album&country=fr&limit=15&term=Gazo%20CODE%20NOIR','search?media=music&entity=album&country=fr&limit=15&term=Gazo%20MJ%20Des%20flingues','search?media=music&entity=album&country=fr&limit=15&term=Freeze%20Corleone%20CODE%20NOIR','search?media=music&entity=song&country=fr&limit=15&term=Gazo%20CODE%20NOIR','lookup?country=fr&id=6832519088','lookup?country=fr&entity=album&limit=200&id=1281039362','lookup?country=fr&entity=album&limit=200&id=1039356043']){const d=await UZI.jsonp('https://itunes.apple.com/'+q).catch(e=>({results:[{e:'ERR'}]}));o('# '+q+' '+d.results.length);d.results.filter(r=>/code noir/i.test(r.collectionName)||r.e||d.results.length<16).forEach(r=>o('  '+[r.collectionId,r.artistName,r.collectionName,r.trackName,r.trackCount,r.releaseDate,r.artworkUrl100].join(' | ')))}
-o(JSON.stringify((await UZI.disco('Freeze Corleone')).slice(0,2)));o('FINI')})()</script>
+(async()=>{const [Q,L,A]=await Promise.all(['queue','albums','artists'].map(f=>fetch('../data/'+f+'.json').then(r=>r.json())));const all=[...L,...Q];
+for(const n of ['Freeze Corleone','Gazo','JeanJass','Dosseh','Hamza']){let t=Date.now(),D=await UZI.disco(n);o('# '+n+' '+(Date.now()-t)+' ms : '+D.map(a=>a.title+' {'+a.artist+'}').join(' ; '));t=Date.now();const mine=all.filter(a=>UZI.names(a.artist).some(x=>UZI.nq(x)===UZI.nq(n)));D=await UZI.missing(n,mine,{sons:[],all,id:A[n]});o('  => '+(Date.now()-t)+' ms '+JSON.stringify(D.slice(0,3))+D.length)}
+o('FINI')})()</script>

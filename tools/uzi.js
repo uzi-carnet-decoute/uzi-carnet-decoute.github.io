@@ -202,7 +202,10 @@ const twin=(a,b)=>num(nq(etq(a.title)))===num(nq(etq(b.title)))&&names(a.artist)
 /* tout : garder aussi les éditions qui portent le même titre */
 /* Deezer range chez un artiste tous les albums où on l'entend, même sur un seul son. C'est Apple qui dit à qui l'album est crédité.
    Rend { artist, apple } si c'est aussi son album, 0 s'il n'y est qu'invité, null si on ne sait pas */
-async function credit(titre,de,k){
+async function credit(titre,de,k,upc){
+  /* le code-barres d'abord : un album sorti cette nuit n'est pas encore dans la recherche d'Apple */
+  const u=String(upc||'').replace(/^0+/,'');if(u){const d=await within(itunes(`lookup?country=fr&upc=${u}`),7000).catch(()=>null),r=((d&&d.results)||[]).find(r=>r.collectionId&&nq(etq(r.collectionName))===nq(etq(titre)));
+    if(r)return names(r.artistName).some(n=>nq(n)===k)?{artist:r.artistName,apple:String(r.collectionViewUrl||'').split('?')[0]}:0}
   const d=await within(itunes(`search?media=music&entity=album&country=fr&limit=15&term=${encodeURIComponent(de+' '+titre)}`),7000).catch(()=>null);if(!d)return null;
   const t=nq(etq(titre)),l=(d.results||[]).map(r=>({r,n:names(r.artistName).map(nq)})).filter(x=>nq(etq(x.r.collectionName))===t&&(x.n.includes(k)||x.n.includes(nq(de)))),m=l.find(x=>x.n.includes(k));
   return m?{artist:m.r.artistName,apple:String(m.r.collectionViewUrl||'').split('?')[0]}:l.length?0:null}
@@ -213,7 +216,7 @@ async function signe(r,x,kn,lo){
     const de=M.get(a.dz)||await inside(a.dz,lo).then(i=>i.dn).catch(()=>x.name)||x.name;
     if(nq(de)===k||names(de).some(n=>nq(n)===k)){a.artist=de;return a}
     if(ok.has(core(a.title))||kn.has(core(a.title)))return a;
-    if(++q>10)return null;const c=await credit(a.title,de,k);return c?Object.assign(a,c,{co:1}):null}));
+    if(++q>10)return null;const c=await credit(a.title,de,k,await inside(a.dz,lo).then(i=>i.upc).catch(()=>''));return c?Object.assign(a,c,{co:1}):null}));
   return R.filter(Boolean)}
 async function disco(name,found=[],known=[],tout=false,lo=false){
   let vu=false;
@@ -236,7 +239,7 @@ const pomp=()=>{if(occ)return;const r=F1.shift()||F2.shift();if(!r)return;occ=tr
 const calm=lo=>new Promise(r=>{(lo?F2:F1).push(r);pomp()});
 const dz=(p,n=0,lo=false)=>calm(lo).then(()=>jsonp(DZ+p)).then(d=>{if(d.error){if(d.error.code===4&&n<3)return new Promise(r=>setTimeout(r,2500)).then(()=>dz(p,n+1,lo));throw new Error('deezer')}return d});
 const Tk=new Map();
-function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round(secondes(d,t)/60),lb:d.label||'',...(d.available===false?{ko:1}:{}),de:nq((d.artist||{}).name),dn:(d.artist||{}).name||'',ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
+function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round(secondes(d,t)/60),lb:d.label||'',...(d.available===false?{ko:1}:{}),de:nq((d.artist||{}).name),dn:(d.artist||{}).name||'',upc:d.upc||'',ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
 const WEEK=6048e5,DK='uziDisco10',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziDisco8');ls.del('uziDisco9');ls.del('uziTitres');
@@ -349,7 +352,7 @@ async function missing(name,mine,o={}){
     /* un album en commun porte les deux noms */
     {let q=0;const deux=s=>names(s).length>1&&names(s).some(n=>nq(n)===k);
       await Promise.all(C.map(async x=>{if(x.a.co)return;const m=P&&P.l.find(r=>r.t===nq(x.a.title)&&Math.abs(r.y-x.a.year)<2);if(m){if(deux(m.a))x.a.artist=m.a;return}
-        if(x.i.de!==k||x.i.by.length<2||x.i.by.length>3||has.has(x.c)||++q>6)return;const c=await credit(x.a.title,x.i.dn,k);if(c&&deux(c.artist))Object.assign(x.a,c,{co:1})}))}
+        if(x.i.de!==k||x.i.by.length<2||x.i.by.length>3||has.has(x.c)||++q>6)return;const c=await credit(x.a.title,x.i.dn,k,x.i.upc);if(c&&deux(c.artist))Object.assign(x.a,c,{co:1})}))}
     const T=C;C=trier(C,P,k,has);T.forEach(x=>{if(x.dt){no(x,'pas sûr que ce soit lui');D0.push(x)}});{const Z=C;C=editions(Z,P,mine,no);
       /* un lien dont plus rien ne s'écoute ne compte pas : on refait le choix sans lui */
       const M=await muets(Z.map(x=>idLien(x.a.apple))).catch(()=>new Set());
