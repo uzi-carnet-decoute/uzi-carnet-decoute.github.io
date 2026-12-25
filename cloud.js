@@ -17,7 +17,7 @@ UZI.start=()=>{
   if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
 };
 if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
-const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet'],KEYS=[...LISTS,...ONE];
+const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet','uziQuiz'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 let me=ls.get('uziCloud',null),state=me?(me.off?'off':'wait'):'none',busy=null,again=false,timer,t0=Date.now(),last=0;
