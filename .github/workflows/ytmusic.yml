@@ -1,0 +1,31 @@
+name: Liens YouTube Music
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/ytmusic.py']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq lbzip2 >/dev/null && df -h / | tail -1
+      - run: python3 .github/scripts/ytmusic.py
+        env:
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+
+      - name: Garder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -f tools/moisson.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm Moisson
+          git pull -q --rebase && git push -q
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || true
