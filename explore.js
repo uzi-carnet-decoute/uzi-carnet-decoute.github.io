@@ -1,4 +1,4 @@
-/* UZI · explorer : hors zone, époques, artistes, albums ; fiche album et page artiste */
+/* UZI · explorer : artistes, albums ; fiche album et page artiste */
 (()=>{
 const U=UZI,{esc,img,nq}=U,$=id=>document.getElementById(id);
 let L=[],Q=[],F={},ART={},all=[],arts=[];
@@ -27,7 +27,7 @@ const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splic
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){
   index();prevoir(1500);U.etagere&&U.etagere();U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
-  if(!built)return;const y=scrollY,n=shown;U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
+  if(!built)return;const y=scrollY,n=shown;U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
 }
 
 U.soft=soft;
@@ -196,25 +196,13 @@ function draw(more){
   if(more)$('exL').insertAdjacentHTML('beforeend',h);else $('exL').innerHTML=h||miss();
   $('exP').hidden=shown>=r.length;
 }
-/* hors zone : un album par semaine, loin de ce que tu écoutes d'habitude */
-function zone(){
-  const S=$('exZ');if(!Q.length){S.hidden=true;return}
-  const seen=new Set(L.flatMap(a=>U.names(a.artist).map(nq))),ds=L.map(dOf).filter(Boolean).sort((a,b)=>a-b),med=ds.length>4?ds[ds.length>>1]:null;
-  const t=new Date(),w=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5+3)/7),cnt={};Q.forEach(a=>{const k=nq(a.artist);cnt[k]=(cnt[k]||0)+1});const P=Q.filter(a=>!U.libre||U.libre(a.artist));
-  let c=med?P.filter(a=>dOf(a)&&Math.abs(dOf(a)-med)>=20&&!seen.has(nq(a.artist))):[],why=a=>`Sorti en ${a.year}. Tes écoutes, elles, sont surtout des années ${med}.`;
-  if(!c.length){c=P.filter(a=>!seen.has(nq(a.artist))&&cnt[nq(a.artist)]===1);why=()=>'Un artiste que tu n\'as encore jamais écouté ici.'}
-  if(!c.length){S.hidden=true;return}
-  const one=[...new Map(c.map(a=>[nq(a.artist),a])).keys()].sort((a,b)=>U.hash(w+a)-U.hash(w+b)),pickA=one[0],of=c.filter(a=>nq(a.artist)===pickA),a=of[U.hash('z'+w)%of.length];
-  S.innerHTML=`<button class="zc" aria-label="Voir ${esc(a.title)}">${img(a,600)}</button><div><h2>Hors zone</h2><p><b>${esc(a.title)}</b><br>${esc(a.artist)}</p><p>${why(a)}</p><button class="b1">Voir l'album</button></div>`;
-  U.palette(a).then(p=>{S.style.setProperty('--h1',p.dom);S.style.setProperty('--h2',p.acc)});S.querySelectorAll('button').forEach(b=>b.onclick=()=>U.album(a));
-}
 function door(){
   const S=$('exFil');if(S.classList.contains('ferme'))return;if(!all.some(a=>(F[a.title]||[]).length||U.names(a.artist).length>1)){S.hidden=true;return}
   S.innerHTML='<span class="fdt"><b>Le fil.</b><small id="fdN">Qui a fait un son avec qui ?</small></span><canvas id="fdC" aria-hidden="true"></canvas><span class="b1">Dérouler le fil</span>';S.onclick=()=>ICEtab('fil');
   U.load('fil.js').then(()=>ICEfil.preview($('fdC'))).then(r=>{if(r)$('fdN').textContent=`${r.n} artistes, ${r.e} connexions. Qui a fait un son avec qui ?`}).catch(()=>{});
 }
 function build(){
-  if(built)return;built=true;zone();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
+  if(built)return;built=true;U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
   door();
   $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exFill').onclick=()=>U.fill();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
   $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;draw()};
@@ -228,5 +216,5 @@ const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index();setTimeout(()=>U.f
 /* où on en est dans la liste, pour y revenir après un rechargement */
 UZI.exState=s=>{if(!s)return{view,dec,sort,q:$('exQ').value,shown};view=s.view;dec=s.dec;sort=s.sort;$('exQ').value=s.q||'';back0=s.shown||0};
 let back0=0;
-UZI.onTab=t=>{if(t==='explore')ready.then(()=>{if(built&&$('exT').dataset.j!==U.dkey()){U.trajet&&U.trajet();U.quiz&&U.quiz()}build()})};
+UZI.onTab=t=>{if(t==='explore')ready.then(()=>{if(built&&$('exT').dataset.j!==U.dkey()){U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz()}build()})};
 })();
