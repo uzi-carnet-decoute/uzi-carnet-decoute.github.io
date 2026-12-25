@@ -99,16 +99,6 @@ UZI.recal=()=>{if($('cal').innerHTML)cal()};
 /* ---------- récap ---------- */
 const streaks=L=>UZI.record(L.flatMap(UZI.jours));
 function barsHTML(m,lab){const e=Object.entries(m).sort((p,q)=>q[1]-p[1]).slice(0,5);if(!e.length)return '<p class="none">Rien encore.</p>';const mx=e[0][1];return e.map(([k,v])=>`<div class="bar"><em>${esc(lab?lab(k):k)}</em><span><i style="width:${v/mx*100}%"></i></span><b>${v}</b></div>`).join('')}
-function lineup(L){
-  const c={};L.forEach(a=>UZI.names(a.artist).flatMap(n=>n.split(/\s+x\s+/i)).forEach(n=>{n=n.trim();if(n)c[n]=(c[n]||0)+1}));
-  L.forEach(a=>(a.tracklist||[]).forEach(t=>{const m=t.match(/feat\.?\s*([^)]+)\)/i);if(m)UZI.names(m[1]).forEach(n=>{n=n.trim();if(n&&!(n in c))c[n]=0})}));
-  const e=Object.entries(c).sort((p,q)=>q[1]-p[1]||p[0].localeCompare(q[0]));
-  if(!e.length)return '<p class="none">Personne à l\'affiche pour l\'instant.</p>';
-  const main=e.filter(x=>x[1]>0),guests=e.filter(x=>x[1]===0).slice(0,18);
-  const top=main[0][1],t1=main.filter(x=>x[1]===top),t2=main.filter(x=>x[1]<top);
-  const j=(arr,cl)=>arr.length?`<span class="r ${cl}">${arr.map(([n,v])=>`<span>${esc(n)}${v>1?`<sup>×${v}</sup>`:''}</span>`).join('<span class="dot">•</span>')}</span>`:'';
-  return j(t1,'r1')+j(t2,'r2')+(guests.length?`<span class="rule"></span>${j(guests,'r3')}`:'');
-}
 function recap(){
   const now=new Date(),L=A.filter(a=>{const d=pd(a.date);return per==='a'||(d.getFullYear()===now.getFullYear()&&(per==='y'||d.getMonth()===now.getMonth()))});
   const min=L.reduce((s,a)=>s+(a.minutes||Math.round(secs(a.duration)/60)||0),0),R=L.filter(a=>a.rating!=null);
@@ -122,7 +112,7 @@ function recap(){
   ${ln('Albums écoutés',L.length)}${ln('Temps d\'écoute',tm)}${ln('Artistes',new Set(L.flatMap(a=>UZI.names(a.artist))).size)}${ln('Note moyenne',avg)}${ln('Meilleure série',streaks(L)+' j')}<hr>
   <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
   <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
-  $('rA').innerHTML=lineup(L);$('pP').textContent={m:'Ce mois',y:'Cette année',a:'Depuis le début'}[per];{const h=new Set(L.flatMap(a=>UZI.names(a.artist))).size;$('pC').textContent=`${L.length} album${L.length>1?'s':''} · ${h} tête${h>1?'s':''} d'affiche`;}
+  UZI.lineup&&UZI.lineup(A,per);
   UZI.classe&&UZI.classe(A);
 }
 
