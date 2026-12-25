@@ -9,15 +9,27 @@ const C=[['a','Artiste',1],['t','Nom de l\'album',2],['y','Année',2],['s','Un s
 const plur=(n,s)=>`${n} ${s}${n>1?'s':''}`,niv=p=>{let i=0;NIV.forEach((x,k)=>{if(p>=x[1])i=k});return i};
 const cle=a=>nq(a.title)+'|'+nq(a.artist),etat=()=>{const s=ls.get(K,null);return s&&typeof s==='object'?{p:0,s:{},...s}:{p:0,s:{}}};
 let D=null;const TT=new Map();
-/* ---------- comparer sans chipoter : accents, majuscules, petites fautes ---------- */
-const ecart=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
-const chif=s=>(s.match(/\d+/g)||[]).join();
-const colle=s=>nq(s).replace(/ /g,''),pareil=(x,y)=>{const a=colle(x),b=colle(y);if(!a||!b)return false;if(a===b)return true;if(chif(a)!==chif(b))return false;const n=Math.min(a.length,b.length);return ecart(a,b)<=(n>=9?2:n>=5?1:0)};
-const nu=s=>String(s).replace(/\s*[([][^)\]]*[)\]]/g,' ').trim(),sansVol=s=>nu(s).replace(/[\s,:.-]*\b(vol(ume)?|tome|part|pt)\b\.?\s*\w+\s*$/i,'').trim();
-const bonTitre=(x,t)=>[t,nu(t),sansVol(t),nu(t).split(/\s*[:,]\s*/)[0]].some((v,i)=>v&&(i<3||nq(v).length>4)&&pareil(x,v)&&(i<2||!chif(nq(x))||chif(nq(x))===chif(nq(v))));
-const bonArtiste=(x,a)=>pareil(x,a)||names(a).some(n=>pareil(x,n)||names(x).some(y=>pareil(y,n)));
-const leSon=(x,T)=>T.find(t=>pareil(x,t)||pareil(x,nu(t))||pareil(nu(x),nu(t)));
+/* ---------- comparer sans chipoter ----------
+   ne comptent pas : majuscules, accents, espaces, ponctuation, « & » ou « et », $ pour s, œ pour oe, l'article du début, ce qui est entre parenthèses, « feat. »
+   fautes de frappe admises (une lettre en trop, en moins, changée, ou deux lettres inversées) : aucune jusqu'à 3 lettres, 1 de 4 à 7, 2 de 8 à 13, 3 au-delà. Les chiffres, eux, doivent être justes */
+const ecart=(a,b)=>{if(Math.abs(a.length-b.length)>3)return 9;const d=[[...Array(b.length+1).keys()]];for(let i=1;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++){let v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v}}return d[a.length][b.length]};
+const ROM={ii:2,iii:3,iv:4,vi:6,vii:7,viii:8},propre=s=>nq(String(s||'').replace(/\$/g,'s').replace(/œ/gi,'oe').replace(/æ/gi,'ae').replace(/[&+]/g,' et ')).split(' ').map(m=>ROM[m]||m).join(' ');
+const chif=s=>(propre(s).match(/\d+/g)||[]).map(Number).join(),sansArt=s=>s.replace(/^(le|la|les|l|un|une|des|the|a) (?=\S)/,'');
+const proche=(a,b)=>{if(!a||!b)return false;if(a===b)return true;const n=Math.max(a.length,b.length),t=n<4?0:n<8?1:n<14?2:3;return (n>4||a[0]===b[0])&&ecart(a,b)<=t};
+const pareil=(x,y)=>{const a=propre(x),b=propre(y);if(!a||!b||chif(x)!==chif(y))return false;const c=t=>t.replace(/ /g,'');return proche(c(a),c(b))||proche(c(sansArt(a)),c(sansArt(b)))};
+const nu=s=>String(s).replace(/\s*[([][^)\]]*[)\]]/g,' ').replace(/\s(feat|ft)\b\.?\s.*$/i,'').trim()||String(s),sansVol=s=>nu(s).replace(/[\s,:.-]*\b(vol(ume)?|tome|part|pt)\b\.?\s*\w+\s*$/i,'').trim();
+/* un album en plusieurs morceaux (« Titre : sous-titre ») : l'un des deux suffit. « Vol. 2 » peut manquer, mais pas être faux */
+const bonTitre=(x,t)=>[t,nu(t),sansVol(t),...nu(t).split(/\s*:\s*|\s+-\s+/).filter(p=>propre(p).replace(/\W/g,'').length>4)].some(v=>v&&pareil(x,v));
+const bonArtiste=(x,a)=>pareil(x,a)||names(a).some(n=>pareil(x,n)||x.split(/\s+et\s+|\s*[&,+/]\s*/i).some(y=>y&&pareil(y,n)));
+const leSon=(x,T)=>T.find(t=>pareil(x,t))||T.find(t=>pareil(nu(x),nu(t)))||null;
+/* le point est donné, mais la bonne écriture est rappelée */
+const ecrit=(x,v)=>propre(x).replace(/ /g,'')===propre(v).replace(/ /g,'')?'':`, tu as écrit « ${x.trim()} »`;
 U.quizTest={pareil,bonTitre,bonArtiste,leSon};
+const bonTitreNet=(x,t)=>[t,nu(t),sansVol(t),...nu(t).split(/\s*:\s*|\s+-\s+/)].some(v=>v&&!ecrit(x,v));
+/* « Damso » n'est pas une faute de frappe de « Jamso » : si c'est le nom exact d'un autre du carnet, c'est une autre réponse */
+const net=s=>propre(s).replace(/ /g,''),autre=(x,bons,tous)=>{const k=net(x);return !bons.some(b=>net(b)===k)&&tous.some(t=>net(t)===k)};
+const juste=(k,x,a)=>{const l=D?[...D.L,...(D.Q||[])]:[];return k==='a'?bonArtiste(x,a.artist)&&!autre(x,[a.artist,...names(a.artist)],l.flatMap(b=>names(b.artist))):bonTitre(x,a.title)&&!autre(x,[a.title,nu(a.title),sansVol(a.title)],l.map(b=>b.title))};
+U.quizTest.juste=(k,x,a,d)=>{D=D||d;return juste(k,x,a)};
 /* ---------- les trois du jour ---------- */
 function choisis(L,s,j){
   const jour=d=>Math.round(U.pd(d)/864e5),auj=jour(j);
@@ -43,12 +55,12 @@ async function pixels(cv,a,n){const g=cv.getContext('2d');cv.dataset.k=cle(a)+n;
   s=pas(im,n*8,(w-m)/2,(h-m)/2,m);s=pas(s,n*4);s=pas(s,n*2);s=pas(s,n);g.imageSmoothingEnabled=false;g.drawImage(s,0,0,cv.width,cv.height)}
 /* ---------- corriger ---------- */
 function corrige(q,a,T,f){const r=q.r,o={a:0,t:0,y:0,s:0};
-  if(r.a&&bonArtiste(r.a,a.artist))o.a=1;if(r.t&&bonTitre(r.t,a.title))o.t=2;
+  if(r.a&&juste('a',r.a,a))o.a=1;if(r.t&&juste('t',r.t,a))o.t=2;
   const y=parseInt(r.y,10),vy=+a.year;if(y&&vy){const e=Math.abs((y<100?(y>40?1900:2000)+y:y)-vy);o.y=e?e===1?1:0:2}
-  const son=r.s&&T?leSon(r.s,T):null;if(son)o.s=3;
+  const son=r.s&&T?leSon(r.s,T):null;if(son)o.s=3;const e={a:o.a&&!names(a.artist).some(n=>names(r.a).some(y=>!ecrit(y,n)))?ecrit(r.a,a.artist):'',t:o.t&&!bonTitreNet(r.t,a.title)?ecrit(r.t,a.title):'',s:son?nu(son)+ecrit(nu(r.s),nu(son)):''};
   /* pas de titres connus : la case ne compte pas ; pareil pour une année inconnue */
   const max=MAX-(T&&T.length?0:3)-(vy?0:2),brut=o.a+o.t+o.y+o.s,div=f?f>1?4:2:1;
-  return{o,brut,max,div,pts:Math.ceil(Math.max(0,brut-q.h)/div)}}
+  return{o,e,brut,max,div,pts:Math.ceil(Math.max(0,brut-q.h)/div)}}
 /* ---------- la fenêtre ---------- */
 const pastille=s=>`<span class="qp">${NIV[niv(s.p)][0]}, ${plur(s.p,'pt')}</span>`;
 function joue(){
@@ -82,7 +94,7 @@ function joue(){
   function res(){const G=s.g,tot=G.reduce((t,r)=>t+r.pts,0),n=niv(s.p),mo=n>niv(s.av||0),sv=NIV[n+1],bas=NIV[n][1];v.classList.add('fin');
     const lig=(ok,mi,t,x)=>`<li class="${ok?mi?'mi':'ok':'no'}" aria-label="${t} : ${esc(x)}, ${ok?mi?'presque':'juste':'pas trouvé'}"><span>${t}</span> ${esc(x)}</li>`;
     B.innerHTML=`${X}<div class="qh"><h2>${plur(tot,'point')}.</h2></div><p class="qa0">Sur ${G.reduce((t,r)=>t+Math.ceil(r.max/r.div),0)} possibles aujourd'hui.</p>
-    <div class="qr">${G.map((r,k)=>{const a=A[k],x=s.q[k].r;return`<button type="button" data-al="${k}" aria-label="Voir ${esc(a.title)}">${U.img(a,300)}<b class="qs">+${r.pts}</b></button><div><b>${esc(a.title)}</b><ul>${lig(r.o.a,0,'Artiste',a.artist)}${lig(r.o.t,0,'Album',a.title)}${a.year?lig(r.o.y,r.o.y===1,'Année',r.o.y===1?`${a.year}, à un an près`:a.year):''}${r.max===MAX||r.o.s||r.ex?lig(r.o.s,0,'Son',r.o.s?x.s:r.ex?'par exemple '+r.ex:''):''}</ul>${s.q[k].h||r.div>1?`<small>${[s.q[k].h?plur(s.q[k].h,'indice')+` : -${s.q[k].h}`:'',r.div>1?`déjà réussi, points divisés par ${r.div}`:''].filter(Boolean).join(', ')}</small>`:''}</div>`}).join('')}</div>
+    <div class="qr">${G.map((r,k)=>{const a=A[k],x=s.q[k].r;return`<button type="button" data-al="${k}" aria-label="Voir ${esc(a.title)}">${U.img(a,300)}<b class="qs">+${r.pts}</b></button><div><b>${esc(a.title)}</b><ul>${lig(r.o.a,0,'Artiste',a.artist+((r.e||{}).a||''))}${lig(r.o.t,0,'Album',a.title+((r.e||{}).t||''))}${a.year?lig(r.o.y,r.o.y===1,'Année',r.o.y===1?`${a.year}, à un an près`:a.year):''}${r.max===MAX||r.o.s||r.ex?lig(r.o.s,0,'Son',r.o.s?(r.e||{}).s||x.s:r.ex?'par exemple '+r.ex:''):''}</ul>${s.q[k].h||r.div>1?`<small>${[s.q[k].h?plur(s.q[k].h,'indice')+` : -${s.q[k].h}`:'',r.div>1?`déjà réussi, points divisés par ${r.div}`:''].filter(Boolean).join(', ')}</small>`:''}</div>`}).join('')}</div>
     <div class="ql"><small>${mo?'Nouveau niveau':'Ton niveau'}</small><b>${NIV[n][0]}</b><em>${s.p}<small>point${s.p>1?'s':''}</small></em><div class="qg"><i style="width:${sv?Math.max(4,(s.p-bas)/(sv[1]-bas)*100):100}%"></i></div><p>${sv?`Encore ${plur(sv[1]-s.p,'point')} pour passer <b>${sv[0]}</b>.`:'Tu es tout en haut.'}</p><div class="qv">${NIV.map(([t,p],k)=>`<span class="${k===n?'on':k<n?'ok':''}">${t} ${p}</span>`).join('')}</div></div>
     <button type="button" class="b1 w" data-x2>Terminé</button><p class="qa">Trois autres albums demain. Ceux que tu as ratés reviennent plus vite.</p>`;v.firstChild.scrollTop=0}
   s.g?res():q()}
