@@ -19,7 +19,9 @@ const recule=(S,j)=>{let c=0,jk=null;for(;;j--){if(S.has(j)){c++;continue}if(S.h
 const serie=dates=>{const S=new Set(dates.map(nj)),t=nj(dkey()),r=recule(S,S.has(t)?t:t-1);return{n:r.c,joker:!!r.c&&!S.has(t-1)}};
 const record=dates=>{const S=new Set(dates.map(nj));let b=0;for(const j of S)if(!S.has(j+1))b=Math.max(b,recule(S,j).c);return b};
 /* « - EP », « (EP) », « - Single » : une étiquette du magasin, pas le titre. « X » et « X - EP » sont le même projet */
-const etq=garde(t=>{const s=String(t||''),r=s.replace(/\s*(?:-\s*|[([]\s*)(?:EP|Single)\s*[)\]]?\s*$/i,'').replace(/(\S)\s+E\.?P\.?\s*$/i,'$1');return nq(r)?r:s});
+/* « (Mfit) », « (Mastered for iTunes) », « (Apple Digital Master) » : une mention technique d'Apple, pas une autre édition */
+const sansM=t=>String(t||'').replace(/\s*(?:-\s*|[([]\s*)(?:mfit|(?:re)?mastered for itunes|apple digital masters?)\s*[)\]]?/ig,'').trim()||String(t||'');
+const etq=garde(t=>{const s=sansM(t),r=s.replace(/\s*(?:-\s*|[([]\s*)(?:EP|Single)\s*[)\]]?\s*$/i,'').replace(/(\S)\s+E\.?P\.?\s*$/i,'$1');return nq(r)?r:s});
 const same=(a,b)=>nq(etq(a.title))===nq(etq(b.title))&&nq(a.artist)===nq(b.artist);
 const dkey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
@@ -100,7 +102,7 @@ const big=u=>String(u||'').replace(/\/\d+x\d+bb\./,'/1000x1000bb.');
 const DZ='https://api.deezer.com/',APS=/iPhone|iPod/.test(navigator.userAgent)?['//','/']:['/','//'];
 const itunes=p=>jsonp('https://itunes.apple.com'+APS[0]+p).catch(()=>jsonp('https://itunes.apple.com'+APS[1]+p));
 const uniq=l=>{const s=new Set();return l.filter(a=>{const k=nq(a.title)+'|'+nq(a.artist);if(s.has(k))return false;s.add(k);return true})};
-const strip=t=>String(t||'').replace(/ - (EP|Single)$/,'');
+const strip=t=>sansM(t).replace(/ - (EP|Single)$/,'');
 const fromApple=r=>({id:r.collectionId,title:strip(r.collectionName),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''});
 const apple=q=>itunes(`search?media=music&entity=album&country=fr&limit=20&term=${encodeURIComponent(q)}`).then(d=>uniq((d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(fromApple)));
 const deezer=q=>jsonp(`${DZ}search/album?limit=20&output=jsonp&q=${encodeURIComponent(q)}`).then(d=>{if(d.error)throw new Error('deezer');return uniq((d.data||[]).filter(r=>r.nb_tracks>2).map(r=>({dz:r.id,title:r.title,artist:r.artist.name,year:'',cover:r.cover_xl||r.cover_big||''})))});
@@ -154,7 +156,7 @@ async function dDeezer(a){
   let id=a.dz;if(!id){const l=await deezer(`${a.artist} ${a.title}`),m=l.find(x=>nq(etq(x.title))===nq(etq(a.title))&&nq(a.artist).includes(nq(x.artist)));if(!m)throw new Error('introuvable');id=m.dz}
   const c=await jsonp(`${DZ}album/${id}?output=jsonp`);if(c.error)throw new Error('deezer');
   const t=await entier(c,p=>jsonp(DZ+p)),o={tracklist:t.map(x=>x.title)};const sec=secondes(c,t);if(sec){o.minutes=Math.round(sec/60);o.duration=hms(sec)}day0(o,c.release_date,a);
-  const g=((c.genres||{}).data||[])[0];if(g)o.genre=g.name;if(c.label)o.label=c.label;if(!a.cover&&c.cover_xl)o.cover=c.cover_xl;if(!a.apple){const l=await appleLink(a,c.upc);if(l)Object.assign(o,l)}return o;
+  const g=((c.genres||{}).data||[])[0];if(g)o.genre=g.name;if(c.label)o.label=c.label;if(!a.cover&&c.cover_xl)o.cover=c.cover_xl;if(!a.apple){const l=await appleLink({...a,nb:t.length},c.upc);if(l)Object.assign(o,l)}return o;
 }
 /* un album trouvé par Deezer : on cherche son vrai lien Apple Music (code-barres, puis titre et artiste) */
 const within=(p,ms)=>Promise.race([p,new Promise((_,k)=>setTimeout(()=>k(new Error('délai')),ms))]);
@@ -179,7 +181,9 @@ async function appleLink(a,upc){
   const n=names(a.artist)[0],id=a.artistId||((await ask(`search?country=fr&entity=musicArtist&limit=5&term=${encodeURIComponent(n)}`)).find(r=>nq(r.artistName)===nq(n))||{}).artistId;
   const T=id?(await ask(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.collectionId):[];l=await vif(pile(T));if(l)return l;
   /* 4 · cette édition n'y est pas (bonus, extension…) : l'album d'origine, plutôt qu'une recherche vide */
-  const c=racine(a.title);l=await vif(T.filter(r=>r.trackCount>2&&racine(r.collectionName)===c).sort((p,q)=>Math.abs(p.trackCount-(a.n||0))-Math.abs(q.trackCount-(a.n||0))));
+  const c=racine(a.title);l=await vif(T.filter(r=>r.trackCount>2&&racine(r.collectionName)===c).sort((p,q)=>Math.abs(p.trackCount-(a.n||0))-Math.abs(q.trackCount-(a.n||0))));if(l)return l;
+  /* 5 · Apple a ajouté quelque chose après le titre : même artiste, même début, même nombre de sons */
+  const d=la(a.title);const nb=a.n||a.nb;if(nb>2&&d.length>5)l=await vif(T.filter(r=>r.trackCount===nb&&la(r.collectionName).startsWith(d)&&qui(r)));
   /* sa page existe, mais plus rien ne s'écoute */
   return l||(sourd?{apple:'',abs:3}:null);
 }
@@ -249,7 +253,7 @@ const Tk=new Map();
 function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round(secondes(d,t)/60),lb:d.label||'',...(d.available===false?{ko:1}:{}),de:nq((d.artist||{}).name),dn:(d.artist||{}).name||'',upc:d.upc||'',ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco10',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziDisco8');ls.del('uziDisco9');ls.del('uziTitres');
+const WEEK=6048e5,DK='uziDisco11',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco10');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziDisco8');ls.del('uziDisco9');ls.del('uziTitres');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponses préparées d'avance pour les artistes du premier carnet : { artiste : {t,x,o,d,s} } */
 let grn;const graine=()=>grn||(grn=Promise.all([getJ('data/manque.json',{}),getJ('data/identite.json',{})]).then(([g,i])=>{GR=g||{};ID=i||{}}));
@@ -485,7 +489,7 @@ const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
-const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco10','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
+const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco11','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
 const vide=()=>{CACHES.forEach(ls.del);MM=null};
 const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
