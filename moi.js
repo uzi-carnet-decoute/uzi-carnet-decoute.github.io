@@ -74,27 +74,6 @@ document.querySelectorAll('.gear').forEach(g=>g.onclick=()=>UZI.settings());
 
 UZI.invite=(h,p)=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">${h||"Celui-ci<br>n'est pas à toi."}</h2><p>${p||`Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.`}</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
 
-/* ---------- partager : une image au format story ---------- */
-const loadI=s=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;if(/^https?:/.test(s))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ko;i.src=s});
-UZI.share=async a=>{
-  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const [p,im]=await Promise.all([U.palette(a),loadI(U.thumb(a.cover,1000)).catch(()=>loadI(U.gen(a))),document.fonts&&document.fonts.load('400 165px Bakus','Bakus').catch(()=>{}),document.fonts&&document.fonts.load('900 80px Archivo').catch(()=>{}),document.fonts&&document.fonts.load('400 50px "Shadows Into Light Two"').catch(()=>{})]);
-  x.fillStyle=p.dom;x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,640,80,W/2,640,1150);g.addColorStop(0,p.acc);g.addColorStop(1,p.dom);x.globalAlpha=.55;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
-  const F=(s,w='900')=>`${w} ${s}px Archivo, Arial, sans-serif`,ink='#f6f3ea';x.fillStyle=ink;x.textBaseline='alphabetic';
-  x.font='400 165px Bakus, Archivo, Arial';x.fillText('Bakus',88,190);x.textAlign='right';x.font=F(38,'700');x.fillText(U.fdate(a.date),W-90,186);x.textAlign='left';
-  x.save();x.shadowColor='#0008';x.shadowBlur=70;x.shadowOffsetY=36;x.drawImage(im,90,240,900,900);x.restore();
-  const wrap=(t,f,mw,mx)=>{x.font=f;const o=[];let l='';for(const w of String(t).split(/\s+/)){const n=(l+' '+w).trim();if(x.measureText(n).width>mw&&l){o.push(l);l=w}else l=n}o.push(l);if(o.length>mx){o.length=mx;o[mx-1]=o[mx-1].replace(/.{2}$/,'')+'…'}return o};
-  let s=86,T;do{T=wrap(a.title.toUpperCase(),F(s),a.rating!=null?660:900,9);s-=6}while((T.length>3||T.some(l=>x.measureText(l).width>(a.rating!=null?660:900)))&&s>42);s+=6;x.font=F(s);let y=1165+s;T.forEach(l=>{x.fillText(l,90,y);y+=s*.98});
-  x.font=F(46,'600');x.globalAlpha=.85;wrap(a.artist,x.font,660,1).forEach(l=>{x.fillText(l,90,y+4)});x.globalAlpha=1;y+=76;
-  if(a.rating!=null){x.beginPath();x.arc(850,1190,150,0,7);x.fillStyle=ink;x.fill();x.fillStyle='#121212';x.textAlign='center';x.font=F(150);x.fillText(fr(a.rating),850,1242);x.textAlign='left';x.fillStyle=ink}
-  if(a.note){const N=wrap(a.note,'400 48px "Shadows Into Light Two", cursive',900,Math.max(1,Math.min(5,Math.floor((1740-y)/56))));N.forEach(l=>{x.fillText(l,90,y+20);y+=56})}
-  if(a.fav_track){x.font=F(36,'700');x.fillText(wrap('Préféré : '+a.fav_track,x.font,900,1)[0],90,1810)}
-  let url,blob;try{url=c.toDataURL('image/jpeg',.92);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92))}catch(e){return U.toast('L\'image n\'a pas pu se créer','La pochette refuse la copie.')}
-  const f=new File([blob],'bakus.jpg',{type:'image/jpeg'}),can=navigator.canShare&&navigator.canShare({files:[f]});
-  const v=U.sheet(`<div class="nt0 shr">${X}<img src="${url}" alt="Image à partager : ${esc(a.title)}, ${esc(a.artist)}">${can?'<button class="b1 w" id="sG">Partager</button>':''}<p class="none">Tu peux aussi rester appuyé sur l'image pour l'enregistrer.</p></div>`,'paper');
-  if(can)v.querySelector('#sG').onclick=()=>navigator.share({files:[f]}).catch(()=>{});
-};
-
 UZI.moiFresh=trav;
 U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
 addEventListener('uzicloud',badge);

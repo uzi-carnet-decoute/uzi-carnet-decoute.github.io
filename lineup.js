@@ -73,7 +73,7 @@ async function partage(L,F){
   const place=1690-450;let k=1.12,o=lignes(k);const tot=()=>o.reduce((s,q)=>s+q.h,0);while(tot()>place&&k>.3){k-=.04;o=lignes(k)}
   let y=450+(place-tot())*.42;o.forEach(q=>{if(q.tr){x.fillStyle=NO;x.fillRect(W/2-190,y+q.h/2-3,380,6)}else{P(q.s);x.fillStyle=q.co;T(q.t,W/2,y+q.s*.8,'center')}y+=q.h});
   x.fillStyle=NO;P(34,'700');T(`${L.length} album${L.length>1?'s':''}, ${F.n} artiste${F.n>1?'s':''}`,92,1826,'left');P(34,'600');T('uzi-carnet-decoute.github.io',W-92,1826,'right');
-  const url=c.toDataURL('image/jpeg',.93),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),f=new File([blob],'line-up-bakus.jpg',{type:'image/jpeg'}),can=navigator.canShare&&navigator.canShare({files:[f]});
+  U.coins(c.getContext('2d'));const url=c.toDataURL('image/png'),blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],'line-up-bakus.png',{type:'image/png'}),can=navigator.canShare&&navigator.canShare({files:[f]});
   const v=U.sheet(`<div class="nt0 shr">${X}<img src="${url}" alt="Image à partager : ton line-up, ${esc(titre())}">${can?'<button class="b1 w" id="sG">Partager</button>':''}<p class="none">Tu peux aussi rester appuyé sur l'image pour l'enregistrer.</p></div>`,'paper');
   if(can)v.querySelector('#sG').onclick=()=>navigator.share({files:[f]}).catch(()=>{})}
 U.verifieInvite=verifie;U.lineup=(L,p)=>{A=L;per=p;mois='';dessine()};
