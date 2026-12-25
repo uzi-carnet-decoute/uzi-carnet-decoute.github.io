@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><pre id="a" style="white-space:pre-wrap"></pre><script>localStorage.setItem('uziMode','"origine"');localStorage.setItem('uziApp','"apple"')</script>
+<div hidden><div id="home"></div></div><script src="../uzi.js"></script><script>
+const o=x=>document.getElementById('a').textContent+=x+'\n';const net=fetch.bind(window);
+(async()=>{const [Q,L,A]=await Promise.all(['queue','albums','artists'].map(f=>net('../data/'+f+'.json').then(r=>r.json())));const all=[...L,...Q];
+const J=p=>UZI.jsonp('https://api.deezer.com/'+p);
+let d=await J('album/556122222?output=jsonp');o('MJ : '+d.artist.name+' ['+d.contributors.map(c=>c.name)+'] '+d.label+' :: '+d.tracks.data.map(t=>t.title+' {'+t.artist.name+'}').join(' ; '));
+const h=(await J('search/artist?limit=5&output=jsonp&q=Freeze%20Corleone')).data[0];const l=(await J('artist/'+h.id+'/albums?limit=100&output=jsonp')).data;o('DZ freeze : '+l.map(a=>a.title+' ('+a.record_type+' '+a.release_date+')').join(' ; '));
+d=await J('album/1171229882?output=jsonp');o('CN : '+d.artist.name+' ['+d.contributors.map(c=>c.name)+'] '+d.label+' '+d.duration+' '+d.release_date+' '+d.tracks.data.map(t=>t.title).join(' ; '));
+for(const n of ['Freeze Corleone','Gazo']){const mine=all.filter(a=>UZI.names(a.artist).some(x=>UZI.nq(x)===UZI.nq(n)));for(const k of [undefined,all]){const D=await UZI.missing(n,mine,{sons:[],all:k,id:A[n],log:(a,w)=>/flingue|code/i.test(a.title)&&o('  ecarte '+a.title+' : '+w)});o('=> '+n+' '+(k?'avec':'sans')+' tout : '+JSON.stringify(D.map(a=>[a.title,a.artist,a.apple,a.dz])));localStorage.removeItem('uziDisco10')}}
+o('FINI')})().catch(e=>o('ERR '+e+' '+(e&&e.stack)))</script>
