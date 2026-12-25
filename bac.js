@@ -1,7 +1,7 @@
 /* Bakus · le bac : on feuillette une vingtaine de disques de la pile, rangés par intercalaires, et on sort celui qui parle.
    Le décor est une image 3D vide (bac/fond.webp, et bac/avant.webp pour le rebord qui passe devant) ; les pochettes sont posées dessus en direct, avec la même caméra que celle du rendu. */
 (()=>{
-const U=UZI,{esc,nq,names,hash}=U,W=390,H=720,S=3.12,R=Math.PI/180;
+const U=UZI,{ls,esc,nq,names,hash}=U,W=390,H=720,S=3.12,R=Math.PI/180;
 /* caméra (place, point visé, focale), puis la rangée : profondeur du premier, écart avec le deuxième, écart ensuite, hauteurs, inclinaisons, nombre visible */
 const DEC={
  c:{cam:[[0,-11,9.9],[0,1.75,1.78],48],y0:.12,g0:.62,g:.37,z0:.4,z1:.42,l0:3,l1:11,n:14,om:.07}};
@@ -44,6 +44,7 @@ function monte(garde){
     <div class="bcr">${I.map((x,i)=>`<div class="bcd" data-k="${i}">${U.img(x.a,600,'draggable="false"')}<i></i></div>`).join('')}${O.map((o,i)=>`<div class="bco" data-o="${i}" style="--c:${o.c[0]};--e:${o.c[1]}"><b style="left:${o.x}px">${esc(o.t)}</b></div>`).join('')}</div>
     <img class="bcf av" src="bac/avant.webp" alt="" data-ko="1">
     <h2>Le bac.</h2><p class="bcp">${N} disques de ta pile. Glisse pour feuilleter, et sors celui qui te parle.</p>
+    <span class="bcg" hidden aria-hidden="true"></span>
     <div class="bci"><small></small><b></b><span></span></div><div class="bcb"><button type="button" class="b1" data-ok>Je sors celui-là</button><button type="button" class="b3" data-no>Autre bac</button></div>
     <div class="bck"><button type="button" data-d="-1">Disque précédent</button><button type="button" data-d="1">Disque suivant</button></div></div>`;
   taille();pose()}
@@ -63,8 +64,8 @@ function anime(t){raf=0;const dt=Math.min(40,t-t0||16);t0=t;const e=but-p;if(Mat
 const vers=x=>{but=x;if(calme.matches){p=x;pose();return}if(!raf){t0=performance.now();raf=requestAnimationFrame(anime)}};
 let g=null,tap=null;const PAS=74;
 function gestes(){const E=el();
-  E.addEventListener('pointerdown',e=>{tap=null;if(!e.target.closest('.bcr,.bcf')||e.button)return;g={x:e.clientX,y:e.clientY,p,t:performance.now(),lx:e.clientX,v:0,on:0,id:e.pointerId}});
-  E.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.on){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dy)>Math.abs(dx)){g=null;return}g.on=1;cancelAnimationFrame(raf);raf=0;g.p=p;g.x=e.clientX;try{E.setPointerCapture(e.pointerId)}catch(x){}return}
+  E.addEventListener('pointerdown',e=>{tap=null;stopDemo();if(!e.target.closest('.bcr,.bcf')||e.button)return;g={x:e.clientX,y:e.clientY,p,t:performance.now(),lx:e.clientX,v:0,on:0,id:e.pointerId}});
+  E.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.on){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dy)>Math.abs(dx)){g=null;return}g.on=1;appris();cancelAnimationFrame(raf);raf=0;g.p=p;g.x=e.clientX;try{E.setPointerCapture(e.pointerId)}catch(x){}return}
     const n=performance.now();g.v=g.v*.6+(e.clientX-g.lx)/Math.max(4,n-g.t)*.4;g.lx=e.clientX;g.t=n;p=g.p-dx/PAS;pose()});
   const fin=e=>{if(!g||e.pointerId!==g.id)return;const h=g;g=null;if(!h.on){if(e.type==='pointerup'){/* toucher : le disque de devant ouvre sa fiche, un disque derrière vient devant */
       const c=e.target.closest('.bcr .bcd');if(c)tap=()=>{let u=(((+c.dataset.k-Math.round(p))%N)+N)%N;if(!u)U.album(I[+c.dataset.k].a);else vers(Math.round(p)+u)}}return}
@@ -74,8 +75,19 @@ function gestes(){const E=el();
   E.addEventListener('click',e=>{if(tap){const f=tap;tap=null;return f()}const b=e.target.closest('button');if(!b)return;const x=b.dataset;
     if(x.d)vers(Math.round(p)+ +x.d);if(x.no!=null){no++;monte()}
     if(x.ok!=null){if(U.mode==='visite')return U.invite();U.today(I[((Math.round(p)%N)+N)%N].a)}});
-  new ResizeObserver(taille).observe(E)}
+  new ResizeObserver(taille).observe(E);
+  if('IntersectionObserver'in window)new IntersectionObserver(l=>{const a=vu;vu=l[l.length-1].isIntersecting;if(vu&&!a){montre.n=0;setTimeout(montre,900)}},{threshold:.55}).observe(E)}
 let pret=false;
+/* montrer le geste : tant qu'on n'a jamais feuilleté, un doigt glisse sur la pochette et le disque de devant bascule un peu avec lui, puis revient */
+let demo=0,vu=false;
+function montre(){
+  const E=el();if(demo||g||raf||ls.get('uziBacG',0)||calme.matches||U.open||!vu)return;const q=E.querySelector('.bcg');if(!q)return;const p0=Math.round(p),D=2600;let t1=0;demo=1;q.hidden=false;
+  const f=t=>{if(!demo||!q.isConnected){demo=0;if(q.isConnected)q.hidden=true;return}t1=t1||t;const x=(t-t1)/D,e=a=>a*a*(3-2*a),k=a=>e(Math.max(0,Math.min(1,a)));
+    /* le doigt se pose, glisse, tient un instant, relâche */
+    const m=k((x-.14)/.38)-k((x-.68)/.26);p=p0+m*.46;pose();const o=Math.min(k(x/.12),1-k((x-.6)/.12));q.style.opacity=o;q.style.transform=`translateX(${46-k((x-.14)/.38)*92}px) scale(${1.25-.25*k(x/.12)})`;
+    if(x<1)requestAnimationFrame(f);else{demo=0;p=p0;pose();q.hidden=true;if(++n<3)setTimeout(montre,3800)}};let n=montre.n||0;montre.n=n+1;n=montre.n;requestAnimationFrame(f)}
+const stopDemo=()=>{if(demo){demo=0;p=Math.round(p);pose()}};
+const appris=()=>{stopDemo();if(!ls.get('uziBacG',0))ls.set('uziBacG',1)};
 U.bac=()=>U.data.then(d=>{D=d;const E=el();if(!E)return;if(!pret){pret=true;gestes()}
   /* le carnet a changé : on garde le même bac tant que ses disques sont encore dans la pile */
   monte(!!N&&E.dataset.j===U.dkey()&&I.every(x=>d.Q.includes(x.a)))});

@@ -18,6 +18,8 @@ function paint(a){colors(a).then(p=>{if(A[i]!==a)return;
 
 /* ---------- badge ---------- */
 const bars=s=>{let h=0,o='';for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;for(let k=0;k<46;k++){h=(h*1103515245+12345)>>>0;o+=`<i style="width:${1+(h>>>28)%3}px;margin-right:${1+(h>>>24)%3}px"></i>`}return o};
+/* le plastique : trois vraies images. Le haut et le bas gardent leur forme, le milieu s'étire (une image de bordure ne s'affichait pas sur iPhone) */
+const plast=`<div class="plast" aria-hidden="true">${['haut','milieu','bas'].map(n=>`<img class="p-${n}" src="badge/${n}.webp" alt="" data-ko="1" decoding="sync">`).join('')}</div>`;
 /* le mousqueton (image 3D) passe dans la fente : un calque derrière la pochette, sa moitié droite devant */
 const mousq=c=>`<img class="mq ${c}" src="badge/mousqueton.webp" alt="" data-ko="1">`,clip=mousq('ar')+mousq('av');
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\(feat.*$/,'').trim();
@@ -51,7 +53,7 @@ function badge(a,n){
     </div>
     ${UZI.mus(a,{c:'listen',p:'Écouter sur ',i:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5.2l12-2.7v12.8a2.5 2.5 0 1 1-2-2.45V7.1l-8 1.8z"/></svg>'})}
     <div class="foot"><span class="big">Played.</span><div class="bars">${bars(a.date+a.title)}</div></div>
-  </article><div class="plast"></div></div>`;
+  </article>${plast}</div>`;
   const back=`<div class="sleeve back"><article class="card">
     <div class="top"><h2 class="big">Face B.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
@@ -64,7 +66,7 @@ function badge(a,n){
     </div>
     <div class="chips">${avg?`<span>${Math.floor(avg/60)}:${String(avg%60).padStart(2,'0')} / titre</span>`:''}<span>${same>1?`${same}ᵉ album de ${esc(a.artist)} ici`:`1er album de ${esc(a.artist)} ici`}</span>${a.year?`<span>${esc(a.year)}</span>`:''}</div>
     <div class="foot"><span class="big">Side B.</span><div class="bars">${bars(a.title+a.date)}</div></div>
-  </article><div class="plast"></div></div>`;
+  </article>${plast}</div>`;
   return `${clip}<div class="inner" id="inner" role="button" tabindex="0" aria-label="Retourner le badge">${front}${back}</div>`;
 }
 function kick(){const b=$('badge');b.classList.remove('kick');void b.offsetWidth;b.classList.add('kick')}
