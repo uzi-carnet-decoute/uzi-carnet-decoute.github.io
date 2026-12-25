@@ -214,5 +214,13 @@ U.data.then(({L})=>{if(me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter
   setTimeout(()=>{if(U.open||me||(U.tab&&U.tab()!=='today')||ls.get('uziBulle',null))return;ls.set('uziCpt',p);
     const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">Garde ça<br>pour de bon.</h2><p>${L.length>1?`Tes ${L.length} albums ne sont`:'Ton premier album n\'est'} que sur cet appareil, et le navigateur peut tout effacer si tu ne viens plus. Un compte gratuit met ton carnet à l'abri et te le rend partout.</p><button class="b1 w" type="button" data-go>Créer mon compte</button><button class="lk ink" type="button" data-x>Plus tard</button></div>`,'paper');
     v.querySelector('[data-go]').onclick=()=>{v.close();login('new')}},2600)});
+/* tant qu'il n'y a pas de compte, un bandeau le rappelle sur l'accueil et dans Moi. Sur l'accueil, on peut le ranger une semaine */
+U.data.then(({L})=>{
+  const poseB=()=>{document.querySelectorAll('.perd').forEach(x=>x.remove());if(U.mode==='visite')return;const off=!!(me&&me.off);if(!off&&(me||U.mode!=='mien'||!L.length))return;
+    const n=L.length,range=Date.now()-ls.get('uziPerd',0)<6048e5;
+    [[document.getElementById('timeS'),'beforebegin',1],[document.getElementById('trL'),'afterend',0]].forEach(([el,ou,acc])=>{if(!el||(acc&&range&&!off))return;const b=document.createElement('section');b.className='perd'+(acc?'':' dedans');
+      b.innerHTML=`<div><b>${off?'Ton carnet n\'est plus sauvegardé.':n>1?`Tes ${n} albums ne sont que sur cet appareil.`:'Ton album n\'est que sur cet appareil.'}</b><p>${off?'Ta session a expiré. Reconnecte-toi pour ne rien perdre.':'Téléphone perdu, navigateur nettoyé, et tout disparaît. Un compte gratuit garde ton carnet à l\'abri.'}</p><button type="button" class="b1" data-pc>${off?'Me reconnecter':'Créer mon compte'}</button>${acc&&!off?'<button type="button" class="lk" data-pr>Plus tard</button>':''}</div>`;
+      b.querySelector('[data-pc]').onclick=()=>login(off?'in':'new');const r=b.querySelector('[data-pr]');if(r)r.onclick=()=>{ls.set('uziPerd',Date.now());b.remove()};el.insertAdjacentElement(ou,b)})};
+  poseB();addEventListener('uzicloud',poseB)});
 if(U.welcome){if(me&&!U.cloud.on)login('in',true);else U.start()}
 })();

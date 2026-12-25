@@ -1,7 +1,7 @@
 /* Bakus · le line-up : l'affiche du festival. La taille d'un nom, c'est à quel point on l'aime (les notes), le nombre d'albums départage.
    En dessous, les invités surprise : entendus en feat, jamais écoutés sur leur propre album. On ne propose que ceux dont on a trouvé de vrais projets à eux. Une affiche par mois, qu'on peut retrouver et partager. */
 (()=>{
-const U=UZI,{esc,nq,pd,MO}=U,$=i=>document.getElementById(i),MAX=30;
+const U=UZI,{esc,nq,MO,ls}=U,$=i=>document.getElementById(i),MAX=30;
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 let A=[],Q=[],per='m',mois='';
 const maj=s=>s[0].toUpperCase()+s.slice(1),nomM=k=>`${maj(MO[+k.slice(5)-1])} ${k.slice(0,4)}`,ceM=()=>U.dkey().slice(0,7);
@@ -19,12 +19,20 @@ U.affiche=L=>{
 /* les candidats : invités jamais écoutés chez eux. Les artistes que Bakus ne propose jamais n'y sont pas */
 function invites(L){
   const deja=new Set(A.flatMap(a=>qui(a).map(nq))),M=new Map();
-  L.forEach(a=>{const vu=new Set(),pose=(g,t)=>g.forEach(n=>{n=n.trim();const k=nq(n);if(!k||k==='zek'||deja.has(k)||(U.libre&&!U.libre(n))||vu.has(k+t))return;vu.add(k+t);const e=M.get(k)||{n,c:0,d:'',av:new Map()};e.c++;if(String(a.date)>e.d)e.d=String(a.date);const h=U.names(a.artist)[0];e.av.set(h,(e.av.get(h)||0)+1);M.set(k,e)});
+  L.forEach(a=>{const vu=new Set(),pose=(g,t)=>g.forEach(n=>{n=n.trim();const k=nq(n);if(!k||k==='zek'||deja.has(k)||(U.libre&&!U.libre(n))||vu.has(k+t))return;vu.add(k+t);const e=M.get(k)||{n,c:0,d:'',av:new Map(),s:[]};e.c++;e.s.push([a,t]);if(String(a.date)>e.d)e.d=String(a.date);const h=U.names(a.artist)[0];e.av.set(h,(e.av.get(h)||0)+1);M.set(k,e)});
     (a.tracklist||[]).forEach(t=>{const m=/(?:feat|ft)\.?\s*([^)\]]+)/i.exec(t);if(m)pose(U.names(m[1]),nq(t))})});
   return[...M.values()].map(e=>({...e,q:Q.find(a=>qui(a).some(n=>nq(n)===nq(e.n))),h:[...e.av].sort((p,q)=>q[1]-p[1]).map(x=>x[0])})).sort((p,q)=>q.c-p.c||!!q.q-!!p.q||q.d.localeCompare(p.d)).slice(0,14)}
-/* a-t-il au moins un vrai projet à lui, écoutable sur l'appli de la personne ? Même vérification que sa page (sons comptés, homonymes écartés).
-   Renvoie le nombre de projets ; 0 : rien, ou rien de sûr ; undefined : pas encore regardé */
-const projets=e=>{const d=U.echo&&U.known(e.n,[],U.echo(e.n));return d?d.filter(a=>!a.up&&!U.pasLa(a)).length:undefined};
+/* a-t-il au moins un vrai projet à lui ? On part du son où on l'a entendu : Deezer dit exactement quel artiste y est crédité, donc pas d'homonyme.
+   Puis on garde les projets que sa page montre et qui sont bien à cet artiste-là. La réponse est gardée une semaine : { nom : {t, n} } */
+const IK='uziInv',memo=()=>ls.get(IK,{});
+const projets=e=>{const c=memo()[nq(e.n)];return c&&Date.now()-c.t<6048e5?c.n:undefined};
+const dz=async p=>{for(let i=0;;i++){const d=await U.jsonp(`https://api.deezer.com/${p}${p.includes('?')?'&':'?'}output=jsonp`);if(!d.error)return d;if(d.error.code!==4||i>2)throw new Error('deezer');await new Promise(r=>setTimeout(r,2500))}};
+async function verifie(e){
+  const k=nq(e.n);let id=0;
+  for(const[a,t]of e.s.slice(-3)){const z=await U.chezDeezer(a);if(z===undefined)throw new Error('réseau');if(!z)continue;const l=(await dz(`album/${z}/tracks?limit=200`)).data||[],x=l.find(x=>nq(x.title)===nq(t))||l.find(x=>U.nu(x.title)===U.nu(t));if(!x)continue;
+    const c=((await dz('track/'+x.id)).contributors||[]).find(c=>nq(c.name)===k);if(c){id=c.id;break}}
+  let n=0;if(id){const S=new Set(((await dz(`artist/${id}/albums?limit=100`)).data||[]).map(a=>a.id));if(S.size){const D=await U.missing(e.n,[],{...U.echo(e.n),lo:true});n=D.filter(a=>S.has(a.dz)&&!a.abs).length;if(n<D.filter(a=>!a.abs).length/2)n=0}}
+  const o=memo();o[k]={t:Date.now(),n};ls.set(IK,Object.fromEntries(Object.entries(o).sort((p,q)=>q[1].t-p[1].t).slice(0,200)))}
 let CA=[],vu=false,go=false;const fait=new Set();
 const bons=()=>CA.map(e=>({...e,p:projets(e)})).filter(e=>e.q||e.p>0).slice(0,3);
 function pose(){const z=$('lupI');if(!z)return;const l=bons();z.hidden=!l.length;
@@ -33,7 +41,7 @@ function pose(){const z=$('lupI');if(!z)return;const l=bons();z.hidden=!l.length
 async function cherche(){
   if(go||!vu||!U.missing||!U.echo)return;go=true;let ko=0;
   try{while(ko<2&&navigator.onLine){let b=0;const e=CA.find(e=>{if(b>2)return false;if(e.q||projets(e)>0){b++;return false}return projets(e)===undefined&&!fait.has(nq(e.n))});if(!e||b>2)break;fait.add(nq(e.n));
-    try{await U.missing(e.n,[],{...U.echo(e.n),lo:true});pose()}catch(x){ko++}await new Promise(r=>setTimeout(r,1500))}}finally{go=false}}
+    try{await verifie(e);pose()}catch(x){ko++}await new Promise(r=>setTimeout(r,1500))}}finally{go=false}}
 /* un nom long rapetisse pour tenir sur sa ligne */
 const taille=(n,i)=>`style="--c:${Math.max(i?i>1?15:11:6,[...n].length)}"`;
 function dessine(){
@@ -68,6 +76,6 @@ async function partage(L,F){
   const url=c.toDataURL('image/jpeg',.93),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),f=new File([blob],'line-up-bakus.jpg',{type:'image/jpeg'}),can=navigator.canShare&&navigator.canShare({files:[f]});
   const v=U.sheet(`<div class="nt0 shr">${X}<img src="${url}" alt="Image à partager : ton line-up, ${esc(titre())}">${can?'<button class="b1 w" id="sG">Partager</button>':''}<p class="none">Tu peux aussi rester appuyé sur l'image pour l'enregistrer.</p></div>`,'paper');
   if(can)v.querySelector('#sG').onclick=()=>navigator.share({files:[f]}).catch(()=>{})}
-U.lineup=(L,p)=>{A=L;per=p;mois='';dessine()};
+U.verifieInvite=verifie;U.lineup=(L,p)=>{A=L;per=p;mois='';dessine()};
 U.data.then(d=>{Q=d.Q;if(A.length)dessine();if(window.ResizeObserver)new ResizeObserver(points).observe($('lup'));if(window.IntersectionObserver)new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)){vu=true;cherche()}}).observe($('lup'));else vu=true;if(document.fonts)document.fonts.ready.then(points)});
 })();
