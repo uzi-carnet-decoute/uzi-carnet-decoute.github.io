@@ -214,13 +214,12 @@ U.data.then(({L})=>{if(me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter
   setTimeout(()=>{if(U.open||me||(U.tab&&U.tab()!=='today')||ls.get('uziBulle',null))return;ls.set('uziCpt',p);
     const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">Garde ça<br>pour de bon.</h2><p>Avec un compte gratuit, ${L.length>1?`tes ${L.length} albums sont vraiment sauvegardés`:'ton premier album est vraiment sauvegardé'}. Tu retrouves ton carnet sur tous tes appareils, même si tu changes de téléphone.</p><button class="b1 w" type="button" data-go>Créer mon compte</button><button class="lk ink" type="button" data-x>Plus tard</button></div>`,'paper');
     v.querySelector('[data-go]').onclick=()=>{v.close();login('new')}},2600)});
-/* tant qu'il n'y a pas de compte, un bandeau le rappelle sur l'accueil et dans Moi. Sur l'accueil, on peut le ranger une semaine */
+/* tant qu'il n'y a pas de compte, une ligne le propose sur l'accueil et dans Moi */
 U.data.then(({L})=>{
-  const poseB=()=>{document.querySelectorAll('.perd').forEach(x=>x.remove());if(U.mode==='visite')return;const off=!!(me&&me.off);if(!off&&(me||U.mode!=='mien'||!L.length))return;
-    const n=L.length,range=Date.now()-ls.get('uziPerd',0)<6048e5;
-    [[document.getElementById('timeS'),'beforebegin',1],[document.getElementById('trL'),'afterend',0]].forEach(([el,ou,acc])=>{if(!el||(acc&&range&&!off))return;const b=document.createElement('section');b.className='perd'+(acc?'':' dedans');
-      b.innerHTML=`<div><b>${off?'Ton carnet n\'est plus sauvegardé.':n>1?`Sauvegarde tes ${n} albums pour de bon.`:'Sauvegarde ton album pour de bon.'}</b><p>${off?'Ta session a expiré. Reconnecte-toi pour ne rien perdre.':'Avec un compte gratuit, ton carnet est vraiment sauvegardé. Tu le retrouves sur tous tes appareils, même si tu changes de téléphone.'}</p><button type="button" class="b1" data-pc>${off?'Me reconnecter':'Créer mon compte'}</button>${acc&&!off?'<button type="button" class="lk" data-pr>Plus tard</button>':''}</div>`;
-      b.querySelector('[data-pc]').onclick=()=>login(off?'in':'new');const r=b.querySelector('[data-pr]');if(r)r.onclick=()=>{ls.set('uziPerd',Date.now());b.remove()};el.insertAdjacentElement(ou,b)})};
+  const poseB=()=>{document.querySelectorAll('.perd').forEach(x=>x.remove());if(U.mode==='visite')return;const off=!!(me&&me.off),n=L.length;if(!off&&(me||U.mode!=='mien'||!n))return;
+    [['timeS','beforebegin',''],['trL','afterend',' dedans']].forEach(([id,ou,c])=>{const el=document.getElementById(id);if(!el)return;const b=document.createElement('section');b.className='perd'+c;
+      b.innerHTML=`<div><b>${off?'Reconnecte-toi pour sauvegarder tes albums.':n>1?`Sauvegarde tes ${n} albums pour de bon.`:'Sauvegarde ton album pour de bon.'}</b><button type="button" class="b1" data-pc>${off?'Me reconnecter':'Créer un compte'}</button></div>`;
+      b.querySelector('[data-pc]').onclick=()=>login(off?'in':'new');el.insertAdjacentElement(ou,b)})};
   poseB();addEventListener('uzicloud',poseB)});
 if(U.welcome){if(me&&!U.cloud.on)login('in',true);else U.start()}
 })();
