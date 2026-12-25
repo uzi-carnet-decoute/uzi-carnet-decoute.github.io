@@ -21,7 +21,7 @@
 .sp.pile::before{background:linear-gradient(90deg,#0009,#0004 7%,#0003 20%,#0003 60%,#0004 86%,#000a)}
 .sp b{font:900 10px/1 Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;flex:none;position:relative}
 .sp i{font:400 10px/1 "Courier Prime",monospace;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;flex:0 1 auto;min-height:0}
-.sp small{font:700 8px/calc(var(--w) - 8.1px) "Courier Prime",monospace;letter-spacing:.04em;white-space:nowrap;position:relative;flex:none;margin-inline-start:auto;padding:4px 2.8px 4px 0;background:#f3eddf;color:#9e1649;border-radius:1px;box-shadow:0 0 0 .5px #0006}.sp.pile small{display:none}
+.sp small{font:700 8px/calc(var(--w) - 8.1px) "Courier Prime",monospace;letter-spacing:.04em;white-space:nowrap;position:relative;flex:none;margin-inline-start:auto;padding:4px 2.8px 4px 0;background:url(archives/papier.webp) 0 0/110px,url(archives/papier.webp) 40px 25px/110px,#f3eddf;color:#9e1649;border-radius:1px}.sp.pile small{display:none}
 /* toutes les couleurs viennent des pochettes. Écouté : une étiquette claire avec la date, en bas du dos */
 .sp.pile{cursor:default;pointer-events:none}.sp.pile b,.sp.pile i{opacity:.82}
 @media(hover:hover){.sp:not(.pile):hover{transform:translateY(-6px)}}
