@@ -52,8 +52,8 @@ U.pourLien=(L,o)=>{
   /* une page en ligne ne peut pas dépasser 1 Mo : au-delà, les avis les plus anciens n'y sont pas */
   let k=l.length,d=fait(k);while(k&&new TextEncoder().encode(JSON.stringify(d)).length>9e5){k=Math.floor(k*.7);d=fait(k)}return d};
 const ADR=id=>location.origin+location.pathname.replace(/[^/]*$/,'')+'voir.html#'+id;
-/* le lien n'est montré à tout le monde qu'une fois la base prête à le recevoir */
-const OUVERT=false;U.lienOuvert=OUVERT||U.mode==='origine';
+/* ouvert à tout le monde le 25 décembre 2026, une fois la règle posée dans Firebase */
+const OUVERT=true;U.lienOuvert=OUVERT||U.mode==='origine';
 function bloc(el,v){
   const C=U.cloud;if(!C||!U.lienOuvert){el.hidden=true;return}
   let sur=0,err='';

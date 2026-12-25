@@ -24,14 +24,14 @@ function invites(L){
   return[...M.values()].map(e=>({...e,q:Q.find(a=>qui(a).some(n=>nq(n)===nq(e.n))),h:[...e.av].sort((p,q)=>q[1]-p[1]).map(x=>x[0])})).sort((p,q)=>q.c-p.c||!!q.q-!!p.q||q.d.localeCompare(p.d)).slice(0,14)}
 /* a-t-il au moins un vrai projet à lui ? On part du son où on l'a entendu : Deezer dit exactement quel artiste y est crédité, donc pas d'homonyme.
    Puis on garde les projets que sa page montre et qui sont bien à cet artiste-là. La réponse est gardée une semaine : { nom : {t, n} } */
-const IK='uziInv',memo=()=>ls.get(IK,{});
+const IK='uziInv2',memo=()=>ls.get(IK,{});
 const projets=e=>{const c=memo()[nq(e.n)];return c&&Date.now()-c.t<6048e5?c.n:undefined};
 const dz=async p=>{for(let i=0;;i++){const d=await U.jsonp(`https://api.deezer.com/${p}${p.includes('?')?'&':'?'}output=jsonp`);if(!d.error)return d;if(d.error.code!==4||i>2)throw new Error('deezer');await new Promise(r=>setTimeout(r,2500))}};
 async function verifie(e){
   const k=nq(e.n);let id=0;
   for(const[a,t]of e.s.slice(-3)){const z=await U.chezDeezer(a);if(z===undefined)throw new Error('réseau');if(!z)continue;const l=(await dz(`album/${z}/tracks?limit=200`)).data||[],x=l.find(x=>nq(x.title)===nq(t))||l.find(x=>U.nu(x.title)===U.nu(t));if(!x)continue;
     const c=((await dz('track/'+x.id)).contributors||[]).find(c=>nq(c.name)===k);if(c){id=c.id;break}}
-  let n=0;if(id){const S=new Set(((await dz(`artist/${id}/albums?limit=100`)).data||[]).map(a=>a.id));if(S.size){const D=await U.missing(e.n,[],{...U.echo(e.n),lo:true});n=D.filter(a=>S.has(a.dz)&&!a.abs).length;if(n<D.filter(a=>!a.abs).length/2)n=0}}
+  let n=0;if(id){const S=new Set(((await dz(`artist/${id}/albums?limit=100`)).data||[]).map(a=>a.id));if(S.size){const non=await U.ecartes(e.n),D=(await U.missing(e.n,[],{...U.echo(e.n),lo:true})).filter(a=>!non.includes(nq(a.title)));n=D.filter(a=>S.has(a.dz)&&!a.abs).length;if(n<D.filter(a=>!a.abs).length/2)n=0}}
   const o=memo();o[k]={t:Date.now(),n};ls.set(IK,Object.fromEntries(Object.entries(o).sort((p,q)=>q[1].t-p[1].t).slice(0,200)))}
 let CA=[],vu=false,go=false;const fait=new Set();
 const bons=()=>CA.map(e=>({...e,p:projets(e)})).filter(e=>e.q||e.p>0).slice(0,3);
