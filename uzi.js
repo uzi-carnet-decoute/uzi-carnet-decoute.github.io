@@ -257,7 +257,7 @@ const Tk=new Map();
 function inside(id,lo){if(!Tk.has(id)){const p=dz(`album/${id}?output=jsonp`,0,lo).then(async d=>{const t=await entier(d,p=>dz(p,0,lo));return{t:[...new Set(t.map(x=>son(x.title)).filter(Boolean))],n:d.nb_tracks||t.length,min:Math.round(secondes(d,t)/60),lb:d.label||'',...(d.available===false?{ko:1}:{}),de:nq((d.artist||{}).name),dn:(d.artist||{}).name||'',upc:d.upc||'',ft:t.flatMap(x=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)/i.exec(x.title);return m?names(m[1]).map(nq):[]}),by:[...new Set([(d.artist||{}).name,...(d.contributors||[]).map(c=>c.name)].filter(Boolean).map(nq))]}});Tk.set(id,p);p.catch(()=>Tk.delete(id))}return Tk.get(id)}
 /* un vrai projet : trois sons différents, ou un long format */
 const real=x=>x.t.length>=3||(x.min>=20&&x.t.length>0&&x.t.length===x.n);
-const WEEK=6048e5,DK='uziDisco12',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco10');ls.del('uziDisco11');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziDisco8');ls.del('uziDisco9');ls.del('uziTitres');
+const WEEK=6048e5,DK='uziDisco13',memo=()=>MM||(MM=ls.get(DK,{}));let MM=null,GR={},ID={};ls.del('uziDisco');ls.del('uziDisco10');ls.del('uziDisco11');ls.del('uziDisco12');ls.del('uziDisco2');ls.del('uziDisco3');ls.del('uziDisco4');ls.del('uziDisco5');ls.del('uziDisco6');ls.del('uziDisco7');ls.del('uziDisco8');ls.del('uziDisco9');ls.del('uziTitres');
 /* autres : { sons : ses sons déjà présents chez d'autres artistes du carnet, all : tout le carnet } */
 /* réponses préparées d'avance pour les artistes du premier carnet : { artiste : {t,x,o,d,s} } */
 let grn;const graine=()=>grn||(grn=Promise.all([getJ('data/manque.json',{}),getJ('data/identite.json',{})]).then(([g,i])=>{GR=g||{};ID=i||{}}));
@@ -306,7 +306,7 @@ function known(name,mine,o={}){
   /* une réponse corrigée depuis (data/manque.json) passe devant celle gardée sur l'appareil */
   if(c&&mode!=='mien'&&GR[k]&&GR[k].t>c.t)c=null;
   if(!c){c=GR[k];g=1;if(!c||(mode==='mien'&&!tout(c)))return null}
-  const d=c.d.filter(a=>a.up?!(a.plus<PEU)&&mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
+  const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
   d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return plusNeuf(name,mine,d)}
 /* les albums tout juste sortis, trouvés par l'accueil (nouv.js, plusieurs fois par jour) : sur la page de l'artiste sans attendre la semaine */
 const sortis=(name,mine)=>{const k=nq(name);return(UZI.live.get('uziNeuf',{}).A||[]).filter(a=>Date.now()-Date.parse(a.d)<31*864e5&&names(a.artist).some(x=>nq(x)===k)&&!mine.some(b=>same(a,b)||core(b.title)===core(a.title))).map(({title,artist,year,cover,apple,artistId,n,ep})=>({title,artist,year,cover,apple,artistId,n,ep}))};
@@ -342,8 +342,6 @@ async function yours(a,V){
   if(near)return{t:near.x.i.t,min:+a.minutes||near.x.i.min};
   return{t:(await titles(a)).map(son),min:+a.minutes||0};
 }
-/* une version longue ne vaut la peine d'être proposée qu'à partir de trois sons nouveaux : en dessous, c'est le même album deux fois */
-const PEU=3;
 /* Résultat : ses projets absents (la version la plus complète) ; up = version longue d'un album que tu as déjà ; plus = nombre de sons que tu n'as pas */
 async function missing(name,mine,o={}){
   const old=known(name,mine,o);if(old&&!old.vieux&&!o.log)return old;
@@ -378,9 +376,9 @@ async function missing(name,mine,o={}){
     const ups=new Map(),rest=[];
     C.forEach(x=>{if(x.live)return rest.push(x);
       const p=own.filter(y=>y.t.length&&(x.c===core(y.a.title)||(y.t.length>2&&cov(x.i.t,y.s)>=.4))&&cov(y.t,x.s)>=.8).sort((a,b)=>(x.c===core(b.a.title))-(x.c===core(a.a.title))||cov(x.i.t,b.s)-cov(x.i.t,a.s))[0];
-      if(!p)return rest.push(x);if(x.neuf.length&&x.neuf.length<PEU)return no(x,'un ou deux sons de plus que '+p.a.title);if(x.a.abs)return no(x,'version longue absente d\'Apple Music');if(!x.neuf.length)return no(x,'mêmes sons que '+p.a.title);
+      if(!p)return rest.push(x);if(x.a.abs)return no(x,'version longue absente d\'Apple Music');if(!x.neuf.length)return no(x,'mêmes sons que '+p.a.title);
       /* pas plus de sons, ou pas plus long : c'est une version ralentie ou une autre orthographe */
-      if(x.i.t.length<=p.t.length||(p.min&&x.i.min-p.min<2))return no(x,'pas plus longue que '+p.a.title);
+      if(x.i.t.length<=p.t.length||(p.min&&x.i.min-p.min<(nq(etq(x.a.title))===nq(etq(p.a.title))?2:1)))return no(x,'pas plus longue que '+p.a.title);
       /* une compilation, ou un son de ta version y manque : on ne remplace pas, on propose à côté */
       if((p.min&&x.i.min>p.min*2.3)||p.t.some(t=>!got(x.s,t)))return rest.push(x);
       const b=ups.get(p.a);x.own=p;x.eq=nq(etq(x.a.title))===nq(etq(p.a.title));
@@ -393,7 +391,7 @@ async function missing(name,mine,o={}){
       const n=fresh(x,S);if(cov(x.i.t,S)>=.7&&n.length<2)return no(x,'mêmes sons qu\'un autre projet');
       if(cov(x.i.t,S)>=.6)return plus.push(x);keep.push(x);x.i.t.forEach(t=>S.add(t))});
     /* 3 · surtout des sons connus, mais quelques-uns que tu n'as nulle part */
-    plus.sort((p,q)=>fresh(q,S).length-fresh(p,S).length).forEach(x=>{const n=fresh(x,S);if(n.length<2||(n.length<PEU&&mine.some(b=>racine(b.title)===racine(x.a.title))))return no(x,'mêmes sons que le carnet');
+    plus.sort((p,q)=>fresh(q,S).length-fresh(p,S).length).forEach(x=>{const n=fresh(x,S);if(n.length<2)return no(x,'mêmes sons que le carnet');
       /* l'album d'origine quand sa version longue est déjà proposée : un seul des deux */
       if(keep.some(b=>!b.live&&(b.c===x.c||b.c.startsWith(x.c+' '))&&b.i.t.length>x.i.t.length&&cov(x.i.t,b.s)>=.6))return no(x,'sa version longue est déjà proposée');x.plus=n.length;x.vu=cov(x.i.t,seen)>=.6;keep.push(x);n.forEach(t=>S.add(t))});
     D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,...(mine.some(b=>nq(etq(b.title))===nq(etq(x.a.title)))?{title:x.a.title+' (version longue)'}:{}),n:x.i.n,...(x.plus?{plus:x.plus,vu:x.vu}:{})}))];
@@ -506,7 +504,7 @@ const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
-const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco12','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
+const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco13','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
 const vide=()=>{CACHES.forEach(ls.del);MM=null};
 const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
