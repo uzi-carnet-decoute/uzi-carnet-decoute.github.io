@@ -182,8 +182,12 @@ async function appleLink(a,upc){
   const T=id?(await ask(`lookup?country=fr&entity=album&limit=200&id=${id}`)).filter(r=>r.collectionId):[];l=await vif(pile(T));if(l)return l;
   /* 4 · cette édition n'y est pas (bonus, extension…) : l'album d'origine, plutôt qu'une recherche vide */
   const c=racine(a.title);l=await vif(T.filter(r=>r.trackCount>2&&racine(r.collectionName)===c).sort((p,q)=>Math.abs(p.trackCount-(a.n||0))-Math.abs(q.trackCount-(a.n||0))));if(l)return l;
+  const PA=/\s*[([]([^)\]]*)[)\]]/g,AUT=/\b(live|en concert|instru\w*|remix\w*|acoustic|acoustique|unplugged|a ?cappella|sessions?|d[ée]mos?|karaoke|sped|slowed|chopped|b.?sides?|face [a-z]|vol\w*|tome|part\w*|pt|chapitre|chapter|saison|season|acte?|disc|disque|cd|[ivx]+|\d{1,2})\b/i,par=t=>[...sansM(t).matchAll(PA)].map(m=>m[1]).join(' '),nu0=t=>la(sansM(t).replace(PA,' ')),pa=par(a.title),b=nu0(a.title);
   /* 5 · Apple a ajouté quelque chose après le titre : même artiste, même début, même nombre de sons */
-  const d=la(a.title);const nb=a.n||a.nb;if(nb>2&&d.length>5)l=await vif(T.filter(r=>r.trackCount===nb&&la(r.collectionName).startsWith(d)&&qui(r)));
+  const d=la(a.title),nb=a.n||a.nb;if(nb>2&&d.length>5)l=await vif(T.filter(r=>r.trackCount===nb&&la(r.collectionName).startsWith(d)&&(AUT.test(a.title)||!AUT.test(r.collectionName))&&qui(r)));
+  if(l)return l;
+  /* 6 · une parenthèse d'un seul côté ne compte pas, quoi qu'elle dise, sauf si elle annonce un autre disque (live, instrumental, volume…) */
+  if(b.length>2&&!AUT.test(pa))l=await vif(T.filter(r=>{const p=par(r.collectionName);return!p!==!pa&&!AUT.test(p)&&r.trackCount>2&&nu0(r.collectionName)===b&&qui(r)&&(!nb||Math.abs(r.trackCount-nb)<=Math.max(3,nb*.4))}).sort((p,q)=>Math.abs(p.trackCount-(nb||0))-Math.abs(q.trackCount-(nb||0))));
   /* sa page existe, mais plus rien ne s'écoute */
   return l||(sourd?{apple:'',abs:3}:null);
 }
