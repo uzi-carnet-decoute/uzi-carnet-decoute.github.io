@@ -57,8 +57,8 @@ function chosen(a,from){
   H.innerHTML=`<div class="day1"><button class="cvb" id="hCov" aria-label="Voir ${esc(a.title)}">${img(a,1000)}</button>
   <h1 class="t">${esc(a.title)}</h1><p class="lead">${esc(a.artist)}${a.year?', '+esc(a.year):''}${a.minutes?`<br>${a.minutes} minutes rien que pour toi.`:''}</p>
   <div class="cta"><button class="b1" id="hGo">Entrer dans ma bulle</button>${Q.length>1?'<button class="b2" id="hRe">Un autre</button>':''}</div>
-  <p class="two">${U.mus(a,{c:'lk',id:'hAm'})}<button class="lk" id="hDone">Déjà écouté, je le note</button></p><div class="ail" aria-live="polite"></div></div>`;
-  const ail=()=>{const b=H.querySelector('.ail');if(b)U.ailleurs(b,a,$('hAm'))};ail();
+  <p class="two">${U.mus(a,{c:'lk',id:'hAm'})}<button class="lk" id="hDone">Déjà écouté, je le note</button></p><div class="ail" aria-live="polite"></div><p class="ec" aria-live="polite"></p></div>`;
+  const ail=()=>{const b=H.querySelector('.ail');if(b)U.ailleurs(b,a,$('hAm'));U.ecartDit(H.querySelector('.ec'),a).catch(()=>{})};ail();
   if(from){const c=$('hCov'),r=c.getBoundingClientRect();c.style.background=`center/cover url("${from.src}")`;c.style.transformOrigin='0 0';
     c.animate([{transform:`translate(${from.r.left-r.left}px,${from.r.top-r.top}px) scale(${from.r.width/r.width})`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'});
     [...c.parentNode.children].slice(1).forEach((e,k)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:90+k*50,easing:'ease-out',fill:'backwards'}))}

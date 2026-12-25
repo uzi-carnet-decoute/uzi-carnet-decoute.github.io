@@ -75,6 +75,9 @@ U.ailleurs=async(el,a,btn)=>{
   el.innerHTML=t?`<p>${t}</p>${l.length?`<div>${l.map(y=>`<a class="b3" href="${esc(lien(d,y))}" target="_blank" rel="noopener">Ouvrir sur ${NOM[y]}</a>`).join('')}</div>`:''}`:''};
 addEventListener('uziapp',()=>{if(der&&der[0].isConnected)U.ailleurs(...der)});
 
+/* « sur Apple Music, c'est l'autre version » : seulement quand le nombre de titres n'est pas le même */
+U.ecartDit=async(el,a,t)=>{if(!el)return;el.textContent='';if(app()!=='apple'||!a.apple||!a.dz)return;const l=t||await U.titles(a).catch(()=>null);if(!l||!l.length)return;const e=await U.ecart(a,l.length);if(!e||!el.isConnected||app()!=='apple')return;
+  el.textContent=`Sur Apple Music, ${e.nom?`c'est « ${e.nom} »`:'c\'est une autre version'} : ${e.n} titre${e.n>1?'s':''} au lieu de ${l.length}.`};
 const change=x=>{ls.set('uziApp',x);rafraichit();exact();spotify();youtube();dispatchEvent(new Event('uziapp'))};
 /* premier bouton touché : on demande, et le choix ouvre l'album dans la foulée */
 document.addEventListener('click',e=>{
