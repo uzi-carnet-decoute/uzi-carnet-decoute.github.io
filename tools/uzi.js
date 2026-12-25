@@ -202,27 +202,32 @@ const twin=(a,b)=>num(nq(etq(a.title)))===num(nq(etq(b.title)))&&names(a.artist)
 /* tout : garder aussi les éditions qui portent le même titre */
 /* Deezer range chez un artiste tous les albums où on l'entend, même sur un seul son. C'est Apple qui dit à qui l'album est crédité.
    Rend { artist, apple } si c'est aussi son album, 0 s'il n'y est qu'invité, null si on ne sait pas */
-async function credit(titre,de,k,upc){
+async function credit(titre,de,k,upc,qui){
   /* le code-barres d'abord : un album sorti cette nuit n'est pas encore dans la recherche d'Apple */
   const u=String(upc||'').replace(/^0+/,'');if(u){const d=await within(itunes(`lookup?country=fr&upc=${u}`),7000).catch(()=>null),r=((d&&d.results)||[]).find(r=>r.collectionId&&nq(etq(r.collectionName))===nq(etq(titre)));
     if(r)return names(r.artistName).some(n=>nq(n)===k)?{artist:r.artistName,apple:String(r.collectionViewUrl||'').split('?')[0]}:0}
   const d=await within(itunes(`search?media=music&entity=album&country=fr&limit=15&term=${encodeURIComponent(de+' '+titre)}`),7000).catch(()=>null);if(!d)return null;
   const t=nq(etq(titre)),l=(d.results||[]).map(r=>({r,n:names(r.artistName).map(nq)})).filter(x=>nq(etq(x.r.collectionName))===t&&(x.n.includes(k)||x.n.includes(nq(de)))),m=l.find(x=>x.n.includes(k));
-  return m?{artist:m.r.artistName,apple:String(m.r.collectionViewUrl||'').split('?')[0]}:l.length?0:null}
+  if(m)return{artist:m.r.artistName,apple:String(m.r.collectionViewUrl||'').split('?')[0]};if(l.length)return 0;
+  /* sorti ces jours-ci : il n'est encore que sur la page Apple de l'artiste */
+  if(qui)for(const i of (await homonymes(qui).catch(()=>[])).slice(0,2)){const P=await page(i).catch(()=>null),r=P&&P.l.find(r=>r.t===t&&r.u&&names(r.a).some(n=>nq(n)===k));if(r)return{artist:r.a,apple:r.u}}
+  return null}
 async function signe(r,x,kn,lo){
   const k=nq(x.name);await graine();const ok=new Set(((ID[k]||{}).ok||[]).map(core));
   const M=new Map(((await dz(`search/album?limit=100&output=jsonp&q=${encodeURIComponent('artist:"'+x.name.replace(/"/g,'')+'"')}`,0,lo).catch(()=>({}))).data||[]).map(a=>[a.id,(a.artist||{}).name]));let q=0;
   const R=await Promise.all(r.map(async a=>{
     const de=M.get(a.dz)||await inside(a.dz,lo).then(i=>i.dn).catch(()=>x.name)||x.name;
-    if(nq(de)===k||names(de).some(n=>nq(n)===k)){a.artist=de;return a}
+    const neuf=Date.now()-Date.parse(a.rd)<45*864e5;delete a.rd;const i=neuf||nq(de)!==k?await inside(a.dz,lo).catch(()=>({by:[]})):{by:[]};
+    if(nq(de)===k||names(de).some(n=>nq(n)===k)){a.artist=de;
+      if(neuf&&i.by.length>1&&i.by.length<4){const c=await credit(a.title,de,k,i.upc,x.name);if(c&&names(c.artist).length>1)Object.assign(a,c,{co:1})}return a}
     if(ok.has(core(a.title))||kn.has(core(a.title)))return a;
-    if(++q>10)return null;const c=await credit(a.title,de,k,await inside(a.dz,lo).then(i=>i.upc).catch(()=>''));return c?Object.assign(a,c,{co:1}):null}));
+    if(++q>10)return null;const c=await credit(a.title,de,k,i.upc,neuf?x.name:'');return c?Object.assign(a,c,{co:1}):null}));
   return R.filter(Boolean)}
 async function disco(name,found=[],known=[],tout=false,lo=false){
   let vu=false;
   try{const d=await dz(`search/artist?limit=25&output=jsonp&q=${encodeURIComponent(name)}`,0,lo),H=(d.data||[]).filter(r=>nq(r.name)===nq(name)).sort((p,q)=>q.nb_fan-p.nb_fan).slice(0,known.length?4:1),kn=new Set(known.map(a=>core(a.title))),
       O=await Promise.all(H.map(x=>dz(`artist/${x.id}/albums?limit=100&output=jsonp`,0,lo).then(l=>({x,l,k:(l.data||[]).filter(a=>kn.has(core(a.title))).length}),()=>null))),best=O.filter(Boolean).sort((p,q)=>q.k-p.k)[0];vu=O.every(Boolean);
-    if(best){const{x,l}=best;let r=(tout?x=>x:uniq)((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));/* un « EP » d'un seul son est un single */
+    if(best){const{x,l}=best;let r=(tout?x=>x:uniq)((l.data||[]).filter(a=>a.record_type!=='single').map(a=>({dz:a.id,title:a.title,artist:x.name,year:+String(a.release_date).slice(0,4)||'',rd:a.release_date,cover:a.cover_xl||a.cover_big||'',...(a.record_type==='ep'?{ep:1}:{})})));/* un « EP » d'un seul son est un single */
       const S=await Promise.all(r.map(a=>a.ep?inside(a.dz,lo).then(real).catch(()=>true):true));r=await signe(r.filter((a,i)=>S[i]),x,kn,lo);if(r.length){r.sure=best.k>0;r.nom=x.name;return r}}}catch(e){}
   const ids=[...new Set(found.filter(a=>nq(a.artist)===nq(name)&&a.artistId).map(a=>a.artistId))].slice(0,4);
   const L=await Promise.all(ids.map(id=>itunes(`lookup?country=fr&entity=album&limit=200&id=${id}`).then(d=>uniq((d.results||[]).filter(r=>r.wrapperType==='collection'&&r.trackCount>2).map(fromApple))).catch(()=>[])));
