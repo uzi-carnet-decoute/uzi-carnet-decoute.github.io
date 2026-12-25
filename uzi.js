@@ -418,18 +418,29 @@ function invites(a,f){
   const T=(a.tracklist||[]).map(plein),son=t=>{if(!t||aFt(t))return t;return T.find(x=>nq(x)===nq(t))||T.find(x=>nu(x)===nu(t))||plein(t)};
   return{...a,...(a.tracklist?{tracklist:T}:{}),...(a.fav_track?{fav_track:son(a.fav_track)}:{}),...(a.re?{re:a.re.map(r=>r.fav_track?{...r,fav_track:son(r.fav_track)}:r)}:{})};
 }
+/* deux fois le même album dans la pile, ajouté depuis deux artistes : même lien, même numéro, ou même titre et l'un des crédits contient l'autre */
+const doublon=(x,y)=>{const i=numA(x.apple),j=numA(y.apple);if(i&&i===j||x.dz&&x.dz===y.dz)return true;if((i&&j)||nq(etq(x.title))!==nq(etq(y.title))||(x.year&&y.year&&Math.abs(x.year-y.year)>1))return false;
+  const X=names(x.artist).map(nq),Y=names(y.artist).map(nq);return X.every(n=>Y.includes(n))||Y.every(n=>X.includes(n))};
+/* on garde celui au crédit le plus complet, avec ce que l'autre savait en plus */
+function sansDoublon(l){const R=[];l.forEach(x=>{const i=R.findIndex(y=>doublon(x,y));if(i<0)return R.push(x);const y=R[i],[a,b]=names(x.artist).length>names(y.artist).length?[x,y]:[y,x];
+  R[i]={...a,apple:a.apple||b.apple||'',cover:a.cover||b.cover||'',minutes:a.minutes||b.minutes||0,...(a.dz||b.dz?{dz:a.dz||b.dz}:{}),...(a.feats||b.feats?{feats:a.feats||b.feats}:{})}});return R}
+function ranger(){const k=mode==='mien'?'uziQueue':'uziQAdd',l=ls.get(k,[]),r=sansDoublon(l);if(r.length<l.length)ls.set(k,r)}
+/* l'album choisi aujourd'hui suit la correction de son crédit */
+function suivre(Q){const p=ls.get('qpick',null);if(!p||Q.some(x=>same(x,p)))return;const x=Q.find(x=>nq(x.title)===nq(p.title)&&names(p.artist).some(n=>names(x.artist).some(m=>nq(m)===nq(n))));if(x)ls.set('qpick',{...p,artist:x.artist})}
 async function compose(){
+  if(mode!=='visite')ranger();
   const b=await loadBase();let L,Q,F={...b.F},A={...b.A};
   if(mode!=='visite')repare(b.Q);
-  if(mode==='mien'){L=ls.get('uziAlbums',[]);Q=ls.get('uziQueue',[]);F={}}
+  if(mode==='mien'){L=ls.get('uziAlbums',[]);Q=ls.get('uziQueue',[]).filter(x=>!L.some(y=>doublon(x,y)));F={}}
   else if(mode==='visite'){L=b.L;Q=b.Q}
   else{
     let P=ls.get('icePending',[]);
     if(b.ok){const left=P.filter(p=>!b.L.some(x=>same(x,p)));if(left.length!==P.length){ls.set('icePending',left);P=left}}
     const re=ls.get('uziRe',[]),add=ls.get('uziQAdd',[]),del=ls.get('uziQDel',[]);
     L=[...b.L,...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
-    const tous=[...b.Q,...b.L];Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!tous.some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
+    const tous=[...b.Q,...b.L];Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!tous.some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p)||(add.some(d=>same(d,x))&&doublon(x,p)))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
+  if(mode!=='visite')suivre(Q);
   L=L.map(a=>invites(a,F[a.title]));
   L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
   Q.forEach(a=>{if(!F[a.title]&&a.feats&&a.feats.length)F[a.title]=a.feats});
@@ -454,7 +465,10 @@ async function credits(){
       if(ls.get(k,[]).some(y=>same(y,{...x,...p})))db.unqueue(x);else db.patch(x,p);
       if(q){if(Q.some(y=>y!==q&&same(y,{...x,...p})))Q.splice(Q.indexOf(q),1);else Object.assign(q,p)}}
     ls.set('uziCred',[...vu].slice(-900))}
-  if(bouge&&window.UZI.soft)window.UZI.soft()}
+  if(!bouge)return;
+  /* un crédit corrigé peut en rejoindre un autre déjà là, dans la pile ou parmi les albums écoutés */
+  ranger();const{L}=await data;for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(!l.some(x=>x.dz===q.dz))continue;if(L.some(y=>doublon(q,y))||Q.some((y,j)=>j<i&&doublon(q,y)))Q.splice(i,1)}
+  suivre(Q);if(window.UZI.soft)window.UZI.soft()}
 data.then(()=>setTimeout(()=>credits().catch(()=>{}),4000));
 // les modules lisent data/*.json : on leur sert le carnet composé
 window.fetch=function(input,init){
