@@ -38,10 +38,12 @@ let ALL=[],A=[],open=null;
 const colore=()=>document.querySelectorAll('#trk .sp').forEach(b=>{const a=ALL[+b.dataset.s];if(a&&a.col){b.style.setProperty('--c',a.col.c);b.style.setProperty('--t',a.col.t)}});
 async function teinte(){const T=ALL;let k=0;await Promise.all(Array.from({length:12},async()=>{while(k<T.length&&T===ALL){const a=T[k++];a.pal=await palOf(a.cover)}}));if(T!==ALL)return;assign(ALL);colore();
   const l=new Set(ALL.map(a=>a.cover)),e=Object.entries(CC).filter(([k])=>l.has(k));ls.set('spinePal2',Object.fromEntries(e.slice(-600)))}
+/* épaisseur du dos, d'après la durée : court, normal, double */
+const epais=a=>{const m=+a.minutes||0;return m>75?18:m>55?16:m>=28||!m?14:13};
 function shelf(){
   const rack=$('rack');if(!rack)return;curEl=null;open=null;$('acurb').parentNode.hidden=!ALL.length;
   if(!ALL.length){rack.innerHTML='<p class="none vide">Tes albums se rangeront ici.</p>';$('ahint').hidden=true;decor(true);return}
-  const set=z=>ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=19+h%7,dh=(h>>>4)%30;
+  const set=z=>ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=epais(a),dh=(h>>>4)%60-30;
     return `<button class="sp${a.ok?'':' pile'}${z?' bis':''}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
   rack.innerHTML=`<div class="trk" id="trk">${set(0)}${set(1)}${set(1)}</div>`;
   requestAnimationFrame(measure);
@@ -49,7 +51,9 @@ function shelf(){
 /* peu d'albums : on voit le fond de l'étagère, donc l'image sans l'ombre de la rangée */
 const decor=v=>{const e=document.querySelector('.arc'),i=e.querySelector('.arf'),s=`archives/${v?'vide':'etagere'}.webp`;e.classList.toggle('vide',v);if(i.getAttribute('src')!==s)i.src=s};
 const loop={one:0,on:false,x:0,v:0,raf:0,moved:false};
-function measure(){const r=$('rack'),t=$('trk');if(!r||!t||!r.offsetParent)return;t.classList.remove('peu');loop.one=t.scrollWidth/3;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;decor(!loop.on);t.classList.toggle('peu',!loop.on);if(!loop.on)loop.x=0;apply()}
+function measure(){const r=$('rack'),t=$('trk');if(!r||!t||!r.offsetParent)return;t.classList.remove('peu');loop.one=t.scrollWidth/3;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;decor(!loop.on);t.classList.toggle('peu',!loop.on);if(!loop.on)loop.x=0;else if(!loop.pose)debut();apply()}
+/* on ouvre l'étagère sur le dernier album écouté, au milieu */
+function debut(){const k=ALL.findIndex(a=>a.ok&&a.ref===A[0]),b=k<0?null:$('trk').children[k];if(!b)return;loop.pose=true;loop.x=b.offsetLeft+b.offsetWidth/2-$('rack').clientWidth/2}
 function apply(){const t=$('trk');if(!t)return;let x=loop.x;if(loop.on){x=((x%loop.one)+loop.one)%loop.one;loop.x=x;t.style.transform=`translate3d(${-(x+loop.one).toFixed(1)}px,0,0)`}else t.style.transform='translate3d(0,0,0)';cursor()}
 function glide(){cancelAnimationFrame(loop.raf);const step=()=>{loop.v*=.95;loop.x+=loop.v;apply();if(Math.abs(loop.v)>.25)loop.raf=requestAnimationFrame(step)};loop.raf=requestAnimationFrame(step)}
 function drag(rack){
@@ -83,7 +87,7 @@ function close(){$('af').classList.remove('on');document.querySelectorAll('.sp.o
 let curEl=null;
 function cursor(){const r=$('rack');if(!r||!r.offsetParent||!$('trk'))return;const mid=r.getBoundingClientRect().left+r.clientWidth/2;let best=null,bd=1e9;
   for(const b of $('trk').children){if(!loop.on&&b.classList.contains('bis'))break;const q=b.getBoundingClientRect();const d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b}}
-  if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('inpile',!a.ok);bt.dataset.s=best.dataset.s}
+  if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b>, ${esc(a.title)}${a.ok?'':'<u>, dans la pile</u>'}`;bt.classList.toggle('inpile',!a.ok);bt.dataset.s=best.dataset.s}
 
 function range(L,P){
   A=L.map((a,k)=>[a,k]).sort((a,b)=>String(b[0].date).localeCompare(String(a[0].date))||b[1]-a[1]).map(x=>x[0]);
@@ -91,13 +95,13 @@ function range(L,P){
   for(const [l,ok] of [[L,true],[P,false]])for(const a of l){const t=UZI.nq(a.title)+'|'+UZI.nq(a.artist);if(seen.has(t))continue;seen.add(t);ALL.push(ok?{...a,ok,ref:a}:{...a,ok})}
   const cl=new Map(),key=s=>{let k=cl.get(s);if(k==null)cl.set(s,k=String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));return k},co=new Intl.Collator('fr').compare;
   ALL.sort((p,q)=>co(key(p.artist),key(q.artist))||(q.year||0)-(p.year||0)||co(key(p.title),key(q.title)));
-  $('acnt').textContent=`${L.length} écouté${L.length>1?'s':''} · ${P.length} dans la pile`;
+  $('acnt').textContent=`${L.length} écouté${L.length>1?'s':''}, ${P.length} dans la pile`;
   ALL.forEach(a=>{a.pal=CC[a.cover]||null});assign(ALL);shelf();teinte();
 }
 UZI.data.then(({L,Q})=>{
   range(L,Q);UZI.etagere=()=>{close();range(L,Q)};
   const rack=$('rack');drag(rack);
-  rack.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)pick(b)});
+  rack.addEventListener('click',e=>{let b=e.target.closest('.sp:not(.pile)'),m=16;/* dos fins : le doigt vise le disque écouté le plus proche */if(!b)rack.querySelectorAll('.sp:not(.pile)').forEach(x=>{const q=x.getBoundingClientRect(),d=Math.max(q.left-e.clientX,e.clientX-q.right);if(q.width&&d<m){m=d;b=x}});if(b)pick(b)});
   $('acurb').onclick=()=>{if(curEl&&!curEl.classList.contains('pile'))pick(curEl)};
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,200)});
   new MutationObserver(()=>requestAnimationFrame(measure)).observe(document.querySelector('.view[data-v=carnet]'),{attributes:true,attributeFilter:['class']});
