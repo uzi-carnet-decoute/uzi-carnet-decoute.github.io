@@ -1,8 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><title>k</title><pre id="o" style="white-space:pre-wrap">…</pre><iframe id="f" style="width:390px;height:1px"></iframe><script>
-localStorage.setItem('uziNonCompte','1');const f=document.getElementById('f'),O=document.getElementById('o'),P=x=>O.textContent+=(typeof x==='string'?x:JSON.stringify(x))+'\n';f.src='../index.html';
-f.onload=async()=>{const w=f.contentWindow,W=ms=>new Promise(r=>setTimeout(r,ms));await W(3000);const U=w.UZI,A=async(n,q)=>{for(let i=0;i<4;i++){try{const d=await U.apple(q);P('== '+n);return d}catch(e){P(n+' ko '+e.message);await W(4000)}}return{results:[]}},m=r=>[r.collectionId,r.collectionName,r.artistName,r.artistId,(r.releaseDate||'').slice(0,10),r.trackCount,r.trackName,r.isStreamable];
-let d;try{d=await U.search('dieu sauve kiwibunny nelick');P('recherche');d.slice(0,5).forEach(a=>P([a.title,a.artist,a.year,a.apple,a.dz,a.abs]))}catch(e){P('search '+e.message)}
-for(const a of (d||[]).filter(a=>/kiwi/i.test(a.title)).slice(0,2)){try{P(['appleLink',a.title,await U.appleLink({...a,apple:''}),a.apple])}catch(e){P('al '+e.message)}await W(3000)}
-const J=(u)=>U.jsonp(u);for(const [n,u] of [['id','lookup?id=1442730393&entity=song&country=fr'],['cherche','search?term=dieu+sauve+kiwibunny&entity=album&country=fr&limit=10']]){try{const r=await J('https://itunes.apple.com/'+u);P('== '+n);r.results.slice(0,8).forEach(x=>P(m(x)))}catch(e){P(n+' '+e.message)}await W(3500)}
-{const a=(d||[]).find(a=>/^dieu/i.test(a.title));P(await U.lienSur(a));P([a.title,a.apple,a.abs]);const D=await U.missing('nelick',[],{});P(D.map(a=>[a.title,a.year,(a.apple||'').slice(-14),a.abs]))}P('TERMINE')}
-</script>
