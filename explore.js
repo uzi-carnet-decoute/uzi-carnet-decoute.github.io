@@ -27,7 +27,7 @@ const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splic
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){
   index();prevoir(1500);U.etagere&&U.etagere();U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
-  if(!built)return;const y=scrollY,n=shown;if(dec==null)epoques();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
+  if(!built)return;const y=scrollY,n=shown;U.trajet&&U.trajet();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
 }
 
 U.soft=soft;
@@ -183,10 +183,12 @@ const dOf=a=>a.year?Math.floor(a.year/10)*10:null;
 const byA=(p,q)=>nq(p.artist).localeCompare(nq(q.artist),'fr')||(q.year||0)-(p.year||0);
 function list(){const k=nq($('exQ').value);let r=all.filter(a=>(dec==null||dOf(a)===dec)&&(!k||nq(a.title+' '+a.artist).includes(k)));
   if(sort==='az')r.sort(byA);if(sort==='new')r.sort((p,q)=>(q.year||0)-(p.year||0)||byA(p,q));if(sort==='old')r.sort((p,q)=>(p.year||9999)-(q.year||9999)||byA(p,q));if(sort==='court')r.sort((p,q)=>(p.minutes||999)-(q.minutes||999));return r}
+/* choisir une décennie : un petit choix à côté du tri */
+const decades=()=>{const m={};all.forEach(a=>{const d=dOf(a);if(d)m[d]=(m[d]||0)+1});const k=Object.keys(m).map(Number).sort((a,b)=>b-a);return k.length<2?'':`<select id="exD" aria-label="Choisir une décennie"><option value="">Toutes les années</option>${k.map(d=>`<option value="${d}"${dec===d?' selected':''}>Années ${d} (${m[d]})</option>`).join('')}</select>`};
 const miss=()=>{const v=$('exQ').value.trim();if(!v)return `<div class="miss"><p>${dec!=null?'Aucun album de ces années-là.':'Ton carnet est vide. Ajoute un premier album juste au-dessus.'}</p></div>`;return `<div class="miss"><p><b>${esc(v)}</b> n'est pas enregistré.</p>${v&&U.mode!=='visite'?'<button type="button" class="b3" data-miss>Le chercher pour l\'ajouter</button>':''}</div>`};
 function draw(more){
   const k=nq($('exQ').value);
-  $('exM').innerHTML=(dec!=null?`<button aria-pressed="true" data-nd>Années ${dec} ×</button>`:'')+[['albums','Albums'],['artistes','Artistes']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${view===v}">${t}</button>`).join('')+(view==='albums'?`<select id="exS" aria-label="Trier">${[['az','Par artiste'],['new','Récents d\'abord'],['old','Anciens d\'abord'],['court','Les plus courts']].map(([v,t])=>`<option value="${v}"${sort===v?' selected':''}>${t}</option>`).join('')}</select>`:'');
+  $('exM').innerHTML=[['albums','Albums'],['artistes','Artistes']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${view===v}">${t}</button>`).join('')+decades()+(view==='albums'?`<select id="exS" aria-label="Trier">${[['az','Par artiste'],['new','Récents d\'abord'],['old','Anciens d\'abord'],['court','Les plus courts']].map(([v,t])=>`<option value="${v}"${sort===v?' selected':''}>${t}</option>`).join('')}</select>`:'');
   if(view==='artistes'){const r=arts.filter(x=>(!k||nq(x.n).includes(k))&&(dec==null||x.a.some(a=>dOf(a)===dec)));$('exC').textContent=plur(r.length,'artiste');
     $('exL').className='al';$('exL').innerHTML=r.map(x=>`<button class="ln" data-a="${esc(x.n)}">${face(x)}<span><b>${esc(x.n)}</b><small>${x.ok} sur ${plur(x.a.length,'album')}</small></span><span class="rt"><i class="ex" role="img" aria-label="Des projets à ajouter" hidden>!!</i><em class="mg"><i style="width:${x.ok/x.a.length*100}%"></i></em></span></button>`).join('')||miss();$('exP').hidden=true;watch();poseFaces();return}
   const r=list();if(!more)shown=0;const part=r.slice(shown,shown+60);shown+=part.length;$('exC').textContent=k?`${plur(r.length,'album')} dans ton carnet, dont ${r.filter(heard).length} écouté${r.filter(heard).length>1?'s':''}`:plur(r.length,'album');
@@ -206,23 +208,17 @@ function zone(){
   S.innerHTML=`<button class="zc" aria-label="Voir ${esc(a.title)}">${img(a,600)}</button><div><h2>Hors zone</h2><p><b>${esc(a.title)}</b><br>${esc(a.artist)}</p><p>${why(a)}</p><button class="b1">Voir l'album</button></div>`;
   U.palette(a).then(p=>{S.style.setProperty('--h1',p.dom);S.style.setProperty('--h2',p.acc)});S.querySelectorAll('button').forEach(b=>b.onclick=()=>U.album(a));
 }
-function epoques(){
-  const m={};all.forEach(a=>{const d=dOf(a);if(!d)return;(m[d]=m[d]||[0,0])[heard(a)?0:1]++});const ks=Object.keys(m).map(Number).sort((a,b)=>a-b);if(ks.length<2){$('exE').hidden=true;return}
-  const D=[];for(let d=ks[0];d<=ks[ks.length-1];d+=10)D.push(d);const mx=Math.max(...D.map(d=>m[d]?m[d][0]+m[d][1]:0)),old=all.filter(a=>a.year&&a.year<2000).length;
-  $('exE').innerHTML=`<h2>Tes époques</h2><p>${old?`${plur(old,'album')} d'avant 2000 sur ${all.length}. Touche une décennie pour la fouiller.`:'Touche une décennie pour la fouiller.'}</p><div class="ep">${D.map(d=>{const [o,p]=m[d]||[0,0],n=o+p;return `<button data-e="${d}" ${n?'':'disabled'} aria-pressed="false" aria-label="Années ${d} : ${plur(n,'album')}, dont ${o} écouté${o>1?'s':''}"><em>${n||''}</em><i style="height:${n?Math.max(3,n/mx*100):1}%"><u style="height:${n?o/n*100:0}%"></u></i><b>${String(d).slice(2)}</b></button>`}).join('')}</div>`;
-  $('exE').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const d=+b.dataset.e;dec=dec===d?null:d;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.e===dec));view='albums';draw();if(dec!=null)$('exM').scrollIntoView({behavior:'smooth',block:'start'})};
-}
 function door(){
   const S=$('exFil');if(S.classList.contains('ferme'))return;if(!all.some(a=>(F[a.title]||[]).length||U.names(a.artist).length>1)){S.hidden=true;return}
   S.innerHTML='<span class="fdt"><b>Le fil.</b><small id="fdN">Qui a fait un son avec qui ?</small></span><canvas id="fdC" aria-hidden="true"></canvas><span class="b1">Dérouler le fil</span>';S.onclick=()=>ICEtab('fil');
   U.load('fil.js').then(()=>ICEfil.preview($('fdC'))).then(r=>{if(r)$('fdN').textContent=`${r.n} artistes, ${r.e} connexions. Qui a fait un son avec qui ?`}).catch(()=>{});
 }
 function build(){
-  if(built)return;built=true;zone();epoques();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
+  if(built)return;built=true;zone();U.trajet&&U.trajet();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
   door();
   $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exFill').onclick=()=>U.fill();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
-  $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nd!=null){dec=null;$('exE').querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',false))}else view=b.dataset.v;draw()};
-  $('exM').onchange=e=>{sort=e.target.value;draw()};
+  $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;draw()};
+  $('exM').onchange=e=>{if(e.target.id==='exD')dec=e.target.value?+e.target.value:null;else sort=e.target.value;draw()};
   $('exL').onclick=e=>{if(e.target.closest('[data-miss]'))return U.add($('exQ').value.trim());const t=e.target.closest('button[data-t]'),a=e.target.closest('[data-a]');if(t)U.album(all[+t.dataset.t]);if(a)U.artist(a.dataset.a)};
 }
 function index(){EC=AK=null;const s=new Set();all=[...L,...Q].filter(a=>{const k=KA(a);if(s.has(k))return false;s.add(k);return true});
@@ -232,5 +228,5 @@ const ready=U.data.then(d=>{L=d.L;Q=d.Q;F=d.F;ART=d.A;index();setTimeout(()=>U.f
 /* où on en est dans la liste, pour y revenir après un rechargement */
 UZI.exState=s=>{if(!s)return{view,dec,sort,q:$('exQ').value,shown};view=s.view;dec=s.dec;sort=s.sort;$('exQ').value=s.q||'';back0=s.shown||0};
 let back0=0;
-UZI.onTab=t=>{if(t==='explore')ready.then(build)};
+UZI.onTab=t=>{if(t==='explore')ready.then(()=>{if(built&&$('exT').dataset.j!==U.dkey())U.trajet&&U.trajet();build()})};
 })();
