@@ -171,6 +171,6 @@ fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   stats();cal();recap();grid();wall();
   if(A.length)show(start>=0?start:0);else $('stage').hidden=true;
   $('upd').textContent='Dernière écoute : '+(A[0]?fdate(A[0].date):'—');
-}).catch(()=>{$('badge').innerHTML='<p class="empty">Le carnet ne charge pas. Vérifie ta connexion et rouvre la page.</p>'});
+}).catch(e=>{console.error(e);$('badge').innerHTML='<p class="empty">Le carnet ne charge pas. Vérifie ta connexion et rouvre la page.</p>'});
 
 }

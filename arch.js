@@ -44,7 +44,7 @@ function shelf(){
   const rack=$('rack');if(!rack)return;curEl=null;open=null;$('acurb').parentNode.hidden=!ALL.length;
   if(!ALL.length){rack.innerHTML='<p class="none vide">Tes albums se rangeront ici.</p>';$('ahint').hidden=true;decor(true);return}
   const set=z=>ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=epais(a),dh=(h>>>4)%60-30;
-    return `<button class="sp${a.ok?'':' pile'}${z?' bis':''}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
+    return `<button class="sp${a.ok?'':' pile'}${z?' bis':''}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i>${a.ok?`<small><u>${sd(a.date)}</u></small>`:''}</button>`}).join('');
   rack.innerHTML=`<div class="trk" id="trk">${set(0)}${set(1)}${set(1)}</div>`;
   requestAnimationFrame(measure);
 }
