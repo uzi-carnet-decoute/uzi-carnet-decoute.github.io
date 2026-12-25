@@ -298,7 +298,7 @@ function known(name,mine,o={}){
   if(!c){c=GR[k];g=1;if(!c||(mode==='mien'&&!tout(c)))return null}
   const d=c.d.filter(a=>a.up?mine.some(b=>b.title===a.up):!mine.some(b=>same(a,b)||(!a.plus&&core(b.title)===core(a.title))));d.sure=c.s;
   d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return plusNeuf(name,mine,d)}
-/* les albums tout juste sortis, trouvés par l'accueil (nouv.js, une fois par jour) : sur la page de l'artiste sans attendre la semaine */
+/* les albums tout juste sortis, trouvés par l'accueil (nouv.js, plusieurs fois par jour) : sur la page de l'artiste sans attendre la semaine */
 const sortis=(name,mine)=>{const k=nq(name);return(UZI.live.get('uziNeuf',{}).A||[]).filter(a=>Date.now()-Date.parse(a.d)<31*864e5&&names(a.artist).some(x=>nq(x)===k)&&!mine.some(b=>same(a,b)||core(b.title)===core(a.title))).map(({title,artist,year,cover,apple,artistId,n,ep})=>({title,artist,year,cover,apple,artistId,n,ep}))};
 function plusNeuf(name,mine,d){const N=sortis(name,mine).filter(a=>!d.some(b=>core(b.title)===core(a.title)));if(!N.length)return d;
   const r=[...d.filter(a=>a.up),...N,...d.filter(a=>!a.up)];r.sure=true;r.vieux=d.vieux;return r}

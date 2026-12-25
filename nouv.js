@@ -1,10 +1,11 @@
 /* UZI · « Vient de sortir » : les albums, clips et interviews des 15 derniers jours, chez les artistes du carnet.
-   Tout vient de leur page Apple Music à eux (pas d'homonyme), une fois par jour, sans rien demander à personne. */
+   Tout vient de leur page Apple Music à eux (pas d'homonyme), au plus toutes les trois heures, sans rien demander à personne. */
 (()=>{
 const U=UZI,{esc,img,nq,dkey}=U,$=id=>document.getElementById(id),S=$('neuS');if(!S)return;
 const NK='uziNeuf',JOURS=15,MS=864e5,LOT=20;let L=[],Q=[],ART={},plus=false,court=false;
 const PLAY='<i class="pl0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></i>';
-const age=d=>Math.floor((Date.now()-Date.parse(d))/MS),frais=d=>{const n=(Date.now()-Date.parse(d))/MS;return n>=0&&n<=JOURS};
+const age=d=>Math.floor((Date.now()-Date.parse(d))/MS),/* sorti dès minuit le jour dit : Apple note souvent 9 h du matin, alors que l'album s'écoute depuis la nuit */
+  frais=d=>{const n=Math.round((U.pd(dkey())-U.pd(String(d).slice(0,10)))/MS);return n>=0&&n<=JOURS};
 const quand=d=>{const n=Math.round((U.pd(dkey())-U.pd(String(d).slice(0,10)))/MS);return n<=0?'aujourd\'hui':n===1?'hier':`il y a ${n} j`};
 const vis=()=>U.mode==='visite';
 /* ses artistes, les plus présents d'abord */
@@ -13,11 +14,11 @@ const lots=l=>{const r=[];for(let i=0;i<l.length;i+=LOT)r.push(l.slice(i,i+LOT))
 
 async function cherche(){
   if(court||!navigator.onLine)return;let A=artistes();if(!A.length){if(U.live.get(NK,null)){U.live.del(NK);montre()}return}
-  /* déjà fait aujourd'hui : on ne demande que les artistes arrivés depuis. Un ancien relevé sans liste d'artistes est refait */
-  const c=U.live.get(NK,{}),q=A.map(x=>nq(x.n)),suite=c.j===dkey()&&Array.isArray(c.k);
+  /* fait il y a moins de trois heures, et aujourd'hui : on ne demande que les artistes arrivés depuis. Un ancien relevé sans liste d'artistes est refait */
+  const c=U.live.get(NK,{}),q=A.map(x=>nq(x.n)),suite=c.j===dkey()&&Date.now()-c.t<108e5&&Array.isArray(c.k),t=suite?c.t:Date.now();
   if(suite)A=A.filter(x=>!c.k.includes(nq(x.n)));if(!A.length)return;court=true;
   try{
-    const I=await U.numeros(A,ART),ids=[...new Set(I.keys())];if(!ids.length){U.live.set(NK,{j:dkey(),k:suite?[...new Set([...c.k,...q])]:q,A:suite?c.A:[],V:suite?c.V:[]});return}
+    const I=await U.numeros(A,ART),ids=[...new Set(I.keys())];if(!ids.length){U.live.set(NK,{j:dkey(),t,k:suite?[...new Set([...c.k,...q])]:q,A:suite?c.A:[],V:suite?c.V:[]});return}
     const alb=suite?[...c.A]:[],vid=suite?[...c.V]:[];
     for(const l of lots(ids)){
       const r=await U.apple(`lookup?country=fr&entity=album&limit=6&sort=recent&id=${l.join(',')}`);
@@ -33,7 +34,7 @@ async function cherche(){
     /* même album en deux versions : la plus complète, non censurée */
     const B=[];alb.sort((p,q)=>q.n-p.n||q.e-p.e).forEach(a=>{if(!B.some(b=>U.twin(a,b)||(U.core(a.title)===U.core(b.title)&&nq(a.artist)===nq(b.artist))))B.push(a)});
     const vu=new Set(),V=vid.filter(v=>!vu.has(v.r.m)&&vu.add(v.r.m));
-    U.live.set(NK,{j:dkey(),k:suite?[...new Set([...c.k,...q])]:q,A:B,V});montre();U.excl&&U.excl();
+    U.live.set(NK,{j:dkey(),t,k:suite?[...new Set([...c.k,...q])]:q,A:B,V});montre();U.excl&&U.excl();
   }catch(e){}finally{court=false}
 }
 
