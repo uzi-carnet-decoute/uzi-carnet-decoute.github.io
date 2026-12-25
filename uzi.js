@@ -400,7 +400,7 @@ let base=null;
 const loadBase=()=>base||(base=Promise.all([getJ('data/albums.json',null),getJ('data/queue.json',[]),getJ('data/feats.json',{}),getJ('data/artists.json',{})]).then(([L,Q,F,A])=>({ok:!!L,L:L||[],Q,F,A})));
 const featsOf=a=>(a.tracklist||[]).map(t=>{const m=/[([](?:feat|ft|avec|with)\.?\s+([^)\]]+)[)\]]/i.exec(t);return m?[t.replace(m[0],'').trim(),names(m[1])]:null}).filter(Boolean);
 /* le même album rangé depuis dans le carnet, même si le crédit y est plus complet (« Caballero & JeanJass ») */
-const pareil=(x,y)=>same(x,y)||twin(x,y)||!!(appleId(x)&&appleId(x)===appleId(y));
+const pareil=(x,y)=>same(x,y)||twin(x,y)||!!(appleId(x)&&appleId(x)===appleId(y))||!!(numA(x.apple)&&numA(x.apple)===numA(y.apple));
 /* Akimbo : toute copie restée sur l'appareil (« version longue »…) laisse sa place à celle du carnet */
 function repare(Q){
   const k=mode==='mien'?'uziQueue':'uziQAdd',ak=x=>same({title:String(x.title).replace(/\s*[([].*$/,''),artist:x.artist},{title:'Akimbo',artist:'Ziak'});
@@ -438,6 +438,24 @@ async function compose(){
   return{L,Q,F,A,ok:b.ok||mode==='mien'};
 }
 const data=compose();
+/* les albums ajoutés depuis Deezer portaient le nom de l'artiste cherché, même quand il n'y était qu'invité ou qu'ils étaient deux.
+   Une fois par album, Apple dit à qui il est crédité, et la pile est remise d'aplomb */
+async function credits(){
+  if(mode==='visite'||!navigator.onLine)return;const k=mode==='mien'?'uziQueue':'uziQAdd',vu=new Set(ls.get('uziCred',[])),l=ls.get(k,[]).filter(x=>x.dz&&numA(x.apple)&&!vu.has(x.dz)).slice(0,120);if(!l.length)return;
+  const{Q}=await data;let bouge=false;
+  for(let i=0;i<l.length;i+=40){const b=l.slice(i,i+40),d=await within(itunes(`lookup?country=fr&id=${b.map(x=>numA(x.apple)).join(',')}`),12000).catch(()=>null);if(!d||!d.results)return;
+    for(const x of b){const r=d.results.find(r=>String(r.collectionId)===numA(x.apple));if(!r)continue;
+      const n=names(r.artistName),moi=names(x.artist).map(nq);let a='';
+      if(moi.some(m=>n.some(y=>nq(y)===m))){if(n.length>moi.length)a=r.artistName}
+      /* ni l'un ni l'autre ne le citent : il n'était qu'invité */
+      else{const v=await inside(x.dz,true).catch(()=>null);if(!v)continue;if(v.dn&&!names(v.dn).some(y=>moi.includes(nq(y))))a=r.artistName}
+      vu.add(x.dz);if(!a||nq(a)===nq(x.artist))continue;
+      const q=Q.find(y=>same(y,x)),p={artist:a,artistId:r.artistId};bouge=true;
+      if(ls.get(k,[]).some(y=>same(y,{...x,...p})))db.unqueue(x);else db.patch(x,p);
+      if(q){if(Q.some(y=>y!==q&&same(y,{...x,...p})))Q.splice(Q.indexOf(q),1);else Object.assign(q,p)}}
+    ls.set('uziCred',[...vu].slice(-900))}
+  if(bouge&&window.UZI.soft)window.UZI.soft()}
+data.then(()=>setTimeout(()=>credits().catch(()=>{}),4000));
 // les modules lisent data/*.json : on leur sert le carnet composé
 window.fetch=function(input,init){
   const u=typeof input==='string'?input:(input&&input.url)||'',m=/data\/(albums|queue|feats|artists)\.json/.exec(u);
@@ -451,7 +469,7 @@ const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
-const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco10','uziNeuf','uziDz','uziNum','uziVis','uziMuet'];
+const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco10','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
 const vide=()=>{CACHES.forEach(ls.del);MM=null};
 const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={

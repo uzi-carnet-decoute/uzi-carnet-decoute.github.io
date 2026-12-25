@@ -30,6 +30,7 @@ function soft(){
   if(!built)return;const y=scrollY,n=shown;if(dec==null)epoques();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
 }
 
+U.soft=soft;
 /* ---------- fiche album ---------- */
 /* o.add : ajouter depuis la page artiste, sans la quitter */
 UZI.album=(a,o={})=>{
