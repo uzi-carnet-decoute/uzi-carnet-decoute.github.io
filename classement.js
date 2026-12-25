@@ -43,7 +43,9 @@ function duel(){
   v.onclose=()=>dessine();va()}
 /* tous les albums d'une note */
 function palier(t,L){
-  const v=U.sheet(`<div class="nt0 pal">${X}<h2 class="hh">${esc(t)}</h2><p class="none">${L.length} album${L.length>1?'s':''}${L.length>1?', du préféré au moins aimé':''}</p><div class="pg">${L.map((a,i)=>`<button type="button" data-k="${i}" aria-label="Ouvrir ${esc(a.title)}, ${esc(a.artist)}">${img(a,300,'loading="lazy"')}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('')}</div></div>`,'paper');
+  /* « moins de 5 » s'ouvre sur toutes ses notes, de 4,5 à 0 */
+  const N=[...new Set(L.map(a=>+a.rating))],al=l=>`${l} album${l>1?'s':''}`,g=l=>`<div class="pg">${l.map(a=>`<button type="button" data-k="${L.indexOf(a)}" aria-label="Ouvrir ${esc(a.title)}, ${esc(a.artist)}">${img(a,300,'loading="lazy"')}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('')}</div>`;
+  const v=U.sheet(`<div class="nt0 pal">${X}<h2 class="hh">${esc(t)}</h2><p class="none">${al(L.length)}${L.length>1?', du préféré au moins aimé':''}</p>${L.some(a=>a.rating<5)?N.map(n=>{const l=L.filter(a=>+a.rating===n);return`<h3 class="sn"><b>${esc(fr(n))}</b><small>${al(l.length)}</small></h3>${g(l)}`}).join(''):g(L)}</div>`,'paper');
   v.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)U.album(L[+b.dataset.k])})}
 function filtres(R){
   const y=new Date().getFullYear(),g={},d={};R.forEach(a=>{if(a.genre)g[a.genre]=(g[a.genre]||0)+1;if(+a.year)d[Math.floor(a.year/10)*10]=(d[Math.floor(a.year/10)*10]||0)+1});

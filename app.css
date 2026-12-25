@@ -17,14 +17,14 @@ footer{display:none}
 .tab svg{width:25px;height:25px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .tab[aria-current="page"]{color:var(--ink)}
 .tab[aria-current="page"] svg{transform:translateY(-1px) scale(1.08)}
-.tab::after{content:"";position:absolute;top:-2px;left:28%;right:28%;height:3px;background:#66023c;transform:scaleX(0);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.tab::after{content:"";position:absolute;top:-2px;left:28%;right:28%;height:3px;background:#9e1649;transform:scaleX(0);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .tab[aria-current="page"]::after{transform:scaleX(1)}
 .tab:active svg{transform:scale(.9)}
 .send{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
-.send .bt{width:62px;height:62px;margin-top:-22px;border-radius:50%;background:#66023c;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ink),0 8px 18px #66023c66;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.send .bt{width:62px;height:62px;margin-top:-22px;border-radius:50%;background:#9e1649;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ink),0 8px 18px #9e164966;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .send .bt svg{width:27px;height:27px;margin-left:2px}
 .send:active .bt{transform:scale(.92) rotate(-6deg)}
-.send span{margin-top:4px;font:800 10px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#66023c}
+.send span{margin-top:4px;font:800 10px Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#9e1649}
 
 /* le fil dans son onglet */
 body.tfil #fil{bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
@@ -43,7 +43,7 @@ body.tfil .fsheet{padding-bottom:20px}
 .sc .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1.5px solid #1114;background:none;font-size:18px;color:#151515;cursor:pointer}
 .sc h3{margin:0 44px 4px 0;font:900 34px/1 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase}
 .sc .zsub{margin:0 0 16px;font:400 13px "Courier Prime",monospace;color:#151515a0}
-.fl{display:block;font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#66023c;margin:16px 0 7px}
+.fl{display:block;font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#9e1649;margin:16px 0 7px}
 .zalb{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1.5px solid #151515;background:#fffdf7;cursor:pointer;text-align:left;width:100%;color:#151515;font:inherit}
 .zalb .cv{width:64px;height:64px;background:#ddd6c6;display:grid;place-items:center;font:900 22px Archivo,sans-serif;color:#15151555}
 .zalb .cv img{width:100%;height:100%;object-fit:cover;display:block}
@@ -62,18 +62,18 @@ body.tfil .fsheet{padding-bottom:20px}
 .zother.on{display:grid;grid-template-columns:1fr 1fr}
 .sc input[type=text],.sc input[type=date],.sc textarea{width:100%;box-sizing:border-box;border:1.5px solid #151515;background:#fffdf7;padding:11px 12px;font:400 16px "Courier Prime",monospace;color:#151515;border-radius:0;outline:none;-webkit-appearance:none}
 .sc textarea{min-height:96px;resize:vertical;font:400 20px/1.25 "Shadows Into Light Two",cursive}
-.sc input:focus,.sc textarea:focus{box-shadow:0 0 0 3px #66023c33}
+.sc input:focus,.sc textarea:focus{box-shadow:0 0 0 3px #9e164933}
 .znote{display:flex;align-items:center;gap:14px}
-.znote output{flex:none;width:86px;text-align:center;font:400 46px/1 "Permanent Marker",cursive;color:#66023c;transform:rotate(-4deg)}
+.znote output{flex:none;width:86px;text-align:center;font:400 46px/1 "Permanent Marker",cursive;color:#9e1649;transform:rotate(-4deg)}
 .znote output small{font-size:18px}
-.znote input{flex:1;accent-color:#66023c;height:28px}
+.znote input{flex:1;accent-color:#9e1649;height:28px}
 .nn{display:inline-flex;align-items:center;gap:7px;margin-top:6px;font:400 13px "Courier Prime",monospace;cursor:pointer}
 .nn input{accent-color:#151515;width:16px;height:16px}
 .zprev{margin-top:18px;background:#fffdf7;border:1.5px dashed #1515154d;padding:12px 14px;font:400 13px/1.5 "Courier Prime",monospace;white-space:pre-wrap;color:#151515cc}
 .zprev summary{cursor:pointer;font:700 11px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;color:#151515}
 .sact{display:flex;gap:10px;margin-top:18px}
 .sact button{flex:1;border:2px solid #151515;padding:14px 12px;font:900 14px Archivo,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;border-radius:30px}
-.sact .go{background:#66023c;border-color:#66023c;color:#fff;box-shadow:0 6px 16px #66023c55}
+.sact .go{background:#9e1649;border-color:#9e1649;color:#fff;box-shadow:0 6px 16px #9e164955}
 .sact .cp{background:none;color:#151515;flex:.7}
 .hint2{margin:10px 0 0;font:400 12px "Courier Prime",monospace;color:#151515a0;text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;background:#151515;color:#f1ece1;padding:12px 18px;font:800 14px Archivo,sans-serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 10px 26px #0005}
@@ -97,7 +97,7 @@ body.tfil .fsheet{padding-bottom:20px}
 .dpop.on{opacity:1;transform:none}
 .dpop::before{content:"";position:absolute;left:calc(var(--ax) - 8px);width:16px;height:16px;background:var(--paper);transform:rotate(45deg)}
 .dpop.bl::before{top:-7px}.dpop.ab::before{bottom:-7px}
-.dpop .dk{font:700 11px "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;color:#66023c}
+.dpop .dk{font:700 11px "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;color:#9e1649}
 .dpop .dn2{font:400 12px "Courier Prime",monospace;opacity:.6;margin:2px 0 8px}
 .dpop .dr{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:11px;align-items:center;width:100%;border:0;border-top:1px dashed #15151530;background:none;padding:8px 0;text-align:left;cursor:pointer;color:#151515}
 .dpop .dr img{width:52px;height:52px;object-fit:cover;box-shadow:0 3px 8px #0003;display:block}

@@ -1,7 +1,7 @@
 /* Bakus · partager son carnet : une image au format story, avec les préférés, les artistes et les chiffres. Rien n'est mis en ligne, et les avis écrits n'y sont jamais.
    Et, avec un compte, un lien vers une page à part (voir.html) que la personne ouvre et coupe quand elle veut. */
 (()=>{
-const U=UZI,{esc,fr,pd}=U,W=1080,H=1920,M=72,RED='#66023c',CR='#f6f3ea',NO='#141313';
+const U=UZI,{esc,fr,pd}=U,W=1080,H=1920,M=72,RED='#9e1649',CR='#f6f3ea',NO='#141313';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 const F=(s,w='900')=>`${w} ${s}px Archivo, Arial, sans-serif`;
 const charge=s=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;if(/^https?:/.test(s))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ko;i.src=s});

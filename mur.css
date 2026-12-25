@@ -1,5 +1,5 @@
 /* UZI · le mur */
-.wall{--wb:#66023c;--wi:#f6f3ea;background:var(--wb)!important;color:var(--wi)!important;padding:40px 0 34px!important;overflow:hidden;transition:background-color .4s}
+.wall{--wb:#9e1649;--wi:#f6f3ea;background:var(--wb)!important;color:var(--wi)!important;padding:40px 0 34px!important;overflow:hidden;transition:background-color .4s}
 .wall[data-s=bloc]{--wb:#141313}.wall[data-s=noyau]{--wb:#f3c41b;--wi:#141313}
 .wall .wtop{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px}.wall .wopt{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-bottom:22px}
 .mbrep{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--wi);color:var(--wb);font:800 15px/1 Archivo,sans-serif;cursor:pointer}.wall[data-s=noyau] .mbrep{color:#f6f3ea}
