@@ -1,6 +1,6 @@
 /* Bakus · le quiz : trois albums écoutés, pochette en gros pixels. Artiste, nom, année, un son : on remplit ce qu'on veut.
    Un quiz par jour. Les albums ratés reviennent vite, les réussis plus tard, et un album déjà réussi en entier rapporte moins.
-   S'ouvre à 20 albums (paliers.js). Dans le carnet d'origine il est ouvert tout de suite, le temps de l'essayer. */
+   S'ouvre à 20 albums (paliers.js), sauf dans le carnet d'origine où il est toujours ouvert. */
 (()=>{
 const U=UZI,{ls,esc,nq,names,hash}=U,K='uziQuiz',N=3,PX=[11,18,30];
 const X='<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';

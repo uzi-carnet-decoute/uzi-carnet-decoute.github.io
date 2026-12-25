@@ -45,7 +45,7 @@ function duel(){
 function palier(t,L){
   /* « moins de 5 » s'ouvre sur toutes ses notes, de 4,5 à 0 */
   const N=[...new Set(L.map(a=>+a.rating))],al=l=>`${l} album${l>1?'s':''}`,g=l=>`<div class="pg">${l.map(a=>`<button type="button" data-k="${L.indexOf(a)}" aria-label="Ouvrir ${esc(a.title)}, ${esc(a.artist)}">${img(a,300,'loading="lazy"')}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('')}</div>`;
-  const v=U.sheet(`<div class="nt0 pal">${X}<h2 class="hh">${esc(t)}</h2><p class="none">${al(L.length)}${L.length>1?', du préféré au moins aimé':''}</p>${L.some(a=>a.rating<5)?N.map(n=>{const l=L.filter(a=>+a.rating===n);return`<h3 class="sn"><b>${esc(fr(n))}</b><small>${al(l.length)}</small></h3>${g(l)}`}).join(''):g(L)}</div>`,'paper');
+  const v=U.sheet(`<div class="nt0 pal">${X}<h2 class="hh">${esc(t)}</h2><p class="none">${al(L.length)}${L[0].rating==null?', du plus récent au plus ancien':L.length>1?', du préféré au moins aimé':''}</p>${L.some(a=>a.rating!=null&&a.rating<5)?N.map(n=>{const l=L.filter(a=>+a.rating===n);return`<h3 class="sn"><b>${esc(fr(n))}</b><small>${al(l.length)}</small></h3>${g(l)}`}).join(''):g(L)}</div>`,'paper');
   v.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)U.album(L[+b.dataset.k])})}
 function filtres(R){
   const y=new Date().getFullYear(),g={},d={};R.forEach(a=>{if(a.genre)g[a.genre]=(g[a.genre]||0)+1;if(+a.year)d[Math.floor(a.year/10)*10]=(d[Math.floor(a.year/10)*10]||0)+1});
@@ -53,17 +53,18 @@ function filtres(R){
   ok('y','Écoutés en '+y,a=>String(a.date).startsWith(String(y)));gros(g).forEach(k=>ok('g'+k,k,a=>a.genre===k));
   gros(d).sort((p,q)=>q-p).forEach(k=>ok('d'+k,+k>=2000?'Années '+k:'Années '+String(k).slice(2),a=>Math.floor(a.year/10)*10===+k));return o}
 function dessine(){
-  const s=document.getElementById('clst');if(!s)return;const T=U.rang(A);
-  if(!T.length){s.innerHTML='<div class="wrap ch0"><h3 class="ct0">Classement.</h3><p class="cs">Donne une note à tes albums pour voir ton classement ici.</p></div>';return}
-  const F=filtres(T),fi=F.find(x=>x[0]===f)||F[0],R=T.filter(fi[2]),P=R.slice(0,3),B=[];
+  const s=document.getElementById('clst');if(!s)return;const T0=U.rang(A),Z=A.filter(a=>a.rating==null).sort(rec),T=[...T0,...Z];
+  if(!T0.length&&!Z.length){s.innerHTML='<div class="wrap ch0"><h3 class="ct0">Classement.</h3><p class="cs">Donne une note à tes albums pour voir ton classement ici.</p></div>';return}
+  const F=filtres(T0),fi=F.find(x=>x[0]===f)||F[0],R=T0.filter(fi[2]),nn=Z.filter(fi[2]),P=R.slice(0,3),B=[];
   /* une bande par note ; tout ce qui est sous 5 tient dans la dernière */
   R.forEach(a=>{const n=+a.rating,k=n<5?-1:n,b=B.find(x=>x.k===k);b?b.l.push(a):B.push({k,l:[a]})});
   const D=U.mode!=='visite'&&fi[0]==='t'?reste():[],eg=D.length?D[0].m.size:0,vu=tout?B:B.slice(0,6);
   const c=(a,k)=>`<button type="button" class="c${k}" data-a="${T.indexOf(a)}" aria-label="Numéro ${k} : ${esc(a.title)}, ${esc(a.artist)}">${img(a,k===1?600:300)}<span><i>${k}</i><b>${esc(a.title)}</b>${k===1?`<small>${esc(a.artist)}</small>`:''}</span></button>`;
-  s.innerHTML=`<div class="wrap ch0"><h3 class="ct0">Classement.</h3><p class="cs">${T.length} album${T.length>1?'s':''} noté${T.length>1?'s':''}</p>${F.length>1?`<div class="cf" role="group" aria-label="Filtrer">${F.map(x=>`<button type="button" data-f="${esc(x[0])}" aria-pressed="${x===fi}">${esc(x[1])}</button>`).join('')}</div>`:''}<div class="pod n${P.length}">${P.map((a,i)=>c(a,i+1)).join('')}</div>${D.length?`<button type="button" class="b1 w" data-duel>${eg} albums à ${esc(fr(D[0].n))}/10 : départage-les</button>`:''}</div>
-  ${vu.map((b,i)=>`<div class="ban" style="--k:${Math.min(5,i)}"><button type="button" class="bn" data-b="${b.k}" aria-label="${b.k<0?'Moins de 5':esc(fr(b.k))} : voir les ${b.l.length} albums"><b>${b.k<0?'&lt;5':esc(fr(b.k))}</b><small>${b.l.length} album${b.l.length>1?'s':''}</small></button><div class="bl">${b.l.slice(0,15).map(a=>`<button type="button" data-a="${T.indexOf(a)}" aria-label="${esc(a.title)}, ${esc(a.artist)}">${img(a,200,'loading="lazy"')}</button>`).join('')}${b.l.length>15?`<button type="button" class="pl9" data-b="${b.k}">Voir<br>les ${b.l.length}</button>`:''}</div></div>`).join('')}
-  ${B.length>vu.length?'<div class="ban fin" style="--k:5"><button type="button" class="b2" data-tout>Voir les notes en dessous</button></div>':''}`;
+  const nom=k=>k===-2?'Sans note':k<0?'Moins de 5':fr(k)+'/10',bande=(b,i)=>`<div class="ban${b.k===-2?' sno':''}" style="--k:${Math.min(5,i)}"><button type="button" class="bn" data-b="${b.k}" aria-label="${esc(nom(b.k))} : voir les ${b.l.length} albums"><b>${b.k===-2?'Sans<br>note':b.k<0?'&lt;5':esc(fr(b.k))}</b><small>${b.l.length} album${b.l.length>1?'s':''}</small></button><div class="bl">${b.l.slice(0,15).map(a=>`<button type="button" data-a="${T.indexOf(a)}" aria-label="${esc(a.title)}, ${esc(a.artist)}">${img(a,200,'loading="lazy"')}</button>`).join('')}${b.l.length>15?`<button type="button" class="pl9" data-b="${b.k}">Voir<br>les ${b.l.length}</button>`:''}</div></div>`;
+  s.innerHTML=`<div class="wrap ch0"><h3 class="ct0">Classement.</h3><p class="cs">${T0.length?`${T0.length} album${T0.length>1?'s':''} noté${T0.length>1?'s':''}`:'Donne une note à tes albums pour voir ton classement ici.'}</p>${F.length>1?`<div class="cf" role="group" aria-label="Filtrer">${F.map(x=>`<button type="button" data-f="${esc(x[0])}" aria-pressed="${x===fi}">${esc(x[1])}</button>`).join('')}</div>`:''}<div class="pod n${P.length}">${P.map((a,i)=>c(a,i+1)).join('')}</div>${D.length?`<button type="button" class="b1 w" data-duel>${eg} albums à ${esc(fr(D[0].n))}/10 : départage-les</button>`:''}</div>
+  ${vu.map(bande).join('')}
+  ${B.length>vu.length?'<div class="ban fin" style="--k:5"><button type="button" class="b2" data-tout>Voir les notes en dessous</button></div>':''}${nn.length?bande({k:-2,l:nn},5):''}`;
   s.onclick=e=>{const q=x=>e.target.closest(x);let b;if(b=q('[data-a]'))return U.album(T[+b.dataset.a]);if(b=q('[data-f]')){const x=q('.cf').scrollLeft;f=b.dataset.f;tout=false;dessine();s.querySelector('.cf').scrollLeft=x;return}
-    if(b=q('[data-b]')){const g=B.find(x=>x.k===+b.dataset.b);return palier(g.k<0?'Moins de 5':fr(g.k)+'/10',g.l)}if(q('[data-duel]'))return duel();if(q('[data-tout]')){tout=true;dessine()}}}
+    if(b=q('[data-b]')){const g=[...B,{k:-2,l:nn}].find(x=>x.k===+b.dataset.b);return palier(nom(g.k),g.l)}if(q('[data-duel]'))return duel();if(q('[data-tout]')){tout=true;dessine()}}}
 U.classe=L=>{A=L;dessine()};
 })();
