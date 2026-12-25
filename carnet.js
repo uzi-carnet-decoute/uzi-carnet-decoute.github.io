@@ -71,9 +71,20 @@ function badge(a,n){
 }
 function kick(){const b=$('badge');b.classList.remove('kick');void b.offsetWidth;b.classList.add('kick')}
 
+/* un mot du coup de cœur n'est jamais coupé : s'il est trop long pour sa place, il passe sous l'intitulé sur toute la largeur, puis l'écriture rétrécit juste ce qu'il faut */
+const mesure=(()=>{let x;return t=>{x=x||document.createElement('canvas').getContext('2d');x.font='100px "Shadows Into Light Two",cursive';return Math.max(...String(t).split(/\s+/).map(m=>x.measureText(m).width))/100}})();
+function entiers(){
+  document.querySelectorAll('#badge .cdc').forEach(r=>{const h=r.querySelector('.hand'),c=r.querySelector('.circ'),T=[...c.querySelectorAll('b,small')];if(!h.clientWidth)return;
+    T.forEach(t=>t.style.fontSize='');const m=T.map(t=>mesure(t.textContent)),place=()=>{const k=getComputedStyle(c);return h.clientWidth-parseFloat(k.paddingLeft)-parseFloat(k.paddingRight)-3},veut=T.map(t=>parseFloat(getComputedStyle(t).fontSize));
+    if(!r.classList.contains('lg')&&T.some((t,i)=>m[i]*Math.min(veut[i],i?18:21)>place()))r.classList.add('lg');
+    const p=place();T.forEach((t,i)=>{if(m[i]*veut[i]>p)t.style.fontSize=Math.max(10,Math.floor(p/m[i]*10)/10)+'px'})});
+  document.querySelectorAll('#badge .tl .circ').forEach(c=>{c.style.fontSize='';const l=c.closest('li'),k=getComputedStyle(c),z=parseFloat(k.fontSize),p=l.clientWidth-z*1.7-parseFloat(k.paddingLeft)-parseFloat(k.paddingRight)-2,m=mesure(c.textContent);if(p>0&&m*z>p)c.style.fontSize=Math.max(9,Math.floor(p/m*10)/10)+'px'})}
+document.fonts&&document.fonts.load('20px "Shadows Into Light Two"').then(()=>entiers()).catch(()=>{});
+{let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(entiers,150)})}
 function show(k,scroll){
   i=Math.max(0,Math.min(A.length-1,k));const a=A[i];
   $('badge').innerHTML=badge(a,A.length-i);kick();paint(a);
+  entiers();
   $('pos').textContent=fdate(a.date);acts(a);
   $('prev').disabled=i>=A.length-1;$('next').disabled=i<=0;
   if(location.hash)history.replaceState(null,'',location.pathname);
