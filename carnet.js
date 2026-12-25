@@ -18,14 +18,14 @@ function paint(a){colors(a).then(p=>{if(A[i]!==a)return;
 
 /* ---------- badge ---------- */
 const bars=s=>{let h=0,o='';for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;for(let k=0;k<46;k++){h=(h*1103515245+12345)>>>0;o+=`<i style="width:${1+(h>>>28)%3}px;margin-right:${1+(h>>>24)%3}px"></i>`}return o};
-const clip=`<svg class="clip" viewBox="0 0 62 86" aria-hidden="true"><defs><linearGradient id="mtl" x1="0" x2="1"><stop offset="0" stop-color="#6d6d6d"/><stop offset=".35" stop-color="#f4f4f4"/><stop offset=".6" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e6e6e6"/></linearGradient></defs><ellipse cx="31" cy="20" rx="12" ry="17" fill="none" stroke="url(#mtl)" stroke-width="5"/><path d="M22 34 C14 46 16 62 24 72 L38 72 C46 62 48 46 40 34" fill="none" stroke="url(#mtl)" stroke-width="5.5" stroke-linecap="round"/><rect x="21" y="68" width="20" height="16" rx="5" fill="url(#mtl)"/></svg>`;
+/* le mousqueton (image 3D) passe dans la fente : un calque derrière la pochette, sa moitié droite devant */
+const mousq=c=>`<img class="mq ${c}" src="badge/mousqueton.webp" alt="" data-ko="1">`,clip=mousq('ar')+mousq('av');
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\(feat.*$/,'').trim();
 const circ=(t,c='')=>`<span class="circ${c}">${t}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M3 24 C0 8,8 3,48 2 C92 0,101 4,99 21 C98 37,90 39,50 39 C9 40,1 36,1.5 21 C2 10,3 5,14 0.8"/></svg></span>`;
 /* le coup de cœur : l'invité passe dessous en plus petit, l'écriture suit la longueur du titre, et un titre long prend toute la largeur */
 const coup=t=>{const m=/^(.+?)\s*[([]\s*((?:feat|ft|avec|with)\b\.?\s*[^)\]]+)[)\]]\s*(.*)$/i.exec(t),a=m?(m[1]+' '+m[3]).trim():String(t),g=m?m[2].trim():'',mot=Math.max(...a.split(/\s+/).map(x=>x.length)),n=Math.max(a.length,mot>14?mot*2.2:0);
   return `<div class="row cdc${n>12||g?' lg':''}"><span>Coup de cœur</span><div class="hand">${circ(`<b>${esc(a)}</b>${g?`<small>${esc(g)}</small>`:''}`,n>50?' s3':n>30?' s2':n>18?' s1':'')}</div></div>`};
 const trk=(a,t)=>a.fav_track&&norm(t)===norm(a.fav_track)?circ(esc(t)):esc(t);
-const holes='<div class="holes"><i></i><i class="slot"></i><i></i></div>';
 const row=(l,v)=>v?`<div class="row"><span>${l}</span><div class="hand">${v}</div></div>`:'';
 const secs=t=>String(t||'').split(':').map(Number).reduce((a,v)=>a*60+(v||0),0);
 const dur=t=>{const p=String(t||'').split(':');return p.length===3?`${+p[0]} h ${p[1]}`:t};
@@ -35,7 +35,7 @@ function badge(a,n){
   const avg=nt&&a.duration?Math.round(secs(a.duration)/nt):0;
   const same=A.slice(A.indexOf(a)).filter(x=>x.artist===a.artist).length; // A va du plus récent au plus ancien
   const wd=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][pd(a.date).getDay()];
-  const front=`<div class="sleeve front">${holes}<article class="card">
+  const front=`<div class="sleeve front"><article class="card">
     <div class="top"><h2 class="big">Album<br>du jour.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
     <p class="sub">${esc(a.title)}<br>${esc(a.artist)}${a.year?`, ${esc(a.year)}`:''}</p>
@@ -51,8 +51,8 @@ function badge(a,n){
     </div>
     ${UZI.mus(a,{c:'listen',p:'Écouter sur ',i:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2-2.45V5.2l12-2.7v12.8a2.5 2.5 0 1 1-2-2.45V7.1l-8 1.8z"/></svg>'})}
     <div class="foot"><span class="big">Played.</span><div class="bars">${bars(a.date+a.title)}</div></div>
-  </article><div class="glare"></div></div>`;
-  const back=`<div class="sleeve back">${holes}<article class="card">
+  </article><div class="plast"></div></div>`;
+  const back=`<div class="sleeve back"><article class="card">
     <div class="top"><h2 class="big">Face B.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
     <p class="sub">Écouté un ${wd}<br>${esc(fdate(a.date))}</p>
@@ -64,7 +64,7 @@ function badge(a,n){
     </div>
     <div class="chips">${avg?`<span>${Math.floor(avg/60)}:${String(avg%60).padStart(2,'0')} / titre</span>`:''}<span>${same>1?`${same}ᵉ album de ${esc(a.artist)} ici`:`1er album de ${esc(a.artist)} ici`}</span>${a.year?`<span>${esc(a.year)}</span>`:''}</div>
     <div class="foot"><span class="big">Side B.</span><div class="bars">${bars(a.title+a.date)}</div></div>
-  </article><div class="glare"></div></div>`;
+  </article><div class="plast"></div></div>`;
   return `${clip}<div class="inner" id="inner" role="button" tabindex="0" aria-label="Retourner le badge">${front}${back}</div>`;
 }
 function kick(){const b=$('badge');b.classList.remove('kick');void b.offsetWidth;b.classList.add('kick')}
