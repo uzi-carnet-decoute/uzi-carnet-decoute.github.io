@@ -7,7 +7,7 @@ const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project
 UZI.start=()=>{
   if(ls.get('uziAlbums',null)){U.setMode('mien');return U.reload('Te revoilà','Ton carnet est là où tu l\'as laissé.','today')}
   const seul=U.cloud&&!U.cloud.on;
-  const v=U.sheet(`<div class="wel gate"><p class="uzi">Bakus</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Bakus choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify ou Deezer.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}
+  const v=U.sheet(`<div class="wel gate"><p class="uzi">Bakus</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Bakus choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify, Deezer ou YouTube Music.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}
   <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou surnom">
   <button class="b1 w" id="w1">Choisir mes premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button>${seul?'<button class="lk ink" id="wC">J\'ai déjà un compte</button>':''}<button class="lk ink" id="wV">Visiter d'abord</button>
   <p class="none">Gratuit, sans pub${seul?', et sans compte pour essayer':''}.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></div>`,'full welc');
@@ -17,7 +17,7 @@ UZI.start=()=>{
   if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
 };
 if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
-const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp'],KEYS=[...LISTS,...ONE];
+const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp','uziLien'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 let me=ls.get('uziCloud',null),state=me?(me.off?'off':'wait'):'none',busy=null,again=false,timer,t0=Date.now(),last=0;
@@ -112,11 +112,23 @@ function sync(){
   if(!me||me.off)return Promise.resolve(false);
   if(busy){again=true;return busy}
   clearTimeout(timer);tell('wait');
-  return busy=round().then(c=>{last=Date.now();if(me){me.at=last;keep();tell('ok')}return c},e=>{tell(!me?'none':e.code==='OFF'?'off':e.code==='PLEIN'?'full':e.code==='NET'?'net':'err');return false})
+  return busy=round().then(c=>{last=Date.now();if(me){me.at=last;keep();tell('ok');lienMaj().catch(()=>{})}return c},e=>{tell(!me?'none':e.code==='OFF'?'off':e.code==='PLEIN'?'full':e.code==='NET'?'net':'err');return false})
     .finally(()=>{busy=null;if(again){again=false;soon()}});
 }
+/* ---------- le lien de partage : une copie à part, faite seulement si la personne l'a demandé ----------
+   uziLien = {id, avis, nom}. id vide : coupé. La pile n'y est jamais, les avis écrits seulement si la case est cochée */
+const PT=DB+'/partages/';
+async function lienMaj(force){
+  const l=ls.get('uziLien',null);if(!me||me.off||!l||!l.id)return;
+  const s=JSON.stringify(U.pourLien((await U.data).L,l)),h=l.id+U.hash(s);if(!force&&ls.get('uziLienH','')===h)return;
+  await commit([{update:{name:PT+l.id,fields:{uid:{stringValue:me.uid},s:{stringValue:s},at:{timestampValue:new Date().toISOString()}}}}]);set0('uziLienH',h)}
+const lien={
+  get(){const l=ls.get('uziLien',null);return l&&l.id?l:null},
+  async mets(o){const av=ls.get('uziLien',null)||{},l={id:av.id||[...crypto.getRandomValues(new Uint8Array(22))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join(''),avis:!!o.avis,nom:String(o.nom||'').trim().slice(0,24)};
+    ls.set('uziLien',l);try{await lienMaj(true)}catch(e){if(!av.id)ls.set('uziLien',{...l,id:''});else ls.set('uziLien',av);throw e}return l},
+  async coupe(){const l=lien.get();if(!l)return;await commit([{delete:PT+l.id}]);ls.set('uziLien',{...l,id:''});del0('uziLienH')}};
 /* tout ce qui appartient à la personne quitte l'appareil */
-function vider(){KEYS.forEach(del0);['uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart','uziVidQ'].forEach(del0);
+function vider(){KEYS.forEach(del0);['uziLienH','uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart','uziVidQ'].forEach(del0);
   try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 const sale=()=>!eq(local(),pickB())&&setOf(local())!==setOf(pickB());
 const soon=()=>{if(me&&!me.off){clearTimeout(timer);timer=setTimeout(auto,900)}};
@@ -178,8 +190,8 @@ function wipe(){
   const v=U.sheet(`<form class="nt0" novalidate>${X}<h2 class="hh">Supprimer<br>ton compte</h2><p>Ton compte et la copie en ligne seront effacés pour de bon. Ce qui est sur cet appareil y reste.</p><input type="email" autocomplete="username" value="${esc(me.email)}" readonly hidden><label class="fl" for="dP">Ton mot de passe, pour confirmer</label><input id="dP" type="password" autocomplete="current-password"><p class="err" role="alert"></p><button class="b1 w" type="submit">Supprimer pour de bon</button></form>`,'paper');
   v.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=v.querySelector('[type=submit]'),R=v.querySelector('.err');b.disabled=true;R.textContent='';
     try{if(busy)await busy;const j=await auth('signInWithPassword',{email:me.email,password:v.querySelector('#dP').value,returnSecureToken:true});Object.assign(me,{id:j.idToken,ref:j.refreshToken,exp:Date.now()+j.expiresIn*1000});
-      const h=await fsGet(path());if(h)await commit([{delete:DB+'/'+path()},...Array.from({length:+h.fields.n.integerValue},(_,i)=>({delete:DB+'/'+path()+'/p/'+(i+1)}))]);
-      await auth('delete',{idToken:me.id});me=null;keep();del0('uziBase');del0('uziLast');U.reload('Compte supprimé','Ton carnet reste sur cet appareil.',null)}
+      const h=await fsGet(path());const pl=lien.get();if(pl)await commit([{delete:PT+pl.id}]);if(h)await commit([{delete:DB+'/'+path()},...Array.from({length:+h.fields.n.integerValue},(_,i)=>({delete:DB+'/'+path()+'/p/'+(i+1)}))]);
+      await auth('delete',{idToken:me.id});me=null;keep();del0('uziBase');del0('uziLast');del0('uziLien');del0('uziLienH');U.reload('Compte supprimé','Ton carnet reste sur cet appareil.',null)}
     catch(x){R.textContent=say(x);b.disabled=false}};
 }
 const ago=()=>{const m=Math.round((Date.now()-(me.at||0))/6e4);return m<2?'à l\'instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:'le '+new Date(me.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
@@ -195,7 +207,7 @@ function mount(el,v){
     if(c==='new'||c==='in'){v.close();login(c)}if(c==='sync')sync();if(c==='wipe'){v.close();wipe()}
     if(c==='out'){if(!b.dataset.s){b.dataset.s=1;b.textContent=ls.get('uziBulle',null)?'Oui, et arrêter ma bulle en cours':'Oui, me déconnecter d\'ici';return}b.disabled=true;try{await leave()}catch(x){U.toast('Pas encore',me&&me.off?'Reconnecte-toi d\'abord : il reste des changements à sauvegarder.':'Il reste des changements à sauvegarder. Réessaie avec du réseau.');b.disabled=false}}};
 }
-U.cloud={get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
+U.cloud={lien,get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
 /* pas encore de compte : on le propose après la première note, puis de loin en loin. Jamais deux fois au même palier */
 U.data.then(({L})=>{if(me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter(x=>x<=L.length).pop()||0;if(p<=ls.get('uziCpt',0))return;

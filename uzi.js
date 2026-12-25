@@ -108,11 +108,13 @@ const deezer=q=>jsonp(`${DZ}search/album?limit=20&output=jsonp&q=${encodeURIComp
 function relay(a,b,ok){return new Promise((res,rej)=>{let done=0,n=0,started=0,last;const end=v=>{if(done)return;if(ok(v)){done=1;res(v)}else{last=v;fail()}},fail=()=>{n++;if(!started)go();if(n===2&&!done){done=1;last!==undefined?res(last):rej(new Error('hors ligne'))}},go=()=>{if(started||done)return;started=1;b().then(end,fail)};
   a().then(end,fail);setTimeout(go,1800)})}
 const link=q=>(/(?:music|itunes)\.apple\.com\/\S*?\/(?:album\/)?(?:[^\/\s]+\/)?(?:id)?(\d{6,})/.exec(q)||[])[1];
-/* le numéro d'un album Spotify se retrouve dans la liste relevée à l'avance ; pour le reste, on dit franchement que le lien n'est pas lisible */
+/* le numéro d'un album Spotify ou YouTube Music se retrouve dans la liste relevée à l'avance ; pour le reste, on dit franchement que le lien n'est pas lisible */
 const LIEN=()=>Object.assign(new Error('lien'),{code:'LIEN'});
 async function search(q){
   const sp=/open\.spotify\.com\/(?:[\w-]+\/)?album\/(\w+)/.exec(q);
   if(sp){const J=await net('data/spotify.json').then(r=>r.json()).catch(()=>({})),k=Object.keys(J).find(k=>J[k]===sp[1]);if(!k)throw LIEN();const[t,n]=k.split('|'),r=await search(t+' '+n),x=r.filter(a=>nq(a.artist).includes(n));return x.length?x:r}
+  const yt=/(?:music|www|m)\.youtube\.com\/playlist\?(?:\S*&)?list=OLAK5uy_([\w-]+)/.exec(q);
+  if(yt){const J=(await net('data/youtube.json').then(r=>r.json()).catch(()=>({}))).albums||{},k=Object.keys(J).find(k=>J[k]===yt[1]);if(!k)throw LIEN();const[t,n]=k.split('|'),r=await search(t+' '+n),x=r.filter(a=>nq(a.artist).includes(n));return x.length?x:r}
   const id=link(q);
   if(id){const d=await itunes(`lookup?country=fr&id=${id}`);return(d.results||[]).filter(r=>r.wrapperType==='collection').map(fromApple)}
   const z=/deezer\.com\/(?:\w+\/)?album\/(\d+)/.exec(q);
@@ -282,7 +284,7 @@ function trier(C,P,k,has){
 /* chaque projet doit pouvoir s'écouter sur Apple Music. Une édition qui n'y est pas laisse sa place à l'album d'origine,
    ou disparaît si l'album est déjà dans le carnet. Rien d'autre à mettre à la place : on la garde, et on le dit (abs) */
 function editions(C,P,mine,no){
-  if(!P||P.flou||!P.l.length||P.l.length>190||/spotify|deezer/.test(ls.get('uziApp','')))return C;
+  if(!P||P.flou||!P.l.length||P.l.length>190||/spotify|deezer|youtube/.test(ls.get('uziApp','')))return C;
   const M=new Set(mine.map(a=>racine(a.title)));C.forEach(x=>x.rc=racine(x.a.title));P.l.forEach(e=>e.rc=racine(e.nom));
   C.forEach(x=>{if(x.a.apple)return;const m=P.l.find(e=>e.u&&nq(e.t).replace(/ /g,'')===nq(x.a.title).replace(/ /g,'')&&Math.abs(e.n-x.i.n)<3)||P.l.find(e=>e.u&&e.rc===x.rc&&e.n===x.i.n&&Math.abs(e.y-x.a.year)<3);if(m)x.a.apple=m.u});
   return C.filter(x=>{if(x.a.apple)return true;
