@@ -63,7 +63,7 @@ async function partage(L,F){
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),NO='#151515',CO='#9e1649',ft=document.fonts;
   await Promise.all([ft&&ft.load('900 80px Archivo').catch(()=>{}),ft&&ft.load('700 40px Archivo').catch(()=>{}),ft&&ft.load('400 120px Bakus','Bakus').catch(()=>{})]);
   x.fillStyle='#f1ece1';x.fillRect(0,0,W,H);for(const [gx,gy,k] of[[220,190,'#fffdf6'],[970,1820,'#d9cfba']]){const g=x.createRadialGradient(gx,gy,0,gx,gy,900);g.addColorStop(0,k);g.addColorStop(1,k+'00');x.fillStyle=g;x.fillRect(0,0,W,H)}
-  x.strokeStyle=NO;x.lineWidth=7;x.strokeRect(38,38,W-76,H-76);
+  x.strokeStyle=NO;x.lineWidth=7;x.save();x.translate(38,38);U.contour(x,W-76,H-76,104);x.stroke();x.restore();
   const P=(s,w='900')=>{x.font=`${w} ${s}px Archivo, Arial, sans-serif`;try{x.letterSpacing=(w==='900'?-s*.045:0)+'px'}catch(e){}},LG=W-190,T=(t,X0,Y,al)=>{x.textAlign=al;x.fillText(t,X0,Y)};
   x.fillStyle=NO;try{x.letterSpacing='0px'}catch(e){}x.font='400 110px Bakus, Archivo';T('Bakus',88,170,'left');P(38,'700');T(titre(),W-92,160,'right');P(205);T('LINE-UP.',W/2,360,'center');
   /* on compose les lignes à une échelle, et on réduit tant que ça dépasse */

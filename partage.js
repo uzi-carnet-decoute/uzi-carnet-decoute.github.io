@@ -48,6 +48,7 @@ async function dessine(L,per){
 /* ---------- partager un album : cinq images au choix. Le post entier a les coins arrondis (transparents), la pochette reste carrée ---------- */
 /* le contour : la courbe part plus tôt et s'adoucit, comme les icônes d'iPhone */
 const contour=(x,w=W,h=H,r=138)=>{const k=r*.36;x.beginPath();x.moveTo(r,0);x.lineTo(w-r,0);x.bezierCurveTo(w-k,0,w,k,w,r);x.lineTo(w,h-r);x.bezierCurveTo(w,h-k,w-k,h,w-r,h);x.lineTo(r,h);x.bezierCurveTo(k,h,0,h-k,0,h-r);x.lineTo(0,r);x.bezierCurveTo(0,k,k,0,r,0);x.closePath()};
+U.contour=contour;
 U.coins=x=>{x.save();x.globalAlpha=1;x.shadowColor='transparent';x.globalCompositeOperation='destination-in';contour(x);x.fillStyle='#000';x.fill();x.restore()};
 /* la couleur la plus vive de la pochette ; une pochette grise prend celle de Bakus */
 const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const a=Math.max(r,g,b),i=Math.min(r,g,b),d=a-i,l=(a+i)/2;if(!d)return[0,0,l];return[(a===r?(g-b)/d+6:a===g?(b-r)/d+2:(r-g)/d+4)%6*60,d/(1-Math.abs(2*l-1)),l]};
