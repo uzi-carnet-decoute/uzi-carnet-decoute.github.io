@@ -192,7 +192,7 @@ h1,h2,h3,.trn b,.tampon div{word-spacing:.1em}
 
 /* petite carte des archives */
 .af dd .nt{position:static;min-width:0;height:auto;display:inline-block;border-radius:0;box-shadow:none;letter-spacing:0;padding:3px 9px;font:900 17px/1.1 var(--sans);transform:rotate(-2deg)}
-.af dl{font:500 14px/1.3 var(--sans);grid-template-columns:88px minmax(0,1fr)}.af dt{text-transform:none;letter-spacing:0;opacity:.65}.af .k{font:700 13px/1.2 var(--sans);letter-spacing:0;text-transform:none}
+.af dl{font:500 14px/1.3 var(--sans);grid-template-columns:auto minmax(0,1fr);gap:7px 12px}.af dt{text-transform:none;letter-spacing:0;opacity:.65}.af .k{font:700 13px/1.2 var(--sans);letter-spacing:0;text-transform:none}
 .af h4{text-transform:none}.af .bts button,.af .bts a{font:800 14px/1 var(--sans);letter-spacing:-.01em;text-transform:none}.af.on{max-height:560px}
 
 /* le fil : porte d'entrée */
@@ -299,7 +299,7 @@ h1,h2,h3,.trn b,.tampon div{word-spacing:.1em}
 .trn b{flex:none}.trn span{flex:1 1 7em}
 .wall .none,.mb .none{color:inherit}
 .gate .none{opacity:1}.welc input::placeholder,.buN textarea::placeholder{opacity:.85}
-.rack .vide{padding:0 18px;color:#5a564f}.acur[hidden]{display:none}.wden[hidden]{display:none}
+.acur[hidden]{display:none}.wden[hidden]{display:none}
 .tr button{min-height:44px}
 @media (orientation:landscape){.wrap,.htop{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.bu{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}}
 @media (max-width:300px){.nh{flex-wrap:wrap}.nh>div{flex:1 1 100%}.tab span{font-size:9px}.poster{overflow-wrap:anywhere}}

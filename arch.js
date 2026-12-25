@@ -24,7 +24,7 @@ const dist=(p,q)=>{const rm=(p[0]+q[0])/2,dr=p[0]-q[0],dg=p[1]-q[1],db=p[2]-q[2]
 function assign(list){
   const used=[];
   list.forEach((a,k)=>{
-    const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k),v=[h%170+40,(h>>8)%130+30,(h>>16)%150+30,.5];return v});
+    const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k),v=[h%170+40,(h>>>8)%130+30,(h>>>16)%150+30,.5];return v});
     const near=[...used.slice(-4)],glob=used.length>400?used.slice(-400):used;
     let best=null,bs=-1e9;
     for(const p of pal){const dn=near.length?Math.min(...near.map(q=>dist(p,q))):400,dg=glob.length?Math.min(...glob.map(q=>dist(p,q))):400;
@@ -40,14 +40,16 @@ async function teinte(){const T=ALL;let k=0;await Promise.all(Array.from({length
   const l=new Set(ALL.map(a=>a.cover)),e=Object.entries(CC).filter(([k])=>l.has(k));ls.set('spinePal2',Object.fromEntries(e.slice(-600)))}
 function shelf(){
   const rack=$('rack');if(!rack)return;curEl=null;open=null;$('acurb').parentNode.hidden=!ALL.length;
-  if(!ALL.length){rack.innerHTML='<p class="none vide">Tes albums se rangeront ici.</p>';$('ahint').hidden=true;return}
-  const set=ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=19+h%7,dh=(h>>4)%30;
-    return `<button class="sp${a.ok?'':' pile'}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
-  rack.innerHTML=`<div class="trk" id="trk">${set}${set}${set}</div>`;
+  if(!ALL.length){rack.innerHTML='<p class="none vide">Tes albums se rangeront ici.</p>';$('ahint').hidden=true;decor(true);return}
+  const set=z=>ALL.map((a,k)=>{const h=hash(a.title+a.artist),w=19+h%7,dh=(h>>>4)%30;
+    return `<button class="sp${a.ok?'':' pile'}${z?' bis':''}" data-s="${k}" style="--w:${w}px;--dh:${dh}px;--c:${a.col?a.col.c:'#3a3a3a'};--t:${a.col?a.col.t:'#f4efe4'}" ${a.ok?`aria-label="${esc(a.artist)} — ${esc(a.title)}"`:'tabindex="-1" aria-hidden="true"'}><b>${esc(a.artist)}</b><i>${esc(a.title)}</i><small>${a.ok?sd(a.date):''}</small></button>`}).join('');
+  rack.innerHTML=`<div class="trk" id="trk">${set(0)}${set(1)}${set(1)}</div>`;
   requestAnimationFrame(measure);
 }
+/* peu d'albums : on voit le fond de l'étagère, donc l'image sans l'ombre de la rangée */
+const decor=v=>{const e=document.querySelector('.arc'),i=e.querySelector('.arf'),s=`archives/${v?'vide':'etagere'}.webp`;e.classList.toggle('vide',v);if(i.getAttribute('src')!==s)i.src=s};
 const loop={one:0,on:false,x:0,v:0,raf:0,moved:false};
-function measure(){const r=$('rack'),t=$('trk');if(!r||!t||!r.offsetParent)return;loop.one=t.scrollWidth/3;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;if(!loop.on)loop.x=0;apply()}
+function measure(){const r=$('rack'),t=$('trk');if(!r||!t||!r.offsetParent)return;t.classList.remove('peu');loop.one=t.scrollWidth/3;loop.on=loop.one>r.clientWidth;$('ahint').hidden=!loop.on;decor(!loop.on);t.classList.toggle('peu',!loop.on);if(!loop.on)loop.x=0;apply()}
 function apply(){const t=$('trk');if(!t)return;let x=loop.x;if(loop.on){x=((x%loop.one)+loop.one)%loop.one;loop.x=x;t.style.transform=`translate3d(${-(x+loop.one).toFixed(1)}px,0,0)`}else t.style.transform='translate3d(0,0,0)';cursor()}
 function glide(){cancelAnimationFrame(loop.raf);const step=()=>{loop.v*=.95;loop.x+=loop.v;apply();if(Math.abs(loop.v)>.25)loop.raf=requestAnimationFrame(step)};loop.raf=requestAnimationFrame(step)}
 function drag(rack){
@@ -80,7 +82,7 @@ function pick(btn){
 function close(){$('af').classList.remove('on');document.querySelectorAll('.sp.out,.sp.nl,.sp.nr').forEach(x=>x.classList.remove('out','nl','nr'));open=null}
 let curEl=null;
 function cursor(){const r=$('rack');if(!r||!r.offsetParent||!$('trk'))return;const mid=r.getBoundingClientRect().left+r.clientWidth/2;let best=null,bd=1e9;
-  for(const b of $('trk').children){const q=b.getBoundingClientRect();const d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b}}
+  for(const b of $('trk').children){if(!loop.on&&b.classList.contains('bis'))break;const q=b.getBoundingClientRect();const d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;best=b}}
   if(!best||best===curEl)return;curEl=best;const a=ALL[+best.dataset.s];const bt=$('acurb');bt.innerHTML=`<b>${esc(a.artist)}</b> · ${esc(a.title)}${a.ok?'':' · dans la pile'}`;bt.classList.toggle('inpile',!a.ok);bt.dataset.s=best.dataset.s}
 
 function range(L,P){
