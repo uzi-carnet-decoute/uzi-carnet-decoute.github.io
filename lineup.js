@@ -1,5 +1,5 @@
 /* Bakus · le line-up : l'affiche du festival. La taille d'un nom, c'est à quel point on l'aime (les notes), le nombre d'albums départage.
-   En dessous, les invités surprise : entendus en feat, jamais écoutés sur leur propre album. Une affiche par mois, qu'on peut retrouver et partager. */
+   En dessous, les invités surprise : entendus en feat, jamais écoutés sur leur propre album. On ne propose que ceux dont on a trouvé de vrais projets à eux. Une affiche par mois, qu'on peut retrouver et partager. */
 (()=>{
 const U=UZI,{esc,nq,pd,MO}=U,$=i=>document.getElementById(i),MAX=30;
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -16,12 +16,24 @@ U.affiche=L=>{
   const n1=Math.max(1,Math.min(4,Math.ceil(E.length*.34))),un=E.filter(bon).slice(0,n1);if(!un.length&&E.length)un.push(E[0]);
   const deux=E.filter(e=>bon(e)&&!un.includes(e)).slice(0,Math.max(2,Math.min(8,Math.ceil(E.length*.4)))),trois=E.filter(e=>!un.includes(e)&&!deux.includes(e));
   return{n:E.length,G:[un,deux,trois.slice(0,MAX)],plus:Math.max(0,trois.length-MAX)}};
-/* les invités jamais écoutés chez eux. Les artistes que Bakus ne propose jamais n'y sont pas */
+/* les candidats : invités jamais écoutés chez eux. Les artistes que Bakus ne propose jamais n'y sont pas */
 function invites(L){
   const deja=new Set(A.flatMap(a=>qui(a).map(nq))),M=new Map();
   L.forEach(a=>{const vu=new Set(),pose=(g,t)=>g.forEach(n=>{n=n.trim();const k=nq(n);if(!k||k==='zek'||deja.has(k)||(U.libre&&!U.libre(n))||vu.has(k+t))return;vu.add(k+t);const e=M.get(k)||{n,c:0,d:'',av:new Map()};e.c++;if(String(a.date)>e.d)e.d=String(a.date);const h=U.names(a.artist)[0];e.av.set(h,(e.av.get(h)||0)+1);M.set(k,e)});
     (a.tracklist||[]).forEach(t=>{const m=/(?:feat|ft)\.?\s*([^)\]]+)/i.exec(t);if(m)pose(U.names(m[1]),nq(t))})});
-  return[...M.values()].map(e=>({...e,q:Q.find(a=>qui(a).some(n=>nq(n)===nq(e.n))),h:[...e.av].sort((p,q)=>q[1]-p[1]).map(x=>x[0])})).sort((p,q)=>q.c-p.c||!!q.q-!!p.q||q.d.localeCompare(p.d)).slice(0,3)}
+  return[...M.values()].map(e=>({...e,q:Q.find(a=>qui(a).some(n=>nq(n)===nq(e.n))),h:[...e.av].sort((p,q)=>q[1]-p[1]).map(x=>x[0])})).sort((p,q)=>q.c-p.c||!!q.q-!!p.q||q.d.localeCompare(p.d)).slice(0,14)}
+/* a-t-il au moins un vrai projet à lui, écoutable sur l'appli de la personne ? Même vérification que sa page (sons comptés, homonymes écartés).
+   Renvoie le nombre de projets ; 0 : rien, ou rien de sûr ; undefined : pas encore regardé */
+const projets=e=>{const d=U.echo&&U.known(e.n,[],U.echo(e.n));return d?d.filter(a=>!a.up&&!U.pasLa(a)).length:undefined};
+let CA=[],vu=false,go=false;const fait=new Set();
+const bons=()=>CA.map(e=>({...e,p:projets(e)})).filter(e=>e.q||e.p>0).slice(0,3);
+function pose(){const z=$('lupI');if(!z)return;const l=bons();z.hidden=!l.length;
+  z.innerHTML=l.length?`<b class="ih">Invités surprise</b><p>Tu les as entendus en feat, mais jamais sur leur propre album.</p>${l.map(e=>`<div class="ir"><span><b>${esc(e.n)}</b><small>${e.c} son${e.c>1?'s':''} avec ${esc(e.h[0])}${e.h.length>1?` et ${e.h.length-1} autre${e.h.length>2?'s':''}`:''}${e.q?', déjà dans ta pile':`, ${e.p} projet${e.p>1?'s':''} à découvrir`}</small></span><button type="button" data-i="${CA.findIndex(x=>x.n===e.n)}">${e.q?'L\'écouter':'Découvrir'}</button></div>`).join('')}`:''}
+/* on vérifie un par un, seulement quand l'affiche est à l'écran, dans l'ordre, et on s'arrête dès que les trois premiers sont sûrs. La réponse est gardée une semaine */
+async function cherche(){
+  if(go||!vu||!U.missing||!U.echo)return;go=true;let ko=0;
+  try{while(ko<2&&navigator.onLine){let b=0;const e=CA.find(e=>{if(b>2)return false;if(e.q||projets(e)>0){b++;return false}return projets(e)===undefined&&!fait.has(nq(e.n))});if(!e||b>2)break;fait.add(nq(e.n));
+    try{await U.missing(e.n,[],{...U.echo(e.n),lo:true});pose()}catch(x){ko++}await new Promise(r=>setTimeout(r,1500))}}finally{go=false}}
 /* un nom long rapetisse pour tenir sur sa ligne */
 const taille=(n,i)=>`style="--c:${Math.max(i?i>1?15:11:6,[...n].length)}"`;
 function dessine(){
@@ -29,13 +41,13 @@ function dessine(){
   const ms=[...new Set(A.map(a=>String(a.date).slice(0,7)))].sort().reverse(),sel=mois||(per==='m'?ceM():'');
   z.innerHTML=`<div class="poster"><p class="pt"><span>Bakus présente</span><span>${esc(titre())}</span></p><h4 class="big">Line-up.</h4>
   ${F.n?`<div class="lu">${F.G.map((g,i)=>g.length?`<div class="r r${i+1}">${g.map(e=>`${h(e)} ${taille(e.n,i)}>${esc(e.n)}</button>`).join(i?'<i class="dot">•</i>':'')}${i===2&&F.plus?`<i class="dot">•</i><span>et ${F.plus} autres</span>`:''}</div>`:'').filter(Boolean).join('<span class="rule"></span>')}</div>`:'<p class="none">Personne à l\'affiche pour l\'instant. Note un album pour ouvrir le festival.</p>'}
-  ${I.length?`<div class="inv"><b class="ih">Invités surprise</b><p>Tu les as entendus en feat, mais jamais sur leur propre album.</p>${I.map((e,i)=>`<div class="ir"><span><b>${esc(e.n)}</b><small>${e.c} son${e.c>1?'s':''} avec ${esc(e.h[0])}${e.h.length>1?` et ${e.h.length-1} autre${e.h.length>2?'s':''}`:''}${e.q?', déjà dans ta pile':''}</small></span><button type="button" data-i="${i}">${e.q?'L\'écouter':'Découvrir'}</button></div>`).join('')}</div>`:''}
+  <div class="inv" id="lupI" aria-live="polite" hidden></div>
   <p class="pb"><span>${L.length} album${L.length>1?'s':''}, ${F.n} artiste${F.n>1?'s':''}</span><span>Entrée libre</span></p></div>
   ${F.n&&U.mode!=='visite'?'<button type="button" class="b1 w lus">Partager l\'affiche</button>':''}
   ${ms.length>1?`<div class="lum" role="group" aria-label="Tes affiches, mois par mois">${ms.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===sel}">${esc(nomM(m))}</button>`).join('')}</div>`:''}`;
-  z.onclick=e=>{const q=s=>e.target.closest(s);let b;if(b=q('[data-n]'))return U.artist(b.dataset.n);if(b=q('[data-i]')){const x=I[+b.dataset.i];return x.q?U.album(x.q):U.artist(x.n)}
+  z.onclick=e=>{const q=s=>e.target.closest(s);let b;if(b=q('[data-n]'))return U.artist(b.dataset.n);if(b=q('[data-i]')){const x=CA[+b.dataset.i];return x.q?U.album(x.q):U.artist(x.n)}
     if(b=q('[data-m]')){const x=q('.lum').scrollLeft;mois=b.dataset.m;dessine();z.querySelector('.lum').scrollLeft=x;return}if(q('.lus'))partage(L,F)};
-  points()}
+  CA=I;pose();cherche();points()}
 /* un point au bout ou au début d'une ligne n'a rien à séparer */
 function points(){document.querySelectorAll('#lup .r2,#lup .r3').forEach(r=>{if(!r.offsetWidth)return;r.querySelectorAll('br').forEach(b=>b.remove());r.querySelectorAll('.dot').forEach(d=>d.hidden=false);r.querySelectorAll('.dot').forEach(d=>{const p=d.previousElementSibling,n=d.nextElementSibling;if(p&&n&&Math.abs(p.getBoundingClientRect().top-n.getBoundingClientRect().top)>6){d.hidden=true;d.after(document.createElement('br'))}})})}
 /* l'affiche en image, sans les invités ni les boutons */
@@ -57,5 +69,5 @@ async function partage(L,F){
   const v=U.sheet(`<div class="nt0 shr">${X}<img src="${url}" alt="Image à partager : ton line-up, ${esc(titre())}">${can?'<button class="b1 w" id="sG">Partager</button>':''}<p class="none">Tu peux aussi rester appuyé sur l'image pour l'enregistrer.</p></div>`,'paper');
   if(can)v.querySelector('#sG').onclick=()=>navigator.share({files:[f]}).catch(()=>{})}
 U.lineup=(L,p)=>{A=L;per=p;mois='';dessine()};
-U.data.then(d=>{Q=d.Q;if(A.length)dessine();if(window.ResizeObserver)new ResizeObserver(points).observe($('lup'));if(document.fonts)document.fonts.ready.then(points)});
+U.data.then(d=>{Q=d.Q;if(A.length)dessine();if(window.ResizeObserver)new ResizeObserver(points).observe($('lup'));if(window.IntersectionObserver)new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)){vu=true;cherche()}}).observe($('lup'));else vu=true;if(document.fonts)document.fonts.ready.then(points)});
 })();

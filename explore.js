@@ -63,6 +63,7 @@ UZI.album=(a,o={})=>{
 let EC=null,AI=null,AK=null;
 const range=()=>{EC=new Map();AI=new Map();AK=new Map(arts.map(x=>[nq(x.n),x]));all.forEach(a=>(F[a.title]||[]).forEach(([t,g])=>new Set(g.map(nq)).forEach(k=>{const l=EC.get(k);l?l.push(t):EC.set(k,[t])})));Object.entries(ART).forEach(([n,id])=>{const k=nq(n);if(!AI.has(k))AI.set(k,id)})};
 const echo=n=>{if(!EC)range();const k=nq(n);return{sons:EC.get(k)||[],all,id:ART[n]||AI.get(k)}};
+U.echo=echo;
 
 /* ---------- « !! » : cet artiste a des projets à ajouter. Ça pulse tant qu'on n'a pas ouvert sa page ---------- */
 const vk=a=>U.core(a.title)+(a.up?'+':''),vus=()=>U.live.get('uziVu',{}),find=n=>{if(!AK)range();return AK.get(nq(n))};

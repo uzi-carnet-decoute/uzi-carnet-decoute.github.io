@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><title>iv</title><pre id="o">…</pre><iframe id="f" style="width:390px;height:844px"></iframe><script>
+localStorage.setItem('uziNonCompte','1');const f=document.getElementById('f'),O=document.getElementById('o');f.src='../index.html';
+f.onload=async()=>{const w=f.contentWindow,W=ms=>new Promise(r=>setTimeout(r,ms));await W(3000);const U=w.UZI,A=(await U.data).L;const N=[...new Set(A.flatMap(a=>(a.tracklist||[]).flatMap(t=>{const m=/feat\.?\s*([^)]+)\)/i.exec(t);return m?U.names(m[1]):[]})))];O.textContent='';
+for(const n of N){try{const d=await U.missing(n,[],{...U.echo(n),lo:true});O.textContent+=n+' : '+d.length+' '+d.slice(0,4).map(a=>a.title+' ('+a.year+(a.abs?' abs':'')+')').join(', ')+'\n'}catch(e){O.textContent+=n+' ERREUR '+e.message+'\n'}await W(1200)}O.textContent+='FINI'}
+</script>
