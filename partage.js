@@ -132,6 +132,6 @@ U.carnet=async()=>{
   d()};
 /* le billet, sous les chiffres de l'onglet Moi : on touche, le talon se détache, la page de partage s'ouvre */
 U.data.then(d=>{const u=document.getElementById('trL');if(!u||U.mode==='visite'||!d.L.length)return;const b=document.createElement('button');b.type='button';b.className='blt';b.id='trS';b.setAttribute('aria-label','Partager mon carnet');
-  b.innerHTML='<span class="blg"><i>Bakus</i><b>Invite-les dans<br>ton carnet.</b></span><span class="bld"><svg viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6z"/></svg>Partager</span>';
+  b.innerHTML='<span class="blo blg"></span><span class="blo bld"></span><span class="blg"><i>Bakus</i><b>Invite-les dans<br>ton carnet.</b></span><span class="bld"><svg viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6z"/></svg>Partager</span>';
   let t;b.onclick=()=>{if(t)return;b.classList.add('ouv');t=setTimeout(()=>{t=0;U.carnet().finally(()=>setTimeout(()=>b.classList.remove('ouv'),500))},matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)};u.after(b)});
 })();
