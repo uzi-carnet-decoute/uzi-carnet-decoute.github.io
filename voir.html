@@ -44,6 +44,7 @@ dialog{border:0;padding:0;width:min(100%,560px);max-width:none;max-height:92dvh;
 .d>img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.d h2{font-size:30px;margin:20px 0 4px;overflow-wrap:anywhere}.d p{margin:0}.d .no{font-weight:900;font-size:64px;line-height:1;letter-spacing:-.05em;margin:16px 0 6px}.d .no small{font-size:22px;letter-spacing:0}
 .d .av{font:400 23px/1.4 "Shadows Into Light Two",cursive;margin:18px 0 0;white-space:pre-line;overflow-wrap:anywhere}.d .in{padding:12px 0 0;margin-top:14px;border-top:1.5px solid var(--line)}.ou{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ou a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent);font-weight:700;font-size:15px;text-decoration:none}
 .vi{padding:26px 0 0;font-size:19px;font-weight:600;max-width:20em;margin:0}@media (prefers-reduced-motion:no-preference){dialog[open]{animation:m .25s ease-out}@keyframes m{from{transform:translateY(30px);opacity:0}}}
+html.tel{overflow:hidden}html.tel header{padding-top:66px}html.tel body>.d{padding-top:62px}
 </style>
 </head>
 <body>
@@ -66,28 +67,36 @@ addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&!i.datase
 const im=(i,s,x='')=>`<img src="${esc(po(A[i].c||'',s)||gen(A[i]))}" data-i="${i}" alt="" ${x}>`,note=a=>typeof a.r==='number'?`<i>${esc(fr(a.r))}</i>`:'';
 const c=(i,s,x)=>`<button class="c" type="button" data-a="${i}" aria-label="${esc(A[i].t+', '+A[i].a)}">${im(i,s,x)}${note(A[i])}</button>`;
 const non=(t)=>{$('h').innerHTML=`<p class="vi">${t}</p>`};
+/* l'aperçu, dans Bakus : la même page, remplie par le carnet qui l'ouvre (même site seulement). « tel » et « fiche » : dans les téléphones de la page de partage */
+const PV=parent!==window&&(/^(apercu)(-tel|-fiche)?$/.exec(location.hash.slice(1))||0),TEL=PV&&!!PV[2];let pret=0;
+if(TEL)document.documentElement.classList.add('tel');
 async function va(){
+  if(PV){let D=null;try{D=JSON.parse(JSON.stringify(parent.UZI.apercu()))}catch(e){}return D?page(D):non('L\'aperçu ne s\'ouvre pas ici.')}
   const id=location.hash.slice(1);if(!/^[a-z0-9]{12,40}$/.test(id))return non('Ce lien n\'est pas complet. Demande à la personne de te le renvoyer.');
   let D;try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${C.project}/databases/(default)/documents/partages/${id}?key=${C.key}`);
     if(r.status===404||r.status===403)return non('Ce carnet n\'est plus partagé.');if(!r.ok)throw 0;D=JSON.parse((await r.json()).fields.s.stringValue)}
   catch(e){return non('Le carnet ne répond pas. Vérifie ta connexion, puis recharge la page.')}
+  page(D)}
+function page(D){
   A=(Array.isArray(D.l)?D.l:[]).filter(a=>a&&a.t);const n=A.length,R=A.filter(a=>typeof a.r==='number'),mi=A.reduce((s,a)=>s+(+a.m||0),0),nom=String(D.nom||'').slice(0,24);
   const T=nom?`Le carnet ${/^[aeiouyàâéèêëîïôûh]/i.test(nom)?'d\'':'de '}${nom}`:'Un carnet d\'écoute';document.title=T+' · Bakus';
   if(!n)return non(esc(T)+' est encore vide.');
   const top=(D.top||[]).filter(i=>A[i]).slice(0,5);
+  if(PV&&PV[2]==='-fiche'){const i=[...top,...A.keys()].find(i=>A[i].n)??top[0]??0;document.body.innerHTML=corps(i);return}
   $('h').innerHTML=`<h1>${esc(T)}</h1><p class="nb"><b>${n}</b><span>album${n>1?'s':''} écouté${n>1?'s':''}${mi?`<br>${mi>=120?Math.round(mi/60)+' h':mi+' min'} de musique`:''}${R.length?`<br>${fr(Math.round(R.reduce((s,a)=>s+a.r,0)/R.length*10)/10)}/10 en moyenne`:''}</span></p>
   <h2>${R.length?'Les préférés':'Les derniers'}</h2><div class="mo${top.length<4?' p':''}">${top.map((i,k)=>c(i,k||top.length<5?300:600)).join('')}</div>${(D.art||[]).length>1?`<h2>Les artistes</h2><p class="ar">${D.art.slice(0,6).map(esc).join(', ')}</p>`:''}`;
-  const g=k=>{const I=A.map((_,i)=>i);if(k==='n')I.sort((p,q)=>(A[q].r??-1)-(A[p].r??-1)||p-q);$('g').innerHTML=I.map(i=>c(i,300,'loading="lazy"')).join('')};
-  $('m').hidden=false;$('m').innerHTML=`<h2>${n>1?'Tous ses albums':'Son album'}</h2>${R.length>1?'<div class="tr" role="group" aria-label="Ordre"><button type="button" data-o="d" aria-pressed="true">Les plus récents</button><button type="button" data-o="n" aria-pressed="false">Les mieux notés</button></div>':''}<div class="g" id="g"></div>`;g('d');
-  document.addEventListener('click',e=>{const o=e.target.closest('[data-o]'),b=e.target.closest('[data-a]');if(o){document.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===o));g(o.dataset.o)}if(b)fiche(+b.dataset.a)});
+  const g=k=>{const I=A.map((_,i)=>i);if(k==='n')I.sort((p,q)=>(A[q].r??-1)-(A[p].r??-1)||p-q);$('g').innerHTML=(TEL?I.slice(0,12):I).map(i=>c(i,300,'loading="lazy"')).join('')};
+  $('m').hidden=false;$('m').innerHTML=`<h2>${n>1?'Tous ses albums':'Son album'}</h2>${R.length>1?'<div class="tr" role="group" aria-label="Ordre"><button type="button" data-o="d" aria-pressed="true">Les plus récents</button><button type="button" data-o="n" aria-pressed="false">Les mieux notés</button></div>':''}<div class="g" id="g"></div>`;g('d');if(pret++)return;
+  document.addEventListener('click',e=>{const o=e.target.closest('[data-o]'),b=e.target.closest('[data-a]');if(o){document.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===o));g(o.dataset.o)}if(b)fiche(+b.dataset.a);if(PV&&e.target.closest('a[href="./"]'))e.preventDefault()});
 }
-function fiche(i){
+const corps=i=>{
   const a=A[i],q=E((String(a.t).replace(/\s*\(version longue\)$/i,'')+' '+a.a).replace(/[/\\?#%]+/g,' ').trim()),ap=/^https:\/\/music\.apple\.com\//.test(a.u||'')?a.u:'https://music.apple.com/fr/search?term='+q;
-  $('d').innerHTML=`<button class="x" type="button" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="d">${im(i,600)}<h2>${esc(a.t)}</h2><p>${esc(a.a)}${a.y?', '+esc(a.y):''}</p>${typeof a.r==='number'?`<p class="no">${esc(fr(a.r))}<small>/10</small></p>`:''}${a.n?`<p class="av">${esc(a.n)}</p>`:''}
-  <p class="in">Écouté le ${esc(date(a.d))}${a.x>1?`, ${+a.x} fois en tout`:''}</p>${a.f?`<p class="in">Son préféré : <b>${esc(a.f)}</b></p>`:''}<p class="in"><b>L'écouter</b></p><div class="ou">${[['Apple Music',ap],['Spotify','https://open.spotify.com/search/'+q],['Deezer','https://www.deezer.com/search/'+q],['YouTube Music','https://music.youtube.com/search?q='+q]].map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
+  return`<div class="d">${im(i,600)}<h2>${esc(a.t)}</h2><p>${esc(a.a)}${a.y?', '+esc(a.y):''}</p>${typeof a.r==='number'?`<p class="no">${esc(fr(a.r))}<small>/10</small></p>`:''}${a.n?`<p class="av">${esc(a.n)}</p>`:''}
+  <p class="in">Écouté le ${esc(date(a.d))}${a.x>1?`, ${+a.x} fois en tout`:''}</p>${a.f?`<p class="in">Son préféré : <b>${esc(a.f)}</b></p>`:''}<p class="in"><b>L'écouter</b></p><div class="ou">${[['Apple Music',ap],['Spotify','https://open.spotify.com/search/'+q],['Deezer','https://www.deezer.com/search/'+q],['YouTube Music','https://music.youtube.com/search?q='+q]].map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`};
+function fiche(i){$('d').innerHTML='<button class="x" type="button" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+corps(i);
   $('d').showModal();$('d').scrollTop=0;document.documentElement.style.overflow='hidden'}
 $('d').addEventListener('click',e=>{if(e.target===$('d')||e.target.closest('[data-x]'))$('d').close()});$('d').addEventListener('close',()=>{document.documentElement.style.overflow=''});
-addEventListener('hashchange',()=>location.reload());va();
+addEventListener('hashchange',()=>location.reload());if(PV)window.relit=va;va();
 })();
 </script>
 </body>
