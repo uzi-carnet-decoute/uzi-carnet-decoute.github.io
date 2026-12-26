@@ -103,13 +103,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .photo .wait small{display:block;font:700 9px/1.2 "Courier Prime",monospace;letter-spacing:.04em;text-transform:none;margin-top:3px}
 .mini .pc .wt{position:absolute;left:6px;top:6px;z-index:2;background:#e9c46a;color:#111;font:800 9px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:3px;transform:rotate(-4deg)}
 </style>
-<link rel="stylesheet" href="app.css?v=1798280322">
+<link rel="stylesheet" href="app.css?v=1798280585">
 <link rel="stylesheet" href="arch.css?v=1798276469">
 <link rel="stylesheet" href="mur.css?v=1798276469">
 <link rel="stylesheet" href="fil.css?v=1798276469">
-<link rel="stylesheet" href="uzi.css?v=1798280322">
+<link rel="stylesheet" href="uzi.css?v=1798280585">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
-<script defer src="uzi.js?v=1798280322"></script>
+<script defer src="uzi.js?v=1798280585"></script>
 <script defer src="musique.js?v=1798276469"></script>
 <script defer src="cloud.js?v=1798279400"></script>
 <div class="view on" data-v="today">
@@ -368,11 +368,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <div class="fzoom"><button id="fzin" aria-label="Zoomer">+</button><button id="fzout" aria-label="Dézoomer">−</button><button class="fit" id="fzfit" aria-label="Recentrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg></button></div>
 <div class="fsheet" id="fsheet"></div></div>
 <div class="tabbar"><nav aria-label="Navigation"><button class="tab" data-t="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2" class="f"/></svg><span>Aujourd'hui</span></button><button class="tab" data-t="carnet" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16M13 4v16M17 4.5l3 15"/></svg><span>Carnet</span></button><button class="send" id="sendbtn" aria-label="Noter une écoute"><span class="bt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Noter</span></button><button class="tab" data-t="explore" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Fouille</span></button><button class="tab" data-t="recap" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2" class="f"/><circle cx="10" cy="13.5" r="2" class="f"/><circle cx="14" cy="9.5" r="2"/><circle cx="19" cy="5" r="2"/></svg><span>Moi</span></button></nav></div>
+<script>/* le premier écran descend pile jusqu'à la barre du bas : la hauteur annoncée par iPhone est trop courte quand Bakus est installé */
+(()=>{const t=document.querySelector('.tabbar'),r=document.documentElement;let w=0;const m=()=>{const n=innerWidth;if(n===w&&(scrollY>2||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName)))return;const y=t.getBoundingClientRect();if(!y.height)return;w=n;r.style.setProperty('--hh',Math.ceil(y.top)+1+'px')};
+m();addEventListener('resize',m);addEventListener('pageshow',m);addEventListener('load',m);if('ResizeObserver'in window)new ResizeObserver(m).observe(t,{box:'border-box'});addEventListener('scroll',()=>{if(scrollY<=2)m()},{passive:true});[300,1500].forEach(d=>setTimeout(m,d))})()</script>
 <div class="toast" id="toast" role="status"></div>
 <span id="upd" hidden></span>
 
 <script defer src="carnet.js?v=1798276469"></script>
-<script defer src="app.js?v=1798280322"></script>
+<script defer src="app.js?v=1798280585"></script>
 <script defer src="bulle.js?v=1798276469"></script>
 <script defer src="clips.js?v=1798276469"></script>
 <script defer src="ferm.js?v=1798280056"></script>
