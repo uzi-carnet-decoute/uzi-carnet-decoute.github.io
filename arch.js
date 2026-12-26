@@ -27,7 +27,7 @@ function ambiance(d,n){const B=new Map();let tot=0;
   return hex((cherche(1,.75,.07,.33)||cherche(.28,1.6,.006,.2)||G.reduce((p,q)=>q.n>p.n?q:p)).h.c)}
 /*AMB*/
 function teinteDe(src){return new Promise(res=>{const k=connue(src);if(k)return res(k);
-  const va=(u,sec)=>{const im=new Image(),tp=setTimeout(()=>{im.onload=im.onerror=null;im.src='';sec?va(sec):res('')},9000);if(/^https?:/.test(u))im.crossOrigin='anonymous';im.dataset.ko=1;im.onerror=()=>{clearTimeout(tp);sec?va(sec):res('')};
+  const va=(u,sec)=>{const im=new Image(),tp=setTimeout(()=>{im.onload=im.onerror=null;im.src='';sec?va(sec):res('')},6000);if(/^https?:/.test(u))im.crossOrigin='anonymous';im.dataset.ko=1;im.onerror=()=>{clearTimeout(tp);sec?va(sec):res('')};
     im.onload=()=>{clearTimeout(tp);try{const n=96,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,n,n);res(CC[cleT(src)]=ambiance(x.getImageData(0,0,n,n).data,n))}catch(e){res('')}};im.src=u},t=UZI.thumb(src,300);
   va(t,t!==src&&/^covers/.test(src)?src:'')})}
 const srcT=a=>a.cover||UZI.gen(a),colD=(a,c)=>{if(c)a.col={c,t:lum([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))>.58?'#151515':'#f4efe4'}};
