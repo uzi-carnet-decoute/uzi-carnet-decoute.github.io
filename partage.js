@@ -135,7 +135,7 @@ function bloc(el,v){
   const C=U.cloud;if(!C||!U.lienOuvert){el.hidden=true;return}
   let sur=0,err='';
   const d=()=>{const l=C.lien.get();
-    el.innerHTML=`<h3>Un lien vers ton carnet</h3>${!C.on?`<p>Une page à toi, que tes amis ouvrent sans rien installer. Il faut un compte gratuit, pour qu'elle reste à jour toute seule.</p><button class="b3" type="button" data-l="compte">${C.off?'Me reconnecter':'Créer mon compte'}</button>`
+    el.innerHTML=`<h3>Ou envoie un lien</h3>${!C.on?`<p>Une page à toi, que tes amis ouvrent sans rien installer. Il faut un compte gratuit, pour qu'elle reste à jour toute seule.</p><button class="b3" type="button" data-l="compte">${C.off?'Me reconnecter':'Créer mon compte'}</button>`
     :`<p>${l?'Ton lien est actif. La page se met à jour quand tu notes un album.':'Une page que tes amis ouvrent sans compte et sans rien installer. Ils voient tes albums et tes notes, sans pouvoir y toucher. Ta pile reste cachée.'}</p>
     <label class="fl" for="lN">Le nom affiché</label><input id="lN" type="text" maxlength="24" value="${esc(l?l.nom:U.name())}" placeholder="Ton prénom, ton surnom, ou rien">
     <label class="ck"><input id="lA" type="checkbox"${l&&l.avis?' checked':''}><span>Montrer aussi mes avis écrits</span></label>
@@ -153,7 +153,7 @@ function bloc(el,v){
 U.carnet=async()=>{
   const L=(await U.data).L;if(!L.length)return U.toast('Ton carnet est vide','Écoute un premier album, puis reviens.');
   const P=Object.keys(PER).filter(p=>p==='a'||(dedans(L,p).length&&dedans(L,p).length<L.length));
-  const v=U.sheet(`<div class="nt0 shr car">${X}<h2 class="hh">Partager<br>mon carnet</h2>${P.length>1?`<div class="mus" role="group" aria-label="Période">${P.map(p=>`<button type="button" data-per="${p}" aria-pressed="${p==='a'}">${PER[p][0]}</button>`).join('')}</div>`:''}<div class="cari" aria-live="polite"></div><button class="b1 w" id="sG" hidden>Partager l'image</button><p class="none">Tes avis écrits et ta pile n'apparaissent pas sur l'image. Tu peux aussi rester appuyé sur l'image pour l'enregistrer.</p><div class="bx lienb"></div></div>`,'paper');bloc(v.querySelector('.lienb'),v);
+  const v=U.sheet(`<div class="nt0 shr car${P.length>1?' per':''}">${X}<h2 class="hh">Partager<br>mon carnet</h2>${P.length>1?`<div class="mus" role="group" aria-label="Période">${P.map(p=>`<button type="button" data-per="${p}" aria-pressed="${p==='a'}">${PER[p][0]}</button>`).join('')}</div>`:''}<div class="cari" aria-live="polite"></div><button class="b1 w" id="sG" hidden>Partager l'image</button><div class="bx lienb"></div><p class="none">Tes avis écrits et ta pile n'apparaissent pas sur l'image. Tu peux aussi rester appuyé dessus pour l'enregistrer.</p></div>`,'paper');bloc(v.querySelector('.lienb'),v);
   const z=v.querySelector('.cari'),b=v.querySelector('#sG');let me=0;
   const va=async per=>{const m=++me;b.hidden=true;z.innerHTML='<p class="none">Je prépare ton image…</p>';let url,blob;
     try{const c=await dessine(dedans(L,per),per);if(m!==me)return;U.coins(c.getContext('2d'));url=c.toDataURL('image/png');blob=await new Promise(r=>c.toBlob(r,'image/png'))}catch(e){if(m===me)z.innerHTML='<p class="none">L\'image n\'a pas pu se créer. Réessaie avec du réseau.</p>';return}

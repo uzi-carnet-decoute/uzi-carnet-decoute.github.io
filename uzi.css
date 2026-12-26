@@ -438,3 +438,8 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 @media(max-width:1180px){.avecaz #exQ{width:calc(100% - 28px)}.avecaz .exm{margin-right:28px}.avecaz #exL{padding-right:28px}}
 @media(max-width:480px){.avecaz .exm select{flex:1 1 40%;min-width:0;margin-left:0;padding:0 14px;text-overflow:ellipsis}.avecaz .exm #exD{flex-basis:50%}}
 @media(max-width:350px){.avecaz .exm select,.avecaz .exm #exD{flex-basis:100%}}
+
+/* partager son carnet : l'image laisse toujours dépasser le bloc du lien, pour qu'on sache qu'il est là */
+.shr.car{--ih:clamp(230px,calc(100svh - 360px),640px)}.shr.car.per{--ih:clamp(230px,calc(100svh - 424px),640px)}.shr.car img{height:var(--ih)}.shr.car .cari{min-height:var(--ih)}
+.shr.car .lienb{margin-top:16px;padding:20px 18px 22px;border:0;border-radius:22px;background:var(--red);color:var(--cream)}.shr.car .lienb h3{margin:0 0 8px;font:900 26px/1 var(--sans);letter-spacing:-.045em}.shr.car .lienb .b1{background:var(--cream);color:#141313}.shr.car .lienb .b3{color:inherit;border-color:currentColor}.shr.car .lienb .err{color:#ffd9d2}.shr.car .lienb p{color:inherit}.shr.car .lienb+.none{padding-top:0;margin-top:16px}
+.shr.car .lienb .ck input{border-color:var(--cream)}.shr.car .lienb .ck input:checked{background-color:#0005}.shr.car .lienb .ck input:focus-visible{outline-color:var(--cream)}
