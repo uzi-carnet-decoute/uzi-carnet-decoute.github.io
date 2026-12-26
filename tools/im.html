@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><title>im</title><pre id="o">en cours</pre><script>
+(async()=>{const J=async f=>(await fetch('../data/'+f+'.json?'+Date.now())).json(),L=[...await J('albums'),...await J('queue')].filter(a=>/^http/.test(a.cover)),o=document.getElementById('o'),R=[];
+const t=(u,n=0)=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';const d=performance.now();i.onload=()=>r([i.naturalWidth,i.naturalHeight,Math.round(performance.now()-d),n]);i.onerror=()=>n<2?setTimeout(()=>t(u,n+1).then(r),1500):r(0);i.src=u+(n?'?r'+n:'')});
+const th=(u,s)=>u.replace(/(dzcdn\.net\/.*)\/\d+x\d+-/,`$1/${s}x${s}-`).replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
+let k=0,rep=0,ms=0,petit=[],bad=[],rect=[];const w=async()=>{while(k<L.length){const a=L[k++],x=await t(th(a.cover,300)),y=await t(th(a.cover,1000));if(!x||!y)bad.push([a.title,!!x,!!y]);else{ms+=x[2];rep+=x[3]+y[3];if(y[0]<900)petit.push([a.title,a.artist,y[0]]);if(Math.abs(y[0]-y[1])>6)rect.push([a.title,y[0],y[1]])}o.textContent=k+'/'+L.length}};
+await Promise.all(Array.from({length:8},w));o.textContent='FINI '+JSON.stringify({n:L.length,ms300:Math.round(ms/L.length),rep,bad,petit,rect})})()</script>
