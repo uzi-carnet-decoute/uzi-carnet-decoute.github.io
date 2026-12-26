@@ -158,7 +158,7 @@ function selectNode(n,pg=0){page=pg;const l=links(n),L=l.slice(pg*PER,pg*PER+PER
 function selectEdge(e){sheetEdge(e);focus(e.a,[e.b],[e])}
 
 /* fiches */
-const li=(a,t,s)=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${U.img(a,150,'loading="lazy"')}</div><div><b>${esc(t)}</b><small>${esc(s)}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}${U.mus(a)}</div></div></li>`;
+const li=(a,t,s)=>`<li class="${a.ok?'ok':'no'}"><div class="cv">${U.img(a,200,'loading="lazy"')}</div><div><b>${esc(t)}</b><small>${esc(s)}</small><div class="row">${a.ok?'<span class="st">Écouté</span>':'<span class="st p">Dans la pile</span>'}${U.mus(a)}</div></div></li>`;
 function openSheet(h,acts,more){const s=$('fsheet');s.classList.remove('full');s.innerHTML=`<button class="sx" type="button" aria-label="Fermer">×</button>${h}<div class="fact">${acts}${more?'<button type="button" class="fplus" id="fMore" aria-expanded="false">Détails</button>':''}</div>${more?`<div class="fmc">${more}</div>`:''}`;s.scrollTop=0;s.querySelector('.sx').onclick=back;
   const p=$('fMore');if(p)p.onclick=()=>{const f=s.classList.toggle('full');p.setAttribute('aria-expanded',f);p.textContent=f?'Réduire':'Détails'};$('fil').classList.add('sheet')}
 function closeSheet(){$('fil').classList.remove('sheet')}

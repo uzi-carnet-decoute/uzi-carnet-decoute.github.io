@@ -68,7 +68,7 @@ function draw(anim){
   mb.style.height=Math.round(H)+'px';mb.classList.toggle('an',!!anim);
   const seq=new Map(A.map((a,i)=>[a,i]));
   mb.innerHTML=P.map((p,i)=>{const st=`left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;width:${(p.w+.4).toFixed(1)}px;height:${((p.h||p.w)+.4).toFixed(1)}px;--r:${(p.r||0).toFixed(1)}deg;z-index:${p.z||1};animation-delay:${Math.round(seq.get(p.a)*ms)}ms`;
-    return`<button type="button" class="${p.k||''}" data-n="${seq.get(p.a)}" title="${esc(p.a.title)}" aria-label="${esc(p.a.title)}, ${esc(p.a.artist)}" style="${st}">${U.img(p.a,p.w>190?600:p.w>90?300:150,'loading="lazy"')}</button>`}).join('');
+    return`<button type="button" class="${p.k||''}" data-n="${seq.get(p.a)}" title="${esc(p.a.title)}" aria-label="${esc(p.a.title)}, ${esc(p.a.artist)}" style="${st}">${U.img(p.a,p.w>200?800:p.w>100?600:p.w>50?300:150,'loading="lazy"')}</button>`}).join('');
   mb.onclick=e=>{const b=e.target.closest('[data-n]');if(b)U.album(A[+b.dataset.n])};
   $('mbcount').textContent=den?`Aperçu : tes ${L.length} écoutes et ${A.length-L.length} albums de ta pile, pour voir le mur se remplir.`:'Plus la note est haute, plus la pochette est grande.';
 }

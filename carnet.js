@@ -41,7 +41,7 @@ function badge(a,n){
     <div class="top"><h2 class="big">Album<br>du jour.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
     <p class="sub">${esc(a.title)}<br>${esc(a.artist)}${a.year?`, ${esc(a.year)}`:''}</p>
-    <div class="photo"><img src="${esc(a.cover||UZI.gen(a))}" alt="Pochette de ${esc(a.title)}">${a.fav?'<div class="fav">★ Album de l\'année</div>':''}<div class="stamp">ÉCOUTÉ<b>${esc(fdate(a.date).replace(/ \d{4}$/,''))}</b></div></div>
+    <div class="photo"><img src="${esc(a.cover?UZI.thumb(a.cover,1000):UZI.gen(a))}" alt="Pochette de ${esc(a.title)}">${a.fav?'<div class="fav">★ Album de l\'année</div>':''}<div class="stamp">ÉCOUTÉ<b>${esc(fdate(a.date).replace(/ \d{4}$/,''))}</b></div></div>
     <div class="rows">
       ${row('Artiste',esc(a.artist)+(a.origin?` <small>· ${esc(a.origin)}</small>`:''))}
       ${row('Sortie',esc(a.released)+(a.label?` <small>· ${esc(a.label)}</small>`:''))}

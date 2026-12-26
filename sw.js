@@ -28,6 +28,8 @@ async function cacheFirst(req,name,max){
     /* une image du guide refaite : l'ancienne s'en va (le code, lui, est rangé par nouvelle()) */
     else if(/\.\w+\?v=/.test(req.url)&&!/\.(js|css)\?/.test(req.url))c.keys().then(k=>k.forEach(x=>{if(x.url!==req.url&&x.url.split('?')[0]===req.url.split('?')[0])c.delete(x)}))}return r;
 }
+/* pas de réseau : la même pochette, gardée dans une autre taille, vaut mieux que rien */
+async function autre(url){const c=await caches.open(IMG);for(const s of[1000,800,600,400,300,200,150,100]){const v=url.replace(/\/\d+x\d+/,`/${s}x${s}`),h=v!==url&&await c.match(v,{ignoreVary:true});if(h)return h}return null}
 /* ---------- les rappels ---------- */
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}
   e.waitUntil(self.registration.showNotification(String(d.t||'Bakus'),{body:String(d.b||''),icon:'./logo-192.png',tag:String(d.k||'bakus'),data:{va:String(d.k||'soir')}}))});
@@ -45,6 +47,6 @@ self.addEventListener('fetch',e=>{
     e.respondWith(n.then(h=>h||f));e.waitUntil(f.catch(()=>{}));return}
   if(same&&/\.(js|css|png|jpg|jpeg|webp|svg|webmanifest)$/.test(u.pathname)){e.respondWith(cacheFirst(req,V));return}
   // pochettes en CORS : la même copie sert à l'affichage et à la lecture des couleurs
-  if(/(mzstatic\.com|dzcdn\.net)$/.test(u.hostname)){const cr=new Request(req.url,{mode:'cors',credentials:'omit'});e.respondWith(cacheFirst(cr,IMG,900).catch(()=>fetch(req)).catch(()=>Response.error()));return}
+  if(/(mzstatic\.com|dzcdn\.net)$/.test(u.hostname)){const cr=new Request(req.url,{mode:'cors',credentials:'omit'});e.respondWith(cacheFirst(cr,IMG,2000).then(r=>r.ok||r.type==='opaque'?r:autre(req.url).then(x=>x||r)).catch(()=>fetch(req)).catch(()=>autre(req.url).then(x=>x||Response.error())).catch(()=>Response.error()));return}
   if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(cacheFirst(req,POL).catch(()=>Response.error()));return}
 });

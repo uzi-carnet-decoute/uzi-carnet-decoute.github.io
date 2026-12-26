@@ -86,7 +86,7 @@ UZI.note=(a,o={})=>{
 /* choisir quoi noter */
 function choose(){
   const p=U.pick(),b=ls.get('uziBulle',null),top=b||(p&&Q.find(a=>a.title===p.title));
-  const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="hh">Qu'est-ce que<br>tu as écouté ?</h2>${top?`<button class="ln hot" id="cT">${img(top,150)}<span><b>${esc(top.title)}</b><small>${esc(top.artist)}, ton album du jour</small></span></button>`:''}
+  const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="hh">Qu'est-ce que<br>tu as écouté ?</h2>${top?`<button class="ln hot" id="cT">${img(top,200)}<span><b>${esc(top.title)}</b><small>${esc(top.artist)}, ton album du jour</small></span></button>`:''}
   <input id="cQ" type="search" placeholder="Titre ou artiste" autocomplete="off" aria-label="Chercher un album"><div id="cL"></div></div>`,'paper tall');
   const q=s=>v.querySelector(s);if(top)q('#cT').onclick=()=>{v.close();b?UZI.note(b,{note:b.note,fav_track:b.fav,tracks:b.tracks,date:b.day}):UZI.note(top)};
   U.finder(q('#cQ'),q('#cL'),a=>{v.close();UZI.note(a)},{Q,L});
@@ -96,7 +96,7 @@ $('sendbtn').onclick=()=>UZI.note();
 /* recherche partagée : la pile et le carnet d'abord, puis Apple Music */
 UZI.finder=(inp,box,pick,{Q:q0=[],L:l0=[],webOnly}={})=>{
   let n=0,t;const loc=[...q0.map(a=>({a,s:'dans ta pile'})),...l0.map(a=>({a,s:'déjà écouté'}))];
-  const row=(x,k)=>`<button class="ln" data-k="${k}">${img(x.a,150,'loading="lazy"')}<span><b>${esc(x.a.title)}</b><small>${esc(x.a.artist)}${x.a.year?', '+esc(x.a.year):''}${x.s?` · ${x.s}`:''}</small></span></button>`;
+  const row=(x,k)=>`<button class="ln" data-k="${k}">${img(x.a,200,'loading="lazy"')}<span><b>${esc(x.a.title)}</b><small>${esc(x.a.artist)}${x.a.year?', '+esc(x.a.year):''}${x.s?` · ${x.s}`:''}</small></span></button>`;
   let R=[];const draw=st=>{box.innerHTML=R.map(row).join('')+(st||'')+(inp.value.trim()?`<button class="lk ink" data-m>Je ne le trouve pas, je l'écris à la main</button>`:'')};
   const run=()=>{const v=inp.value.trim(),k=nq(v),me=++n;clearTimeout(t);
     const lo=webOnly||!k?[]:loc.filter(x=>nq(x.a.title+' '+x.a.artist).includes(k)).slice(0,8);R=lo;
@@ -121,7 +121,7 @@ document.addEventListener('click',e=>{
   const day=A.filter(a=>U.jours(a).includes(d.dataset.d)).reverse(),W=U.vidsDu?U.vidsDu(d.dataset.d):[];if(!day.length&&!W.length)return;
   const dt=U.pd(d.dataset.d),jo=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
   pop=document.createElement('div');pop.className='dpop';pop.dataset.d=d.dataset.d;
-  pop.innerHTML=`<div class="dk">${jo}</div><div class="dl">`+day.map(a=>`<button class="dr" data-i="${A.indexOf(a)}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}${a.date!==d.dataset.d?', réécouté':', écouté'}</small></span></button>`).join('')
+  pop.innerHTML=`<div class="dk">${jo}</div><div class="dl">`+day.map(a=>`<button class="dr" data-i="${A.indexOf(a)}">${img(a,200)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}${a.date!==d.dataset.d?', réécouté':', écouté'}</small></span></button>`).join('')
     +(W.length?`<div class="dv">Vidéos, hors série</div>`+W.map(w=>`<button class="dr" data-vid="${esc(w.k)}"><span class="dvi">${w.im?`<img src="${esc(w.im)}" alt="" referrerpolicy="no-referrer" data-ko="1" onerror="this.remove()">`:''}</span><span><b>${esc(w.t)}</b><small>${esc(w.n)}, ${w.iv?'interview':'clip'}</small><em class="${w.etat==='regardé'?'ok':'enj'}">${w.etat}</em></span></button>`).join('')+(day.length?'':'<p class="dn3">Pas d\'album ce jour-là : ta série ne compte que les albums.</p>'):'')+'</div>';
   document.body.appendChild(pop);d.classList.add('sel');
   const r=d.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight,vw=document.documentElement.clientWidth;

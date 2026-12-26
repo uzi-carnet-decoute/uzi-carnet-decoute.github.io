@@ -31,7 +31,7 @@ let target=0;
 function lay(win){
   let s=[],bag=[];while(s.length<46){if(!bag.length)bag=shuffle(Q);let n=bag.pop();if(Q.length>1&&n===s[s.length-1]){bag.unshift(n);n=bag.pop()||n}s.push(n)}
   target=s.length-5;if(win){s[target]=win;const o=Q.filter(a=>a!==win);if(o.length){if(s[target-1]===win)s[target-1]=o[0];if(s[target+1]===win)s[target+1]=o[o.length-1]}}
-  $('track').innerHTML=s.map(a=>`<div class="tile">${img(a,300,'draggable="false"')}</div>`).join('');
+  $('track').innerHTML=s.map(a=>`<div class="tile">${img(a,800,'draggable="false"')}</div>`).join('');
   $('track').style.transform=`translateX(${off(win?1:2)}px)`;
 }
 function off(k){const r=$('reel'),t=$('track').children[0],w=t.offsetWidth;return -(k*(w+12)+w/2-r.clientWidth/2)}
@@ -100,7 +100,7 @@ function fit(){
   if(!c.length){const s=D.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);$('fit').innerHTML=`<p class="none">Rien ne tient en ${fM} minutes. Le plus court dure ${s.minutes} minutes : ${esc(s.title)}.</p>`;return}
   const n=Math.ceil(c.length/3),l=c.slice(fP%n*3,fP%n*3+3);
   /* les mêmes albums ? on ne touche à rien. Sinon on change les lignes sur place, sans refaire toute la liste pendant qu'on tire */
-  const F=$('fit'),V=F.querySelectorAll('.ln'),pl=n>1?`<button class="lk ink" id="fmore">D'autres idées (${c.length} albums)</button>`:'',li=(a,k)=>`<button class="ln" data-k="${k}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span><em>${a.minutes} min</em></button>`,cl=a=>a.title+'|'+a.artist+'|'+a.minutes;
+  const F=$('fit'),V=F.querySelectorAll('.ln'),pl=n>1?`<button class="lk ink" id="fmore">D'autres idées (${c.length} albums)</button>`:'',li=(a,k)=>`<button class="ln" data-k="${k}">${img(a,200)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span><em>${a.minutes} min</em></button>`,cl=a=>a.title+'|'+a.artist+'|'+a.minutes;
   if(V.length===l.length)l.forEach((a,k)=>{if(V[k].cl===cl(a))return;const t=document.createElement('div');t.innerHTML=li(a,k);V[k].replaceWith(t.firstChild);F.querySelectorAll('.ln')[k].cl=cl(a)});
   else{F.innerHTML=l.map(li).join('');F.querySelectorAll('.ln').forEach((b,k)=>{b.cl=cl(l[k])})}
   const fx=$('fmore');if((fx?fx.outerHTML:'')!==pl){fx&&fx.remove();F.insertAdjacentHTML('beforeend',pl)}
@@ -113,7 +113,7 @@ function memory(){
   let a,k;for(const [d,l] of M){a=L.find(x=>ago(x)===d);if(a){k=l;break}}
   if(!a){const c=L.filter(x=>ago(x)>=2&&x.rating>=8);if(c.length){a=c[U.hash(today)%c.length];k=`Il y a ${ago(a)} jours`}}
   if(!a){S.hidden=true;return}S.hidden=false;
-  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,600)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}${U.mus(a,{c:'b3',f:'Le remettre'})}</div>`;
+  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,1000)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}${U.mus(a,{c:'b3',f:'Le remettre'})}</div>`;
   U.palette(a).then(p=>{S.style.setProperty('--m1',p.dom);S.style.setProperty('--m2',p.acc)});$('memB').onclick=()=>U.album(a);
 }
 /* l'écran d'ouverture s'en va quand l'accueil est vraiment prêt : pochette, couleurs et lettres en place, d'un seul coup */

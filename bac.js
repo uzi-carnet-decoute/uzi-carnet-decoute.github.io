@@ -41,7 +41,7 @@ function monte(garde){
     but=null;I=[];O=[];G.forEach(([t,l],g)=>{if(t)O.push({t,i:I.length,c:COU[g%4],x:DXO[g%4]});l.forEach(a=>I.push({a,t}))});N=I.length;p=0;v=0}
   E.hidden=false;E.dataset.j=U.dkey();E.className='bac';
   E.innerHTML=`<div class="bcs"><img class="bcf" src="bac/fond.webp" alt="" data-ko="1">
-    <div class="bcr">${I.map((x,i)=>`<div class="bcd" data-k="${i}">${U.img(x.a,600,'draggable="false"')}<i></i></div>`).join('')}${O.map((o,i)=>`<div class="bco" data-o="${i}" style="--c:${o.c[0]};--e:${o.c[1]}"><b style="left:${o.x}px">${esc(o.t)}</b></div>`).join('')}</div>
+    <div class="bcr">${I.map((x,i)=>`<div class="bcd" data-k="${i}">${U.img(x.a,800,'draggable="false"')}<i></i></div>`).join('')}${O.map((o,i)=>`<div class="bco" data-o="${i}" style="--c:${o.c[0]};--e:${o.c[1]}"><b style="left:${o.x}px">${esc(o.t)}</b></div>`).join('')}</div>
     <img class="bcf av" src="bac/avant.webp" alt="" data-ko="1">
     <h2>Le bac.</h2><p class="bcp">${N} disques de ta pile. Glisse pour feuilleter, et sors celui qui te parle.</p>
     <span class="bcg" hidden aria-hidden="true"></span>

@@ -45,16 +45,27 @@ let welcome=false;
 if(!mode){if(!/github\.io$/.test(location.hostname)){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
 
 /* ---------- pochettes ---------- */
-const thumb=(u,s=300)=>String(u||'').replace(/(dzcdn\.net\/.*)\/\d+x\d+-/,`$1/${s}x${s}-`).replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
+/* les covers rangées sur le site sont petites, et parfois recadrées : on montre l'officielle d'Apple, la nôtre sert de secours */
+const HD=new Map('2026-12-19-a 211 af4f9bfe-132f-9fd4-defd-34eb8c821474 5400863217808_cover|2026-12-19 122 95bb91ef-28bc-5793-8588-878e3463dfaa 4050538871203|2026-12-19-c 124 20768773-f988-bdf8-2c6b-8901280faacc 21UMGIM23725.rgb|2026-12-19-d 122 c065a14d-a136-4a5d-6d7b-495582d5a9b9 4050538827187|2026-12-20 221 d71dcad5-8be2-d8f5-d1b1-a562bc292612 196875043904|q/01 126 51bc8e1a-12a8-6794-94d0-0a61f0a6f0d1 4050538799903|q/02 126 94647b9d-35bb-92d2-0199-6548ef85def3 4050538762532|q/03 116 d8eb5f71-3ee2-5ce9-84ed-6733c1e4bcef 4050538747935|q/04 126 3ba8ac5c-e464-ad52-d08d-6d55e83f5652 4050538747928|q/05 221 b9c24a49-0828-406c-9773-28502a850f86 859748274446_cover|q/06 221 fd108bb5-e2ce-7024-9a93-300418c82ae9 24UMGIM35126.rgb|q/07 116 6cdc4455-0969-2403-4984-61b1c693e84d 22UMGIM09727.rgb|q/08 221 70377e17-62e8-7b8c-559d-ed067fc76f18 3610159595721_cover|q/09 211 b2c9a393-024d-20cf-661c-5a505d40b20d 5400863221638_cover|q/10 221 fb3cfd96-df1f-b07e-ee0e-f58ff6d4d58c 5051083200448_cover|q/11 126 da30761e-dabf-8ddd-345d-15a377b78a46 5051083189255_cover|q/12 221 eafc6dfc-dcf2-e6e6-5f77-aad320a24e38 5051083231770_cover|q/13 221 1e5692e9-2bf2-e1d7-628f-76251b7b7a3c 5414940019018_cover|q/14 124 521add61-b06a-b218-df65-61511e13f500 5414940015058_cover|q/15 211 0392cba3-332d-6939-2dc8-eb13d1f3fd2d 5051083205634_cover|q/16 3 9b062739-2d58-6c77-36c0-a83f64f1bf6c ChambersPackshot2|q/17 5 7fa65954-f180-569c-ef4e-157e227c050a dj.rdikslkj|q/18 122 1477dbf8-bc53-329c-a3c2-17ebec55cfa0 5414939780370_cover|q/19 3 0ba812e7-0f16-076b-2c41-dff50c3fb43e cover|q/20 221 f8c0c180-1f81-b28e-99bc-6cc17d700d45 cover|q/21 221 b200dffc-080e-481b-0ff2-c6cd263fe429 cover|q/22 221 131bbede-265d-2fc6-2a7e-280afd44c0bf cover|q/23 221 7780956f-be70-a5ff-22fd-965d2ea1a39e cover|q/24 211 8669da34-b9f9-0bf7-b239-841ca0daaa78 cover|q/25 221 bbfe043c-9afe-3c65-7521-031184ed101f cover|q/26 116 0f4e5228-029d-644a-02f0-06cdac08ba10 cover|q/27 116 dc8497a9-c4d1-f6d7-481e-0872bfc3fd68 5400863157432_cover|q/28 211 a96c0ffd-bd36-0739-5bf4-55625d79a9ae 5400863207847_cover|q/29 116 0a80dc03-a668-f3bd-fb3e-81b77d986003 196871181792|q/30 118 ca49557a-8653-46b9-6c76-5d29d8d48416 00602557683745.rgb|q/31 128 1a1dca6f-8335-c69e-7e98-a35f65f0c722 00602567399124.rgb|q/32 123 8b1f36e0-1fee-d919-8488-fb7374fbd20c 20UMGIM28214.rgb|q/33 126 a7754fb3-2f9b-924f-e7d9-ae69a502bb24 22UM1IM30612.rgb|q/34 126 f0e7ee62-98f6-92c2-2a07-b17a13986615 886449970414|q/35 115 19fa2ac9-c978-5b5a-eb38-fbc103386e1c 886449287314|q/36 126 8e7c49b7-48e5-b1e0-4608-b71a6272a47f 196871054621|q/37 115 b791718a-86a9-73e3-a909-ecd8e5f140df 886449412426|q/38 126 43d2133d-02a3-07ed-8577-79668b2f06c1 196871131148|q/39 126 5eedb3d9-e7db-1980-b1d1-e6783c103793 artwork|q/40 116 6e4e9c78-6335-6634-9c53-d26e3063541c artwork|q/41 124 2e316368-53ec-7021-fa5f-719cc36de925 190295937270|q/42 118 6cc73bbb-563b-2dc9-4c9b-5880eac6bf73 190295820558|q/43 124 5cb2071c-cd33-db0c-9228-2add489c24b1 190295644376|q/44 115 abc5eab6-1a33-3910-6f96-3954d76c5815 190295460259|q/45 124 e00167b9-7fc5-ee1a-e62f-10725af34aec 190295127442|q/46 126 5db45349-6035-32c8-1faf-0c7e47d62d22 190296368370|q/47 221 149accc7-965e-043a-666a-50ea360bab61 5021732509574|q/48 211 4993f1e8-a25a-24d4-2aea-c96084ef38da 1200220348640|q/49 116 8803c68b-20b3-f471-56cd-f82e67a2a2c1 5054197731204'.split('|').map(l=>{const[k,n,u,f]=l.split(' ');return['covers/'+k+'.jpg',`https://is1-ssl.mzstatic.com/image/thumb/Music${n}/v4/${u.slice(0,2)}/${u.slice(2,4)}/${u.slice(4,6)}/${u}/${f}.jpg/`]}));
+const thumb=(u,s=300)=>{u=String(u||'');const h=HD.get(u);return h?`${h}${s}x${s}bb.jpg`:u.replace(/(dzcdn\.net\/.*)\/\d+x\d+-/,`$1/${s}x${s}-`).replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`)};
+const secours=u=>{if(/mzstatic/.test(u))for(const[k,h]of HD)if(u.startsWith(h))return k;return''};
 function gen(a){
   const t=String(a.title||'?').toUpperCase(),h=hash(t)%360,w=[];let l='';
   for(const x of t.split(/\s+/)){if((l+' '+x).trim().length>10&&l){w.push(l);l=x}else l=(l+' '+x).trim()}w.push(l);
   const L=w.slice(0,4).map(x=>x.length>13?x.slice(0,12)+'…':x),fs=Math.min(96,820/Math.max(6,...L.map(x=>x.length)));
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600"><rect width="600" height="600" fill="hsl(${h},42%,30%)"/><circle cx="430" cy="170" r="250" fill="hsl(${(h+30)%360},52%,44%)"/>${L.map((x,k)=>`<text x="36" y="${560-(L.length-1-k)*fs*.98}" font-family="Archivo,Arial Black,Arial,sans-serif" font-weight="900" font-size="${fs}" letter-spacing="-2" fill="#f4f1ea">${esc(x)}</text>`).join('')}</svg>`);
 }
-// une pochette qui ne charge pas est remplacée par une pochette typographique
+/* une pochette qui ne charge pas : on met tout de suite une pochette typographique (ou la nôtre), et on retente la vraie derrière.
+   Un réseau qui coupe une seconde ne doit pas laisser une fausse cover jusqu'à la prochaine ouverture */
+const RAT=new Set();
+const retente=r=>{if(r.en)return;if(!r.i.isConnected||r.i.getAttribute('src')!==r.g){RAT.delete(r);return}r.en=1;const t=new Image();t.dataset.ko=1;
+  t.onload=()=>{RAT.delete(r);if(r.i.isConnected&&r.i.getAttribute('src')===r.g){delete r.i.dataset.ko;r.i.src=r.o}};
+  t.onerror=()=>{r.en=0;if(r.n<4)setTimeout(()=>retente(r),[1500,4000,12000,30000][r.n++])};t.src=r.o};
+const rattrape=()=>{if(document.visibilityState==='hidden')return;for(const r of RAT){r.n=Math.min(r.n,2);retente(r)}};
+addEventListener('online',rattrape);document.addEventListener('visibilitychange',rattrape);
 addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||i.dataset.ko)return;i.dataset.ko=1;
-  const m=/^Pochette de (.+)$/.exec(i.alt||''),t=i.dataset.t||(m&&m[1])||i.closest('[aria-label],[title]')?.getAttribute('title')||i.closest('[aria-label]')?.getAttribute('aria-label')||coverTitle[i.getAttribute('src')]||'';i.src=gen({title:t||'—'})},true);
+  const m=/^Pochette de (.+)$/.exec(i.alt||''),o=i.getAttribute('src')||'',t=i.dataset.t||(m&&m[1])||i.closest('[aria-label],[title]')?.getAttribute('title')||i.closest('[aria-label]')?.getAttribute('aria-label')||coverTitle[o]||'',g=secours(o)||gen({title:t||'—'});
+  if(/^http/.test(o)){const r={i,o,g,n:0};RAT.add(r);setTimeout(()=>retente(r),900)}i.src=g},true);
 const coverTitle={};
 const img=(a,s=300,x='')=>`<img src="${esc(a.cover?thumb(a.cover,s):gen(a))}" data-t="${esc(a.title)}" alt="" ${x}>`;
 
@@ -92,7 +103,8 @@ function palette(a){
   return PC[id]=new Promise(res=>{if(!k)return res(back());const im=new Image();im.dataset.ko=1;if(/^https?:/.test(k))im.crossOrigin='anonymous';
     im.onload=()=>{try{const c=document.createElement('canvas'),n=40;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data,P=[];
       for(let i=0;i<d.length;i+=4)P.push(lch(d[i],d[i+1],d[i+2]));res(tones(P,red))}catch(e){res(back())}};
-    im.onerror=()=>res(back());im.src=thumb(k,200)});
+    /* pas de réseau : la couleur sera redemandée la prochaine fois */
+    im.onerror=()=>{delete PC[id];res(back())};im.src=thumb(k,200)});
 }
 
 /* ---------- recherche iTunes (JSONP) ---------- */

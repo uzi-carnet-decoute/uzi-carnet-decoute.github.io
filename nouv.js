@@ -47,7 +47,7 @@ function montre(){
     /* les 5 premières lignes mélangent : des albums, mais toujours 2 clips ou interviews s'il y en a */
     na=Math.max(3,5-rv.length),R=[...ra.slice(0,na),...rv.slice(0,Math.max(2,5-ra.length)),...ra.slice(na),...rv.slice(Math.max(2,5-ra.length))],k=plus?R.length:R.length>6?5:R.length;
   const genre=v=>v.c.iv?'interview':'clip',nom=v=>v.c.iv?v.n:v.c.c?v.c.c+' avec '+v.n:[v.n,v.c.g].filter(Boolean).join(', ');
-  const ligne=x=>x.a?`<button type="button" class="nl" data-al="${A.indexOf(x.a)}"><span class="p sq">${img(x.a,150,'loading="lazy"')}</span><span><b>${esc(x.a.title)}</b><small>${esc(x.a.artist)}, ${x.a.ep?'EP':'album'}, ${quand(x.a.d)}</small></span></button>`
+  const ligne=x=>x.a?`<button type="button" class="nl" data-al="${A.indexOf(x.a)}"><span class="p sq">${img(x.a,200,'loading="lazy"')}</span><span><b>${esc(x.a.title)}</b><small>${esc(x.a.artist)}, ${x.a.ep?'EP':'album'}, ${quand(x.a.d)}</small></span></button>`
     :`<button type="button" class="nl" data-clip="${esc(x.v.k)}"><span class="p">${x.v.im}${PLAY}</span><span><b>${esc(x.v.c.t)}</b><small>${esc(nom(x.v))}, ${genre(x.v)}, ${quand(x.v.c.d)}</small></span></button>`;
   const p=une&&pile(une);
   S.innerHTML=`<div class="wrap"><h2>Vient de sortir</h2><p class="sb">${vis()?'Chez les artistes de ce carnet':'Chez les artistes de ton carnet'}</p>`
