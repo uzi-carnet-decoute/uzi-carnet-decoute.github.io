@@ -93,13 +93,17 @@ UZI.homeFresh=()=>{if(rolling)return;U.homeOld=false;render();time();U.neuf&&U.n
 let fM=0,fP=0;
 function time(){
   const T=$('timeS');if(!Q.some(a=>a.minutes)){T.hidden=true;return}T.hidden=false;
-  U.ferm.minutes($('mins'),m=>{fM=m;fP=0;T.querySelector('h2 span').textContent=m;fit()});if(fM)fit();
+  let att=0;U.ferm.minutes($('mins'),m=>{fM=m;fP=0;T.querySelector('h2 span').textContent=m;att=att||setTimeout(()=>{att=0;fit()},70)});if(fM)fit();
 }
 function fit(){
   const D=Q.filter(a=>a.minutes>0),tient=D.filter(a=>a.minutes<=fM),juste=tient.filter(a=>a.minutes>=fM*.5),c=(juste.length?juste:tient).sort((a,b)=>Math.round((fM-a.minutes)/4)-Math.round((fM-b.minutes)/4)||U.hash(a.title+today)-U.hash(b.title+today));
   if(!c.length){const s=D.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);$('fit').innerHTML=`<p class="none">Rien ne tient en ${fM} minutes. Le plus court dure ${s.minutes} minutes : ${esc(s.title)}.</p>`;return}
   const n=Math.ceil(c.length/3),l=c.slice(fP%n*3,fP%n*3+3);
-  $('fit').innerHTML=l.map((a,k)=>`<button class="ln" data-k="${k}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span><em>${a.minutes} min</em></button>`).join('')+(n>1?`<button class="lk ink" id="fmore">D'autres idées (${c.length} albums)</button>`:'');
+  /* les mêmes albums ? on ne touche à rien. Sinon on change les lignes sur place, sans refaire toute la liste pendant qu'on tire */
+  const F=$('fit'),V=F.querySelectorAll('.ln'),pl=n>1?`<button class="lk ink" id="fmore">D'autres idées (${c.length} albums)</button>`:'',li=(a,k)=>`<button class="ln" data-k="${k}">${img(a,150)}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></span><em>${a.minutes} min</em></button>`,cl=a=>a.title+'|'+a.artist+'|'+a.minutes;
+  if(V.length===l.length)l.forEach((a,k)=>{if(V[k].cl===cl(a))return;const t=document.createElement('div');t.innerHTML=li(a,k);V[k].replaceWith(t.firstChild);F.querySelectorAll('.ln')[k].cl=cl(a)});
+  else{F.innerHTML=l.map(li).join('');F.querySelectorAll('.ln').forEach((b,k)=>{b.cl=cl(l[k])})}
+  const fx=$('fmore');if((fx?fx.outerHTML:'')!==pl){fx&&fx.remove();F.insertAdjacentHTML('beforeend',pl)}
   $('fit').querySelectorAll('.ln').forEach(b=>b.onclick=()=>U.album(l[+b.dataset.k]));if(n>1)$('fmore').onclick=()=>{fP++;fit()};
 }
 /* ---------- retrouvailles ---------- */
