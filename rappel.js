@@ -110,10 +110,12 @@ U.rapBox=()=>cle&&U.mode!=='visite'?`<div class="bx"><h3>Notifications</h3><p>${
 
 U.data.then(d=>{D=d;if(url)setTimeout(()=>va(url),700);if(U.mode==='visite')return;
   fetch('data/push.json').then(r=>r.ok?r.json():null).then(async j=>{cle=j&&/^[\w-]{80,100}$/.test(j.k)?j.k:'';if(!cle)return;const s=lit();
+    /* la fiche suit le carnet : dès qu'on quitte Bakus, et toutes les 20 secondes s'il y a du changement. Sans abonnement, pousse() ne fait rien */
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pousse()});addEventListener('pagehide',pousse);setInterval(()=>{if(!document.hidden)pousse()},20000);
     if(s.sub&&peut()){
       if(Notification.permission!=='granted')return;/* coupées dans le téléphone : on n'insiste pas */
       setTimeout(async()=>{try{const n=await abonne();if(n.e!==s.sub.e){const z=lit();z.sub=n;garde(z)}pousse()}catch(e){}},4000);
-      document.addEventListener('visibilitychange',()=>{if(document.hidden)pousse()});setInterval(()=>{if(!document.hidden)pousse()},45000);return}
+      return}
     /* proposé une seule fois, après la première écoute, quand rien d'autre n'est ouvert */
     if(!s.vu&&d.L.length&&!manque()&&Notification.permission==='default')setTimeout(()=>{if(!U.open&&(!U.tab||U.tab()==='today')&&!ls.get('uziBulle',null)&&scrollY<200)accueil()},5000)}).catch(()=>{})});
 U.rappelTest={fiche:(d,s)=>{D=d;return fiche(s)}};
