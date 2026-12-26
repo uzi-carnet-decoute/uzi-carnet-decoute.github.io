@@ -1,0 +1,39 @@
+name: Rappels Bakus
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: rappels
+  cancel-in-progress: false
+jobs:
+  envoi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FIREBASE_CLE: ${{ secrets.FIREBASE_CLE }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.FIREBASE_CLE != ''
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts web-push@3.6.7
+        if: env.FIREBASE_CLE != ''
+        env:
+          FIREBASE_CLE: ''
+      - run: node .github/scripts/rappels.mjs
+        if: env.FIREBASE_CLE != ''
+      - name: Publier la clé publique si elle a changé
+        if: env.FIREBASE_CLE != ''
+        env:
+          FIREBASE_CLE: ''
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/push.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm 'Rappels : clé publique'
+          git pull -q --rebase && git push -q
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || true

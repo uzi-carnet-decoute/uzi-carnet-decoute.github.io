@@ -28,6 +28,11 @@ async function cacheFirst(req,name,max){
     /* une image du guide refaite : l'ancienne s'en va (le code, lui, est rangé par nouvelle()) */
     else if(/\.\w+\?v=/.test(req.url)&&!/\.(js|css)\?/.test(req.url))c.keys().then(k=>k.forEach(x=>{if(x.url!==req.url&&x.url.split('?')[0]===req.url.split('?')[0])c.delete(x)}))}return r;
 }
+/* ---------- les rappels ---------- */
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}
+  e.waitUntil(self.registration.showNotification(String(d.t||'Bakus'),{body:String(d.b||''),icon:'./logo-192.png',tag:String(d.k||'bakus'),data:{va:String(d.k||'soir')}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const va=/^[a-z]{2,8}$/.test((e.notification.data||{}).va)?e.notification.data.va:'soir';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>new URL(x.url).origin===location.origin);if(c)return c.focus().then(w=>(w||c).postMessage({va}));return self.clients.openWindow('./?va='+va)}))});
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const u=new URL(req.url),same=u.origin===location.origin;

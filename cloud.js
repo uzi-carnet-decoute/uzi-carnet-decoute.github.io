@@ -181,6 +181,7 @@ function login(first,gate){
 async function leave(){
   if(busy)await busy;if(!me.off){await sync();if(busy)await busy;if(state!=='ok')throw new Error('SYNC')}
   if(sale())throw new Error('RESTE');
+  if(U.finRappels)await U.finRappels().catch(()=>{});
   me=null;clearTimeout(timer);keep();vider();
   U.reload('À bientôt','Ton carnet t\'attend dans ton compte.','today');
 }
@@ -190,7 +191,7 @@ function wipe(){
   const v=U.sheet(`<form class="nt0" novalidate>${X}<h2 class="hh">Supprimer<br>ton compte</h2><p>Ton compte et la copie en ligne seront effacés pour de bon. Ce qui est sur cet appareil y reste.</p><input type="email" autocomplete="username" value="${esc(me.email)}" readonly hidden><label class="fl" for="dP">Ton mot de passe, pour confirmer</label><input id="dP" type="password" autocomplete="current-password"><p class="err" role="alert"></p><button class="b1 w" type="submit">Supprimer pour de bon</button></form>`,'paper');
   v.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=v.querySelector('[type=submit]'),R=v.querySelector('.err');b.disabled=true;R.textContent='';
     try{if(busy)await busy;const j=await auth('signInWithPassword',{email:me.email,password:v.querySelector('#dP').value,returnSecureToken:true});Object.assign(me,{id:j.idToken,ref:j.refreshToken,exp:Date.now()+j.expiresIn*1000});
-      const h=await fsGet(path());const pl=lien.get();if(pl)await commit([{delete:PT+pl.id}]);if(h)await commit([{delete:DB+'/'+path()},...Array.from({length:+h.fields.n.integerValue},(_,i)=>({delete:DB+'/'+path()+'/p/'+(i+1)}))]);
+      if(U.finRappels)await U.finRappels().catch(()=>{});const h=await fsGet(path());const pl=lien.get();if(pl)await commit([{delete:PT+pl.id}]);if(h)await commit([{delete:DB+'/'+path()},...Array.from({length:+h.fields.n.integerValue},(_,i)=>({delete:DB+'/'+path()+'/p/'+(i+1)}))]);
       await auth('delete',{idToken:me.id});me=null;keep();del0('uziBase');del0('uziLast');del0('uziLien');del0('uziLienH');U.reload('Compte supprimé','Ton carnet reste sur cet appareil.',null)}
     catch(x){R.textContent=say(x);b.disabled=false}};
 }
@@ -207,7 +208,9 @@ function mount(el,v){
     if(c==='new'||c==='in'){v.close();login(c)}if(c==='sync')sync();if(c==='wipe'){v.close();wipe()}
     if(c==='out'){if(!b.dataset.s){b.dataset.s=1;b.textContent=ls.get('uziBulle',null)?'Oui, et arrêter ma bulle en cours':'Oui, me déconnecter d\'ici';return}b.disabled=true;try{await leave()}catch(x){U.toast('Pas encore',me&&me.off?'Reconnecte-toi d\'abord : il reste des changements à sauvegarder.':'Il reste des changements à sauvegarder. Réessaie avec du réseau.');b.disabled=false}}};
 }
-U.cloud={lien,get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
+/* la fiche des rappels de cet appareil : même forme qu'un lien, sous un nom impossible à deviner */
+const rappel=(id,s)=>commit([s==null?{delete:PT+id}:{update:{name:PT+id,fields:{uid:{stringValue:me.uid},s:{stringValue:s},at:{timestampValue:new Date().toISOString()}}}}]);
+U.cloud={lien,rappel,get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
 /* pas encore de compte : on le propose après la première note, puis de loin en loin. Jamais deux fois au même palier */
 U.data.then(({L})=>{if(me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter(x=>x<=L.length).pop()||0;if(p<=ls.get('uziCpt',0))return;
