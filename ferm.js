@@ -8,7 +8,7 @@ class Zip{
   constructor(cv,o){this.cv=cv;this.o=o;this.g=cv.getContext('2d');this.s=0;this.I=null}
   taille(){const c=this.cv,d=Math.min(2.5,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return false;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}this.d=d;this.W=h;this.H=w;return true}
   ec(d){if(d<=0)return 0;const{A,L}=this.o;return A*(1-Math.cos(Math.min(1.25,d/L)*Math.PI/1.95))}
-  dessine(){if(!this.I||!this.taille())return;const{g,d,W,H,I,s}=this,u=this.o.u,c=W/2,y1=s-u*.55,e=y=>this.ec(y1-y),pw=I.pan.width/2,lh=u*pw/PXU,ih=I.pan.height*lh/pw,pas=2;
+  dessine(){if(!this.I||!this.taille())return;const{g,d,W,H,I,s}=this,u=this.o.u,c=W/2,y1=s-u*(this.o.nez||.55),e=y=>this.ec(y1-y),pw=I.pan.width/2,lh=u*pw/PXU,ih=I.pan.height*lh/pw,pas=2;
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,H,W);g.translate(0,W);g.rotate(-Math.PI/2);
     for(const sg of[-1,1]){g.save();g.beginPath();g.moveTo(c+sg*(W+99),-60);for(let y=-60;y<=Math.min(H+20,y1);y+=6)g.lineTo(c+sg*(e(y)+u*.1),y);g.lineTo(c+sg*(W+99),Math.max(0,y1));g.closePath();g.shadowColor='#000d';g.shadowBlur=22*d;g.fillStyle='#5b0a2a';g.fill();g.restore()}
     for(let y=0;y<H;y+=pas){const o=e(y+pas/2);if(o>c+4)continue;const sy=(y%ih)/ih*I.pan.height,sh=Math.min((pas+.6)/ih*I.pan.height,I.pan.height-sy);g.drawImage(I.pan,0,sy,pw,sh,c-o-lh,y,lh,pas+.6);g.drawImage(I.pan,pw,sy,pw,sh,c+o,y,lh,pas+.6)}
@@ -36,8 +36,8 @@ function minutes(el,change){
   el.className='fmz';el.removeAttribute('role');el.removeAttribute('aria-label');
   el.innerHTML=`<div class="fmi"><div class="fmd"><div class="k7" aria-hidden="true"><u></u><u></u><img src="fermeture/bobine.webp" alt="" data-ko="1"><img src="fermeture/bobine.webp" alt="" data-ko="1"><img class="kc" src="fermeture/cassette.webp" alt="" data-ko="1"><b></b></div></div><canvas></canvas><span class="fmt">tire, selon ton temps</span></div>
   <div class="fmr">${R.map(m=>`<button type="button" tabindex="-1" data-m="${m}" aria-label="${m} minutes">${m}</button>`).join('')}${Array.from({length:16},()=>'<i></i>').join('')}</div>`;
-  const D=el.querySelector('.fmi'),c=el.querySelector('canvas'),z=new Zip(c,{u:33,A:215,L:270}),k=el.querySelector('.k7'),[p1,p2]=k.querySelectorAll('u'),[b1,b2]=k.querySelectorAll('img'),nom=k.querySelector('b'),B=[...el.querySelectorAll('.fmr button')],dd=el.querySelector('.fmd');
-  let m=20,dit=0,s0=0;const X=v=>58+(v-MIN)/(MAX-MIN)*(z.H-128),V=x=>MIN+(x-58)/(z.H-128)*(MAX-MIN);
+  const D=el.querySelector('.fmi'),c=el.querySelector('canvas'),z=new Zip(c,{u:33,A:215,L:262,nez:.95}),k=el.querySelector('.k7'),[p1,p2]=k.querySelectorAll('u'),[b1,b2]=k.querySelectorAll('img'),nom=k.querySelector('b'),B=[...el.querySelectorAll('.fmr button')],dd=el.querySelector('.fmd');
+  let m=MIN,dit=0,s0=0;const X=v=>31+(v-MIN)/(MAX-MIN)*(z.H-101),V=x=>MIN+(x-31)/(z.H-101)*(MAX-MIN);
   Object.assign(D,{tabIndex:0});D.setAttribute('role','slider');D.setAttribute('aria-label','J\'ai combien de minutes ?');D.setAttribute('aria-valuemin',MIN);D.setAttribute('aria-valuemax',MAX);
   const pose=v=>{m=Math.max(MIN-3,Math.min(MAX+3,v));z.taille();if(!z.H)return;z.s=X(m);z.dessine();dd.style.width=z.s+'px';const q=(m-MIN)/(MAX-MIN),r=(m-MIN)*26;
     b1.style.transform=`rotate(${r}deg)`;b2.style.transform=`rotate(${r*1.25+17}deg)`;p1.style.transform=`scale(${1-.5*q})`;p2.style.transform=`scale(${.5+.5*q})`;
@@ -50,7 +50,7 @@ function minutes(el,change){
   new ResizeObserver(regle).observe(D);regle();el.fermeture=true;
   pres(D,()=>images().then(I=>{z.I=I;D.classList.add('pret');regle();
     /* deux petits coups, tant qu'on ne l'a jamais tirée */
-    if(ls.get('uziFermG',0)||calme.matches||!('IntersectionObserver'in window))return;let n=0;const o=new IntersectionObserver(l=>{if(!l.some(x=>x.isIntersecting)||n>1||dit)return;n++;setTimeout(()=>{if(!dit)sp.vers(27,()=>{if(!dit)sp.vers(20)})},700)},{threshold:.9});o.observe(D)}).catch(()=>{}))}
+    if(ls.get('uziFermG',0)||calme.matches||!('IntersectionObserver'in window))return;let n=0;const o=new IntersectionObserver(l=>{if(!l.some(x=>x.isIntersecting)||n>1||dit)return;n++;setTimeout(()=>{if(!dit)sp.vers(23,()=>{if(!dit)sp.vers(MIN)})},700)},{threshold:.9});o.observe(D)}).catch(()=>{}))}
 
 /* ---------- le podium : fermé quand il a changé, on tire vers la gauche et le premier arrive en dernier ---------- */
 function podium(s,pod,titre,caches,ouvert){
