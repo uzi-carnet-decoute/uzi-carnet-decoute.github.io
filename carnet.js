@@ -21,7 +21,7 @@ const bars=s=>{let h=0,o='';for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;for(le
 /* le plastique : trois vraies images. Le haut et le bas gardent leur forme, le milieu s'étire (une image de bordure ne s'affichait pas sur iPhone) */
 const plast=`<div class="plast" aria-hidden="true">${['haut','milieu','bas'].map(n=>`<img class="p-${n}" src="badge/${n}.webp" alt="" data-ko="1" decoding="sync">`).join('')}</div>`;
 /* le mousqueton (image 3D) passe dans la fente : un calque derrière la pochette, sa moitié droite devant */
-const mousq=c=>`<img class="mq ${c}" src="badge/mousqueton.webp" alt="" data-ko="1">`,clip=mousq('ar')+mousq('av');
+const mousq=c=>`<img class="mousq ${c}" src="badge/mousqueton.webp" alt="" data-ko="1">`,clip=mousq('ar')+mousq('av');
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\(feat.*$/,'').trim();
 const circ=(t,c='')=>`<span class="circ${c}">${t}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M3 24 C0 8,8 3,48 2 C92 0,101 4,99 21 C98 37,90 39,50 39 C9 40,1 36,1.5 21 C2 10,3 5,14 0.8"/></svg></span>`;
 /* le coup de cœur : l'invité passe dessous en plus petit, l'écriture suit la longueur du titre, et un titre long prend toute la largeur */

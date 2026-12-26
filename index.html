@@ -139,7 +139,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* le plastique : trois images transparentes calculées en 3D, posées sur la fiche */
 .plast{position:absolute;inset:0;pointer-events:none;z-index:2;display:flex;flex-direction:column}.plast img{display:block;width:100%;flex:none;max-width:none}.p-haut{height:130px;height:36.76cqw;height:round(36.76cqw,1px)}.p-bas{height:70px;height:19.81cqw;height:round(19.81cqw,1px)}.plast .p-milieu{flex:1 1 0;min-height:0;height:0;object-fit:fill}
 .sleeve.front{transform:rotateY(0deg)}
-.mq{position:absolute;left:calc(50% - 27px);left:calc(50% - 7.565cqw);top:-26px;top:calc(46px - 20.2cqw);width:54px;width:15.13cqw;aspect-ratio:340/670;pointer-events:none}.mq{filter:drop-shadow(1.5px 2.5px 1.6px #0007);clip-path:inset(0 50% -6px -6px)}.mq.av{z-index:3;clip-path:inset(0 -6px -6px 50%)}
+.mousq{position:absolute;left:calc(50% - 27px);left:calc(50% - 7.565cqw);top:-26px;top:calc(46px - 20.2cqw);width:54px;width:15.13cqw;aspect-ratio:340/670;pointer-events:none}.mousq{filter:drop-shadow(1.5px 2.5px 1.6px #0007);clip-path:inset(0 50% -6px -6px)}.mousq.av{z-index:3;clip-path:inset(0 -6px -6px 50%)}
 .sleeve.back{transform:rotateY(180deg)}
 .card{box-shadow:0 0 0 .5px #0003,0 1px 5px #0000004d;height:100%;position:relative;color:#151515;background:var(--paper);background-image:radial-gradient(ellipse at 20% 10%,#fffdf6 0,transparent 55%),radial-gradient(ellipse at 90% 95%,#d9cfba 0,transparent 50%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");padding:22px 20px 18px;display:flex;flex-direction:column}
 .card .top{display:flex;justify-content:space-between;align-items:start;gap:10px}
@@ -374,7 +374,7 @@ m();addEventListener('resize',m);addEventListener('pageshow',m);addEventListener
 <div class="toast" id="toast" role="status"></div>
 <span id="upd" hidden></span>
 
-<script defer src="carnet.js?v=1798302125"></script>
+<script defer src="carnet.js?v=1798317045"></script>
 <script defer src="app.js?v=1798302125"></script>
 <script defer src="bulle.js?v=1798302125"></script>
 <script defer src="clips.js?v=1798302125"></script>
