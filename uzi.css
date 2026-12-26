@@ -416,10 +416,10 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 .rph{grid-column:1/-1;display:flex;gap:7px;margin-top:8px}.rph>*{position:relative;min-height:40px;display:flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:99px;background:#ffffff17;color:inherit;font:800 14px/1 var(--sans);cursor:pointer}.rph em{font-style:normal;font-weight:900}.rph [aria-pressed=true],.rph .p{background:var(--cream);color:#141313}.rph input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}.rph input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}.rpo.z .rph{opacity:.4;pointer-events:none}
 
 /* la fermeture éclair : les minutes */
-.fmz{position:relative;margin:18px -18px 8px}.fmi{position:relative;height:208px;overflow:hidden;background:#9e1649;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-3px}.fmi.pret{background:radial-gradient(circle at 20% 50%,#3b0a1c,#1b040b)}
-.fmi canvas,.fpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.fmd{position:absolute;left:0;top:0;bottom:0;overflow:hidden;opacity:0}.pret .fmd{opacity:1}
+.fmz{position:relative;margin:18px -18px 8px}.fmi{position:relative;height:208px;overflow:hidden;background:#9e1649;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-3px}.fmi.pret{background:linear-gradient(#ac164f,#a11549)}
+.fmi canvas,.fpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.fmd{position:absolute;left:0;top:2px;bottom:2px;overflow:hidden;opacity:0;background:radial-gradient(circle at 80px 50%,#3b0a1c,#1b040b 300px)}.pret .fmd{opacity:1}
 .fmt{position:absolute;right:18px;top:17px;font:400 23px/1 "Shadows Into Light Two",cursive;color:#f6f3ea;transition:opacity .25s;pointer-events:none}.vu .fmt{opacity:0}
-.k7{position:absolute;left:-10px;top:5px;width:300px;height:198px}.k7 *{position:absolute}.k7 .kc{inset:0;width:300px;height:198px;filter:drop-shadow(0 8px 12px #000a)}
+.k7{position:absolute;left:-10px;top:3px;width:300px;height:198px}.k7 *{position:absolute}.k7 .kc{inset:0;width:300px;height:198px;filter:drop-shadow(0 8px 12px #000a)}
 .k7 u{width:126px;height:126px;top:29px;border-radius:50%;background:repeating-radial-gradient(circle,#2c1b14 0 1.5px,#3a251b 1.5px 3px)}.k7 u:nth-of-type(1){left:31px}.k7 u:nth-of-type(2){left:143px}
 .k7 img:not(.kc){width:35px;height:35px;top:75px}.k7 img:nth-of-type(1){left:76.5px}.k7 img:nth-of-type(2){left:188.5px}
 .k7 b{left:75px;top:18px;font:400 31px/1 "Shadows Into Light Two",cursive;color:#9e1649;transform:rotate(-2deg);white-space:nowrap}
