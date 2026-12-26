@@ -1,7 +1,7 @@
 /* UZI · moi : la traversée, réglages, bienvenue, partage */
 (()=>{
 const U=UZI,{esc,img,ls,fr,pd}=U,$=id=>document.getElementById(id);
-let L=[],Q=[];
+let L=[],Q=[],F={};
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 const PAL=[10,25,50,100,150,200,300,400,500,750,1000,1500,2000];
 
@@ -17,8 +17,9 @@ function trav(){
     if(nx)o.push(`<li><b>${nx-n}</b> ${nx-n>1?'albums':'album'} avant ton palier des ${nx}.</li>`);
     if(Q.length){const f=q=>{const d=new Date();d.setDate(d.getDate()+Math.ceil(Q.length/q));return d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
       o.push(`<li><b>Un par jour</b> et tu arrives au bout en ${f(1)}.</li>`);if(days>=7&&Math.abs(r-1)>.15)o.push(`<li><b>À ton rythme</b>, ce sera en ${f(r)}.</li>`)}
-    const ar=new Set(L.flatMap(a=>U.names(a.artist).map(U.nq))).size,dc=new Set(L.map(a=>Math.floor(a.year/10)).filter(Boolean)).size;
-    o.push(`<li><b>${ar}</b> artiste${ar>1?'s':''} croisé${ar>1?'s':''}${dc>1?`, sur ${dc} décennies`:''}.</li>`)}
+    /* tous ceux qu'on a entendus : les artistes des albums, et leurs invités son par son */
+    const vus=new Set();L.forEach(a=>{const f=[F[a.title],a.feats,U.featsOf(a)].flatMap(l=>(l||[]).flatMap(([,g])=>g||[]));[...U.names(a.artist),...f].forEach(x=>{const k=U.nq(x);if(k)vus.add(k)})});const ar=vus.size;
+    o.push(`<li><b>${ar}</b> artiste${ar>1?'s':''} rencontré${ar>1?'s':''} en ${n} album${n>1?'s':''}, feats compris.</li>`)}
   $('trL').innerHTML=o.join('');
 }
 
@@ -76,6 +77,6 @@ document.querySelectorAll('.gear').forEach(g=>g.onclick=()=>UZI.settings());
 UZI.invite=(h,p)=>{const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">${h||"Celui-ci<br>n'est pas à toi."}</h2><p>${p||`Tu visites un carnet. Ouvre le tien pour noter tes albums et remplir ta pile. Ce carnet-ci reste comme il est.`}</p><button class="b1 w" id="iO">Ouvrir mon carnet</button></div>`,'paper');v.querySelector('#iO').onclick=()=>{v.close();U.start()}};
 
 UZI.moiFresh=trav;
-U.data.then(d=>{L=d.L;Q=d.Q;trav();setTitle();badge()});
+U.data.then(d=>{L=d.L;Q=d.Q;F=d.F||{};trav();setTitle();badge()});
 addEventListener('uzicloud',badge);
 })();
