@@ -47,34 +47,40 @@ function ecarter(nodes){
 
 /* ---------- images : une planche de miniatures pour tous, la pochette nette seulement au zoom ---------- */
 const SHEET={im:null,t:64,c:28},IM=new Map(),again=()=>V.forEach(v=>v.fresh());
-{const im=new Image();im.dataset.ko=1;im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{SHEET.im=im;SP.clear();again()})};im.src='covers/fil-2.webp'}
+{const im=new Image();im.dataset.ko=1;im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{SHEET.im=im;SP.clear();aire=0;again()})};im.src='covers/fil-2.webp'}
 /* la pochette d'un artiste : son album solo le plus aimé, la même partout. data/visages.json la donne pour les plus courants, dans l'ordre de la planche ;
    pour les autres, pile.js la cherche une fois, puis l'appareil s'en souvient */
 const trouve=n=>U.faceCherche({cle:n.id,name:n.name,vite:n.main,albums:n.albums,sons:n.es.flatMap(e=>e.p.filter(p=>p.k==='son').map(p=>[p.t,p.al.artist]))});
 const pick=n=>n.cv||(n.cv=n.albums.find(x=>x.ok&&x.cover)||n.albums.find(x=>x.cover)||n.albums[0]||(n.es[0]&&n.es[0].p[0].al));
-function sharp(n){let q=IM.get(n);if(q)return q.im;q={im:null};IM.set(n,q);const a=pick(n),im=new Image(),sien=()=>a&&a.cover?U.thumb(a.cover,300):a?U.gen(a):'',adr=m=>m?`https://cdn-images.dzcdn.net/images/cover/${m}/250x250-000000-80-0-0.jpg`:sien();im.dataset.ko=1;
-  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{q.im=im;for(const b of BK)SP.delete(n.id+b);again()})};im.onerror=()=>{q.g=(q.g||0)+1;if(n.at==null&&a&&q.g<3)im.src=q.g<2&&im.src!==sien()?sien():U.gen(a)};if(n.md||n.nul)im.src=adr(n.md);else trouve(n).then(m=>{im.src=adr(m)});return null}
-function photo(g,n,x,y,s,big){const im=big||(n.at==null||!SHEET.im)?sharp(n):IM.get(n)?.im;if(im)g.drawImage(im,x,y,s,s);else if(SHEET.im&&n.at!=null){const T=SHEET.t;g.drawImage(SHEET.im,n.at%SHEET.c*T,Math.floor(n.at/SHEET.c)*T,T,T,x,y,s,s)}else{g.fillStyle='#d9d5ca';g.fillRect(x,y,s,s)}}
+/* gr : polaroid affiché en grand, il lui faut une image plus fine. En attendant, on garde celle qu'on a */
+function sharp(n,gr){let q=IM.get(n);if(!q){q={im:null,n:0};IM.set(n,q)}const t=gr?2:1;if(q.n>=t)return q.im;q.n=t;
+  const a=pick(n),im=new Image(),sien=()=>a&&a.cover?U.thumb(a.cover,gr?600:300):a?U.gen(a):'',adr=m=>m?`https://cdn-images.dzcdn.net/images/cover/${m}/${gr?'500x500':'250x250'}-000000-80-0-0.jpg`:sien();let ko=0;im.dataset.ko=1;
+  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(q.im&&q.t>t)return;q.im=im;q.t=t;for(const b of BK)ote(n.id+b);again()})};
+  im.onerror=()=>{ko++;if(n.at==null&&a&&ko<3&&!q.im)im.src=ko<2&&im.src!==sien()?sien():U.gen(a);else if(!q.im&&(q.r=(q.r||0)+1)<4)setTimeout(()=>{q.n=0;for(const b of BK)ote(n.id+b);again()},4000*q.r)};
+  if(n.md||n.nul)im.src=adr(n.md);else trouve(n).then(m=>{im.src=adr(m)});return q.im}
+function photo(g,n,x,y,s,big,gr){const im=big||(n.at==null||!SHEET.im)?sharp(n,gr):IM.get(n)?.im;if(im)g.drawImage(im,x,y,s,s);else if(SHEET.im&&n.at!=null){const T=SHEET.t;g.drawImage(SHEET.im,n.at%SHEET.c*T,Math.floor(n.at/SHEET.c)*T,T,T,x,y,s,s)}else{g.fillStyle='#d9d5ca';g.fillRect(x,y,s,s)}}
 /* polaroid : dessiné une fois par taille, puis réutilisé */
-const SP=new Map(),BK=[72,136,260];
-function pola(n,px){const b=px<=80?72:px<=150?136:260,k=n.id+b;let p=SP.get(k);if(p){SP.delete(k);SP.set(k,p);return p}
-  if(SP.size>420)SP.delete(SP.keys().next().value);
+const SP=new Map(),BK=[72,136,200,280,400];let aire=0;
+const ote=k=>{const p=SP.get(k);if(p){aire-=p.a;SP.delete(k);p.cv.width=p.cv.height=0}};
+function pola(n,px){const b=BK.find(b=>b>=px*.94)||400,k=n.id+b;let p=SP.get(k);if(p){SP.delete(k);SP.set(k,p);return p}
+  /* on borne la mémoire en pixels, pas en nombre : l'iPhone n'aime pas trop de grandes images dessinées */
+  while(aire>32e6&&SP.size>20)ote(SP.keys().next().value);
   const m=b*.16,w=b,h=b*R,cv=document.createElement('canvas');cv.width=Math.ceil(w+2*m);cv.height=Math.ceil(h+2*m);const g=cv.getContext('2d');g.translate(cv.width/2,cv.height/2);g.rotate(n.r);g.imageSmoothingQuality='high';
   g.fillStyle='#00000022';g.fillRect(-w/2+b*.035,-h/2+b*.055,w,h);g.fillStyle='#fbfaf6';g.fillRect(-w/2,-h/2,w,h);g.strokeStyle='#0000001f';g.lineWidth=b*.008;g.strokeRect(-w/2,-h/2,w,h);
-  const q=b*.068,ph=w-2*q;photo(g,n,-ph/2,-h/2+q,ph,b>100);g.strokeStyle='#00000018';g.strokeRect(-ph/2,-h/2+q,ph,ph);
+  const q=b*.068,ph=w-2*q;photo(g,n,-ph/2,-h/2+q,ph,b>72,b>280);g.strokeStyle='#00000018';g.strokeRect(-ph/2,-h/2+q,ph,ph);
   const fz=Math.min(b*.19,(w-b*.07)/Math.max(1,meas(n.name)));let t=n.name,f=fz;if(f<b*.105){f=b*.105;t=n.name.slice(0,Math.floor((w-b*.1)/(f*meas(n.name)/n.name.length))-1)+'…'}g.font=`400 ${f}px ${HAND}`;g.fillStyle='#151515';g.textAlign='center';const y0=-h/2+q+ph;g.fillText(t,0,y0+(h/2-y0)/2+f*.34);
   if(n.main){g.save();g.translate(0,-h/2);g.rotate(-n.r*1.7);g.fillStyle='#f3e7b8c4';g.fillRect(-w*.2,-b*.09,w*.4,b*.17);g.restore()}
   const rr=b*(n.main?.058:.07);g.fillStyle='#00000040';g.beginPath();g.arc(rr*.3,-h/2+b*.085+rr*.4,rr,0,6.284);g.fill();g.fillStyle='#c1121f';g.beginPath();g.arc(0,-h/2+b*.08,rr,0,6.284);g.fill();g.fillStyle='#ff9a9a';g.beginPath();g.arc(-rr*.3,-h/2+b*.08-rr*.3,rr*.34,0,6.284);g.fill();
-  p={cv,s:cv.width/b,t:cv.height/b};SP.set(k,p);return p}
+  p={cv,s:cv.width/b,t:cv.height/b,a:cv.width*cv.height};aire+=p.a;SP.set(k,p);return p}
 let mc=null;const meas=t=>{mc=mc||document.createElement('canvas').getContext('2d');mc.font=`400 20px ${HAND}`;return mc.measureText(t).width/20};
-document.fonts&&document.fonts.load(`400 20px ${HAND}`,'Aéz').then(()=>{SP.clear();again()}).catch(()=>{});
+document.fonts&&document.fonts.load(`400 20px ${HAND}`,'Aéz').then(()=>{SP.clear();aire=0;again()}).catch(()=>{});
 
 /* ---------- une vue (l'écran du fil, ou l'aperçu dans Fouille) ---------- */
 const V=[];
 function View(cv,o){
   let c=cv.getContext('2d',{alpha:false});const bg={cv:document.createElement('canvas'),ok:false};bg.c=bg.cv.getContext('2d',{alpha:false});const me={k:1,x:0,y:0,kf:1,W:0,H:0,mode:'all',sel:null,on:new Set(),hid:new Set(),dim:0,born:null};let raf=0,need=false,last=0;const LC=new Map();
   me.dirty=()=>{if(!need){need=true;if(!raf)raf=requestAnimationFrame(frame)}};
-  me.size=()=>{const r=cv.getBoundingClientRect();if(!r.width)return false;const d=Math.min(2,devicePixelRatio||1);if(me.W!==r.width||me.H!==r.height||me.d!==d){me.W=r.width;me.H=r.height;me.d=d;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);LC.clear();bg.ok=false;me.fitK();me.dirty()}return true};
+  me.size=()=>{const r=cv.getBoundingClientRect();if(!r.width)return false;const d=Math.min(me.lent?2:3,devicePixelRatio||1);if(me.W!==r.width||me.H!==r.height||me.d!==d){me.W=r.width;me.H=r.height;me.d=d;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);LC.clear();bg.ok=false;me.fitK();me.dirty()}return true};
   me.pad=()=>o.pad?o.pad():[14,14,14,14];
   me.fitK=()=>{const [t,r,b,l]=me.pad(),B=G.bb;me.kf=Math.min((me.W-l-r)/(B[2]-B[0]+130),(me.H-t-b)/(B[3]-B[1]+150))};
   me.box=B=>{const [t,r,b,l]=me.pad(),w=me.W-l-r,h=me.H-t-b,k=Math.min(w/(B[2]-B[0]+130),h/(B[3]-B[1]+150),me.kf*7);return{k,x:l+w/2-(B[0]+B[2])/2*k,y:t+h/2-(B[1]+B[3])/2*k}};
@@ -105,14 +111,16 @@ function View(cv,o){
         if(w>34){const p=pola(n,w*me.d);c.drawImage(p.cv,x-w*p.s/2,y-w*p.t/2,w*p.s,w*p.t)}else{const h=w*R,q=Math.max(.6,w*.08);c.fillStyle='#0000001c';c.fillRect(x-w/2+.8,y-h/2+1,w,h);c.fillStyle='#fbfaf6';c.fillRect(x-w/2,y-h/2,w,h);photo(c,n,x-w/2+q,y-h/2+q,w-2*q)}}}
   const alive=n=>(!me.born||me.born.has(n))&&!me.hid.has(n);
   function frame(now){
-    raf=0;need=false;let hit=false;if(!me.W)return;const dt=Math.min(60,now-last||16);last=now;let go=false;
+    raf=0;need=false;let hit=false;if(!me.W)return;const dt=Math.min(60,now-last||16);last=now;let go=false;const bou=me.mv&&now-me.mv<140;
+    /* un téléphone qui peine pendant qu'on déplace le fil : on repasse à une finesse plus légère */
+    if(bou&&!me.lent&&me.d>2){me.pe=clamp((me.pe||0)+(dt>25?1:-1),0,99);if(me.pe>10){me.lent=true;me.size()}}
     lod();const S=me.sel,D=S?1:0,st=still.matches?1:dt/170;me.dim+=clamp(D-me.dim,-st,st);if(Math.abs(D-me.dim)>.001)go=true;const u=1-me.dim;
-    c.setTransform(me.d,0,0,me.d,0,0);c.globalAlpha=1;c.fillStyle=PAPER;c.fillRect(0,0,me.W,me.H);c.lineCap='round';
+    c.setTransform(me.d,0,0,me.d,0,0);c.globalAlpha=1;c.imageSmoothingQuality=bou?'low':'high';c.fillStyle=PAPER;c.fillRect(0,0,me.W,me.H);c.lineCap='round';
     /* fils : deux passes seulement, une par type */
     const plain=!S&&!me.dim&&!me.born&&me.W;
     if(plain&&me.mv&&now-me.mv<140&&bg.ok&&bg.id===me.mode){const q=me.k/bg.k,x=me.x-bg.x*q,y=me.y-bg.y*q;if(q>.62&&q<1.6&&x<=0&&y<=0&&x+bg.w*q>=me.W&&y+bg.h*q>=me.H){c.drawImage(bg.cv,x,y,bg.w*q,bg.h*q);go=true;hit=true}}
     if(!hit&&plain&&!o.still){const m=.35,w=Math.round(me.W*(1+2*m)),h=Math.round(me.H*(1+2*m)),d=me.mv&&now-me.mv<140?1:me.d;if(bg.cv.width!==w*d||bg.cv.height!==h*d){bg.cv.width=w*d;bg.cv.height=h*d}
-      const main=c,ox=me.x,oy=me.y,oW=me.W,oH=me.H;c=bg.c;me.x+=oW*m;me.y+=oH*m;me.W=w;me.H=h;c.setTransform(d,0,0,d,0,0);c.fillStyle=PAPER;c.globalAlpha=1;c.fillRect(0,0,w,h);c.lineCap='round';web(1);
+      const main=c,ox=me.x,oy=me.y,oW=me.W,oH=me.H;c=bg.c;me.x+=oW*m;me.y+=oH*m;me.W=w;me.H=h;c.setTransform(d,0,0,d,0,0);c.imageSmoothingQuality='high';c.fillStyle=PAPER;c.globalAlpha=1;c.fillRect(0,0,w,h);c.lineCap='round';web(1);
       Object.assign(bg,{k:me.k,x:me.x,y:me.y,w,h,ok:true,id:me.mode});c=main;me.x=ox;me.y=oy;me.W=oW;me.H=oH;c.drawImage(bg.cv,-oW*m,-oH*m,w,h);hit=true;if(d<me.d)go=true}
     if(!hit)web(u);
     if(S){pins();c.globalAlpha=me.dim;c.strokeStyle='#d01020';for(const e of S.es){c.lineWidth=Math.min(3.4,1.6+e.p.length*.3);c.beginPath();curve(e);if(e.p.length>1)curve(e,1.4);c.stroke()}}

@@ -9,35 +9,45 @@ const sd=d=>{const p=String(d||'').split('-');return p.length===3?`${p[2]}.${p[1
 const lum=([r,g,b])=>(.299*r+.587*g+.114*b)/255;
 const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 
-/* palette de la pochette */
-const CC=ls.get('spinePal2',{});
+/* les couleurs qui se voient vraiment sur la pochette : [r,g,b,part de la surface]. On regroupe les teintes voisines, et chaque groupe
+   est représenté par sa nuance la plus présente, jamais par une moyenne qui n'existerait nulle part sur l'image */
+const CC=ls.get('spinePal3',{});try{localStorage.removeItem('spinePal2')}catch(e){}
+const lab=([r,g,b])=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},R=f(r),G=f(g),B=f(b),l=Math.cbrt(.4122*R+.5363*G+.0815*B),m=Math.cbrt(.2119*R+.6807*G+.1074*B),s=Math.cbrt(.0883*R+.2817*G+.63*B);
+  return[.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s]};
+const ecart=(p,q)=>Math.hypot((p[0]-q[0])*.8,(p[1]-q[1])*1.7,(p[2]-q[2])*1.7),vif=p=>Math.hypot(p[1],p[2]);
+function nuances(d){const B=new Map(),tot=d.length/4;
+  for(let i=0;i<d.length;i+=4){const k=(d[i]>>3)<<10|(d[i+1]>>3)<<5|d[i+2]>>3,b=B.get(k)||[0,0,0,0];b[0]+=d[i];b[1]+=d[i+1];b[2]+=d[i+2];b[3]++;B.set(k,b)}
+  const F=[...B.values()].map(b=>{const c=[b[0]/b[3],b[1]/b[3],b[2]/b[3]];return{c,l:lab(c),n:b[3]}}).sort((p,q)=>q.n-p.n),G=[];
+  for(const f of F){let g=null,m=.085;for(const x of G){const e=ecart(x.l,f.l);if(e<m){m=e;g=x}}g?g.n+=f.n:G.push({...f})}
+  const P=G.map(g=>[...g.c.map(Math.round),+(g.n/tot).toFixed(3),vif(g.l)]).sort((p,q)=>q[3]-p[3]),ok=P.filter(p=>p[3]>=(p[4]>.13?.006:p[4]>.08?.012:.03));
+  return(ok.length?ok:P.slice(0,1)).slice(0,10).map(p=>p.slice(0,4))}
 function palOf(src){return new Promise(res=>{
   if(!src)return res(null);if(CC[src])return res(CC[src]);
-  const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,32,32);
-    const d=x.getImageData(0,0,32,32).data,B={};
-    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],k=(r>>5)+','+(g>>5)+','+(b>>5);(B[k]=B[k]||{n:0,r:0,g:0,b:0});B[k].n++;B[k].r+=r;B[k].g+=g;B[k].b+=b}
-    const tot=1024,pal=Object.values(B).filter(v=>v.n>=tot*.004).map(v=>[v.r/v.n,v.g/v.n,v.b/v.n,v.n/tot]).sort((p,q)=>q[3]-p[3]).slice(0,14).map(v=>v.map(n=>+n.toFixed(3)));
-    CC[src]=pal;res(pal)}catch(e){res(null)}};
-  im.onerror=()=>res(null);im.dataset.ko=1;im.src=UZI.thumb(src,100);})}
-const sat=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx?(mx-mn)/mx:0};
-const dist=(p,q)=>{const rm=(p[0]+q[0])/2,dr=p[0]-q[0],dg=p[1]-q[1],db=p[2]-q[2];return Math.sqrt((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db)};
+  const va=(u,sec)=>{const im=new Image();if(/^https?:/.test(u))im.crossOrigin='anonymous';im.dataset.ko=1;im.onerror=()=>sec?va(sec):res(null);
+    im.onload=()=>{try{const n=80,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);res(CC[src]=nuances(x.getImageData(0,0,n,n).data))}catch(e){res(null)}};im.src=u},t=UZI.thumb(src,200);
+  va(t,t!==src&&/^covers/.test(src)?src:'')})}
+/* chaque dos prend, parmi les couleurs de sa pochette, celle qui tranche le plus avec ses voisins (l'étagère boucle), puis avec tout le rayon.
+   On repasse plusieurs fois : un choix peut s'améliorer quand les suivants sont connus */
+const VOIS=[1,.62,.4,.26,.18,.12,.08];
 function assign(list){
-  const used=[];
-  list.forEach((a,k)=>{
-    const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k),v=[h%170+40,(h>>>8)%130+30,(h>>>16)%150+30,.5];return v});
-    const near=[...used.slice(-4)],glob=used.length>400?used.slice(-400):used;
-    let best=null,bs=-1e9;
-    for(const p of pal){const dn=near.length?Math.min(...near.map(q=>dist(p,q))):400,dg=glob.length?Math.min(...glob.map(q=>dist(p,q))):400;
-      const mx=Math.max(p[0],p[1],p[2]),vivid=sat(p)*(mx/255);const sc=Math.min(dn,320)*1.1+Math.min(dg,260)*.6+vivid*520+Math.sqrt(p[3])*90-(mx<40?220:0)-(sat(p)<.12&&mx>225?80:0);if(sc>bs){bs=sc;best=p}}
-    used.push(best);const col=best.slice(0,3);a.col={c:hex(col),t:lum(col)>.58?'#151515':'#f4efe4'};
-  });
+  const N=list.length;if(!N)return;
+  const O=list.map(a=>{const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k);return[h%170+40,(h>>>8)%130+30,(h>>>16)%150+30,.5]});
+    return pal.map(p=>{const l=lab(p),v=vif(l);return{c:p.slice(0,3),l,f:Math.min(v,.17)*2.6+Math.sqrt(p[3])*.5-(l[0]<.24?.42:0)-(l[0]>.9&&v<.035?.3:0)}})}),
+    S=O.map(o=>o.reduce((m,x)=>x.f>m.f?x:m,o[0]));
+  const note=(i,p)=>{let s=p.f;for(let d=1;d<=VOIS.length&&d*2<=N;d++)for(const j of[(i+d)%N,(i-d+N)%N])s+=VOIS[d-1]*Math.min(ecart(p.l,S[j].l),.42);
+    let m=.3;for(let d=1;d<=30&&d*2<=N;d++)m=Math.min(m,ecart(p.l,S[(i+d)%N].l),ecart(p.l,S[(i-d+N)%N].l));return s+m*1.2};
+  for(let t=0;t<6;t++){let ch=0;for(let i=0;i<N;i++){if(O[i].length<2)continue;let b=S[i],bs=note(i,b);for(const p of O[i])if(p!==b){const s=note(i,p);if(s>bs+1e-6){bs=s;b=p}}if(b!==S[i]){S[i]=b;ch++}}if(!ch)break}
+  list.forEach((a,i)=>{const c=S[i].c;a.col={c:hex(c),t:lum(c)>.58?'#151515':'#f4efe4'}});
 }
 
 let ALL=[],A=[],open=null;
 /* d'abord l'étagère avec des couleurs d'attente, puis les vraies quand les pochettes arrivent */
 const colore=()=>document.querySelectorAll('#trk .sp').forEach(b=>{const a=ALL[+b.dataset.s];if(a&&a.col){b.style.setProperty('--c',a.col.c);b.style.setProperty('--t',a.col.t)}});
+let essais=0;
 async function teinte(){const T=ALL;let k=0;await Promise.all(Array.from({length:12},async()=>{while(k<T.length&&T===ALL){const a=T[k++];a.pal=await palOf(a.cover)}}));if(T!==ALL)return;assign(ALL);colore();
-  const l=new Set(ALL.map(a=>a.cover)),e=Object.entries(CC).filter(([k])=>l.has(k));ls.set('spinePal2',Object.fromEntries(e.slice(-600)))}
+  /* des pochettes n'ont pas répondu : on redemande un peu plus tard, pour ne pas laisser une couleur inventée */
+  if(T.some(a=>a.cover&&!a.pal)&&essais++<4)setTimeout(()=>{if(T===ALL)teinte()},5000*essais);
+  const l=new Set(ALL.map(a=>a.cover)),e=Object.entries(CC).filter(([k])=>l.has(k));ls.set('spinePal3',Object.fromEntries(e.slice(-600)))}
 /* épaisseur du dos, d'après la durée : court, normal, double */
 const epais=a=>{const m=+a.minutes||0;return m>75?18:m>55?16:m>=28||!m?14:13};
 function shelf(){

@@ -429,7 +429,7 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 #clst{position:relative}.fpo{position:absolute;left:0;right:0;z-index:3;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 #clst .pod.ferme9{position:relative;isolation:isolate}#clst .pod.ferme9::before{content:"";position:absolute;z-index:-1;inset:-14px -40px -11px;background:linear-gradient(#9e1649,#3a0619 22%,#3a0619 78%,#9e1649);opacity:var(--fd,1)}
 .fpo canvas{transform:scaleX(-1)}.fpt{position:absolute;inset:0;pointer-events:none}.fpt b{position:absolute;left:20px;top:26px;font:900 clamp(24px,7vw,30px)/1 var(--sans);letter-spacing:-.035em}.fpt span{position:absolute;left:21px;bottom:28px;font:400 25px/1 "Shadows Into Light Two",cursive}
-#clst .bl img{transition:opacity .45s}#clst .bl .cache9{background:#ffffff14}#clst .bl .cache9 img{opacity:0}
+
 /* « J'ai … minutes » : toute la partie est dans le pourpre du tissu, sans coupure en haut ni en bas */
 #timeS{background:#9e1649;color:#f6f3ea}#timeS h2{position:relative;z-index:1}#timeS h2 span,:root:not([data-theme=light]) #timeS h2 span{color:#141313}
 #timeS .fmr button{opacity:.75}#timeS .fmr .on{opacity:1}#timeS .ln{border-color:#ffffff30}#timeS .ln small{opacity:.85}#timeS .none{color:inherit}#timeS #fmore{color:inherit}
