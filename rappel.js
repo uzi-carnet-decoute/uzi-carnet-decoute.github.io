@@ -64,7 +64,7 @@ U.finRappels=async()=>{if(lit().id){await coupe();ls.del(K)}};
 const dit=e=>e&&e.code==='NON'?`Les notifications sont bloquées. ${IOS?'Ouvre Réglages sur ton iPhone, puis Notifications, puis Bakus.':'Autorise-les pour Bakus dans les réglages de ton téléphone ou de ton navigateur.'}`:e&&e.code==='NET'?'Pas de connexion. Réessaie dans un instant.':'Ça n\'a pas marché. Réessaie dans un instant.';
 
 /* ---------- les écrans ---------- */
-const ex=(t,h,p)=>`<div class="rpn" aria-hidden="true"><img src="logo-180.png?v=4" alt=""><div><b>${t}<small>${h}</small></b><p>${p}</p></div></div>`;
+const ex=(t,h,p)=>`<div class="rpn" aria-hidden="true"><img src="logo-180.png?v=5" alt=""><div><b>${t}<small>${h}</small></b><p>${p}</p></div></div>`;
 function manque(){
   /* sur iPhone, les notifications n'existent que pour l'appli posée sur l'écran d'accueil */
   if(!peut())return IOS?['Mets d\'abord<br>Bakus sur ton<br>écran d\'accueil.','Sur iPhone, les notifications ne marchent que depuis l\'icône. Ça prend dix secondes.','Voir comment faire',()=>U.guide(-1)]:['Pas possible<br>ici.','Ce navigateur ne sait pas recevoir de notifications. Essaie avec Bakus installé sur ton téléphone.','Installer Bakus',()=>U.guide(-1)];
@@ -96,7 +96,7 @@ function reglages(){
     if(b.dataset.d)fait(async()=>{const s=lit();delete s.h[b.dataset.d];s.c[b.dataset.d]=Date.now();garde(s);tr();await depose(true)})};
   let att;B.addEventListener('input',e=>{const k=e.target.dataset.h,x=e.target.value;if(!k||!/^\d\d:\d\d$/.test(x))return;const s=lit();if(x===DEF[k])delete s.h[k];else s.h[k]=x;s.c[k]=Date.now();garde(s);const l=e.target.parentNode;l.classList.toggle('p',x!==DEF[k]);l.firstChild.textContent='Mon heure ';let m=l.querySelector('em');if(!m){m=document.createElement('em');l.insertBefore(m,e.target)}m.textContent=x;l.previousElementSibling.setAttribute('aria-pressed',x===DEF[k]);clearTimeout(att);att=setTimeout(()=>fait(()=>depose(true)),900)});
   B.addEventListener('focusout',e=>{if(e.target.dataset.h)setTimeout(()=>{if(v.isConnected&&document.activeElement?.type!=='time')tr()},50)});
-  v.querySelector('[data-e]').onclick=async()=>{try{const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;if(p!=='granted')throw{code:'NON'};const w=D.Q[0],r=await navigator.serviceWorker.ready;await r.showNotification('Ta bulle t\'attend',{body:w?`${w.title}, ${w.artist}.${w.minutes?` ${w.minutes} minutes rien que pour toi.`:''}`:'Ceci est un essai.',icon:'logo-192.png?v=4',tag:'essai',data:{va:'soir'}});E.textContent=''}catch(e){E.textContent=dit(e)}}}
+  v.querySelector('[data-e]').onclick=async()=>{try{const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;if(p!=='granted')throw{code:'NON'};const w=D.Q[0],r=await navigator.serviceWorker.ready;await r.showNotification('Ta bulle t\'attend',{body:w?`${w.title}, ${w.artist}.${w.minutes?` ${w.minutes} minutes rien que pour toi.`:''}`:'Ceci est un essai.',icon:'logo-192.png?v=5',tag:'essai',data:{va:'soir'}});E.textContent=''}catch(e){E.textContent=dit(e)}}}
 
 /* ---------- on touche une notification : la bonne page ---------- */
 function va(k){if(!k)return;while(U.open)break;
