@@ -9,38 +9,38 @@ const sd=d=>{const p=String(d||'').split('-');return p.length===3?`${p[2]}.${p[1
 const lum=([r,g,b])=>(.299*r+.587*g+.114*b)/255;
 const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 
-/* palette de la pochette */
-const CC=ls.get('spinePal2',{});try{localStorage.removeItem('spinePal3')}catch(e){}
-function palOf(src){return new Promise(res=>{
-  if(!src)return res(null);if(CC[src])return res(CC[src]);
-  const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,32,32);
-    const d=x.getImageData(0,0,32,32).data,B={};
-    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],k=(r>>5)+','+(g>>5)+','+(b>>5);(B[k]=B[k]||{n:0,r:0,g:0,b:0});B[k].n++;B[k].r+=r;B[k].g+=g;B[k].b+=b}
-    const tot=1024,pal=Object.values(B).filter(v=>v.n>=tot*.004).map(v=>[v.r/v.n,v.g/v.n,v.b/v.n,v.n/tot]).sort((p,q)=>q[3]-p[3]).slice(0,14).map(v=>v.map(n=>+n.toFixed(3)));
-    CC[src]=pal;res(pal)}catch(e){res(null)}};
-  im.onerror=()=>res(null);im.dataset.ko=1;im.src=/^covers/.test(src)?src:UZI.thumb(src,100);})}
-const sat=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx?(mx-mn)/mx:0};
-const dist=(p,q)=>{const rm=(p[0]+q[0])/2,dr=p[0]-q[0],dg=p[1]-q[1],db=p[2]-q[2];return Math.sqrt((2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db)};
-function assign(list){
-  const used=[];
-  list.forEach((a,k)=>{
-    const pal=a.pal&&a.pal.length?a.pal:[0,1].map(k=>{const h=hash(a.title+k),v=[h%170+40,(h>>>8)%130+30,(h>>>16)%150+30,.5];return v});
-    const near=[...used.slice(-4)],glob=used.length>400?used.slice(-400):used;
-    let best=null,bs=-1e9;
-    for(const p of pal){const dn=near.length?Math.min(...near.map(q=>dist(p,q))):400,dg=glob.length?Math.min(...glob.map(q=>dist(p,q))):400;
-      const mx=Math.max(p[0],p[1],p[2]),vivid=sat(p)*(mx/255);const sc=Math.min(dn,320)*1.1+Math.min(dg,260)*.6+vivid*520+Math.sqrt(p[3])*90-(mx<40?220:0)-(sat(p)<.12&&mx>225?80:0);if(sc>bs){bs=sc;best=p}}
-    used.push(best);const col=best.slice(0,3);a.col={c:hex(col),t:lum(col)>.58?'#151515':'#f4efe4'};
-  });
-}
+/* la couleur d'une tranche : celle qui domine sur la pochette, l'ambiance qu'on en garde. Le centre compte un peu plus que les bords, une vraie
+   teinte passe avant le noir et le gris si elle tient assez de place, et la peau passe après. Rien à voir avec les albums d'à côté.
+   data/tranches.json donne celles déjà calculées ; les autres le sont ici, une seule fois */
+const CC=ls.get('tranches1',{});try{['spinePal2','spinePal3'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+let TR={};const cleT=s=>hash(s).toString(36),connue=s=>TR[cleT(s)]||CC[cleT(s)]||'';
+const tranches=fetch('data/tranches.json').then(r=>r.json()).then(j=>{TR=j||{}}).catch(()=>{});
+/*AMB*/
+const lab=([r,g,b])=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},R=f(r),G=f(g),B=f(b),l=Math.cbrt(.4122*R+.5363*G+.0815*B),m=Math.cbrt(.2119*R+.6807*G+.1074*B),s=Math.cbrt(.0883*R+.2817*G+.63*B);
+  return[.2105*l+.7936*m-.0041*s,1.978*l-2.4286*m+.4506*s,.0259*l+.7828*m-.8087*s]};
+function ambiance(d,n){const B=new Map();let tot=0;
+  for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){const w=.55+.9*Math.exp(-(((x-n/2+.5)/(n*.354))**2+((y-n/2+.5)/(n*.354))**2)),k=(d[i]>>3)<<10|(d[i+1]>>3)<<5|d[i+2]>>3,b=B.get(k)||[0,0,0,0];b[0]+=d[i]*w;b[1]+=d[i+1]*w;b[2]+=d[i+2]*w;b[3]+=w;tot+=w;B.set(k,b)}
+  const F=[...B.values()].map(b=>{const c=[b[0]/b[3],b[1]/b[3],b[2]/b[3]],l=lab(c);return{c,l,n:b[3]/tot,s:Math.sqrt(b[3]/tot)*(Math.hypot(l[1],l[2])+.02)}}).sort((p,q)=>q.n-p.n),G=[];
+  for(const f of F){let g=null,m=.075;for(const x of G){const e=Math.hypot((x.l[0]-f.l[0])*.6,Math.hypot(x.l[1]-f.l[1],x.l[2]-f.l[2])*2);if(e<m){m=e;g=x}}if(g){g.n+=f.n;if(f.s>g.h.s)g.h=f}else G.push({l:f.l,n:f.n,h:f})}
+  let best=null,bs=0;for(const g of G){const[L,a,b]=g.h.l,C=Math.hypot(a,b),t=(Math.atan2(b,a)*57.2958+360)%360;if(g.n<=.05||C<=.05||L<=.2)continue;
+    const s=g.n*C**.75*(t>25&&t<80&&C>.035&&C<.105&&L>.35&&L<.88?.4:1)*(L<.33?.6:1);if(s>bs){bs=s;best=g}}
+  return hex((best||G.reduce((p,q)=>q.n>p.n?q:p)).h.c)}
+/*AMB*/
+function teinteDe(src){return new Promise(res=>{const k=connue(src);if(k)return res(k);
+  const va=(u,sec)=>{const im=new Image();if(/^https?:/.test(u))im.crossOrigin='anonymous';im.dataset.ko=1;im.onerror=()=>sec?va(sec):res('');
+    im.onload=()=>{try{const n=96,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,n,n);res(CC[cleT(src)]=ambiance(x.getImageData(0,0,n,n).data,n))}catch(e){res('')}};im.src=u},t=UZI.thumb(src,300);
+  va(t,t!==src&&/^covers/.test(src)?src:'')})}
+const srcT=a=>a.cover||UZI.gen(a),colD=(a,c)=>{if(c)a.col={c,t:lum([1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))>.58?'#151515':'#f4efe4'}};
 
 let ALL=[],A=[],open=null;
-/* d'abord l'étagère avec des couleurs d'attente, puis les vraies quand les pochettes arrivent */
+/* un album dont on n'a pas encore la couleur reste gris : jamais de couleur inventée */
 const colore=()=>document.querySelectorAll('#trk .sp').forEach(b=>{const a=ALL[+b.dataset.s];if(a&&a.col){b.style.setProperty('--c',a.col.c);b.style.setProperty('--t',a.col.t)}});
 let essais=0;
-async function teinte(){const T=ALL;let k=0;await Promise.all(Array.from({length:12},async()=>{while(k<T.length&&T===ALL){const a=T[k++];a.pal=await palOf(a.cover)}}));if(T!==ALL)return;assign(ALL);colore();
-  /* des pochettes n'ont pas répondu : on redemande un peu plus tard, pour ne pas laisser une couleur inventée */
-  if(T.some(a=>a.cover&&!a.pal)&&essais++<4)setTimeout(()=>{if(T===ALL)teinte()},5000*essais);
-  const l=new Set(ALL.map(a=>a.cover)),e=Object.entries(CC).filter(([k])=>l.has(k));ls.set('spinePal2',Object.fromEntries(e.slice(-600)))}
+async function teinte(){const T=ALL;await tranches;if(T!==ALL)return;T.forEach(a=>colD(a,connue(srcT(a))));colore();
+  const R=T.filter(a=>!a.col);if(!R.length)return;let k=0;await Promise.all(Array.from({length:8},async()=>{while(k<R.length&&T===ALL){const a=R[k++];colD(a,await teinteDe(srcT(a)))}}));if(T!==ALL)return;colore();
+  /* des pochettes n'ont pas répondu : on redemande un peu plus tard */
+  if(R.some(a=>!a.col)&&essais++<4)setTimeout(()=>{if(T===ALL)teinte()},5000*essais);
+  const l=new Set(T.map(a=>cleT(srcT(a))));ls.set('tranches1',Object.fromEntries(Object.entries(CC).filter(([k])=>l.has(k)).slice(-900)))}
 /* épaisseur du dos, d'après la durée : court, normal, double */
 const epais=a=>{const m=+a.minutes||0;return m>75?18:m>55?16:m>=28||!m?14:13};
 function shelf(){
@@ -99,7 +99,7 @@ function range(L,P){
   const cl=new Map(),key=s=>{let k=cl.get(s);if(k==null)cl.set(s,k=String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));return k},co=new Intl.Collator('fr').compare;
   ALL.sort((p,q)=>co(key(p.artist),key(q.artist))||(q.year||0)-(p.year||0)||co(key(p.title),key(q.title)));
   $('acnt').textContent=`${L.length} écouté${L.length>1?'s':''}, ${P.length} dans la pile`;
-  ALL.forEach(a=>{a.pal=CC[a.cover]||null});assign(ALL);shelf();teinte();
+  ALL.forEach(a=>colD(a,connue(srcT(a))));shelf();teinte();
 }
 UZI.data.then(({L,Q})=>{
   range(L,Q);UZI.etagere=()=>{close();range(L,Q)};

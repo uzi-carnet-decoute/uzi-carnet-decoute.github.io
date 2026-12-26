@@ -518,7 +518,7 @@ const clean=a=>({title:a.title,artist:a.artist||'',year:a.year||'',cover:a.cover
 const DEPUIS=1798065549920,reste=a=>Math.max(0,864e5-(Date.now()-Math.max(+a.at||+a.sentAt||0,DEPUIS)));
 const K=()=>mode==='mien'?'uziAlbums':'icePending';
 /* plus de place : ce qui se retrouve en ligne (vidéos, titres, couleurs) s'efface d'abord. Le carnet passe avant tout */
-const CACHES=['uziVideos','spinePal2','uziTitres2','uziDisco13','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
+const CACHES=['uziVideos','tranches1','uziTitres2','uziDisco13','uziNeuf','uziDz','uziNum','uziVis','uziMuet','uziCred'];
 const vide=()=>{CACHES.forEach(ls.del);MM=null};
 const write=(k,v)=>{if(ls.set(k,v))return;vide();if(!ls.set(k,v))throw new Error('Plus de place dans ce navigateur. Exporte ton carnet, puis réessaie.')};
 const db={
