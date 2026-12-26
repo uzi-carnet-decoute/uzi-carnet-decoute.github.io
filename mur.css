@@ -1,11 +1,15 @@
 /* UZI · le mur */
-.wall{--wb:#9e1649;--wi:#f6f3ea;background:var(--wb)!important;color:var(--wi)!important;padding:40px 0 34px!important;overflow:hidden;transition:background-color .4s}
-.wall[data-s=bloc]{--wb:#141313}.wall[data-s=noyau]{--wb:#f3c41b;--wi:#141313}
-.wall .wtop{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px}.wall .wopt{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding-bottom:22px}
-.mbrep{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--wi);color:var(--wb);font:800 15px/1 Archivo,sans-serif;cursor:pointer}.wall[data-s=noyau] .mbrep{color:#f6f3ea}
-.wseg{display:flex;border-radius:99px;box-shadow:inset 0 0 0 1.5px currentColor;padding:3px}.wseg button{min-height:42px;padding:0 17px;border:0;border-radius:99px;background:none;color:inherit;font:800 15px/1 Archivo,sans-serif;cursor:pointer}
-.wseg button[aria-pressed=true]{background:var(--wi);color:var(--wb)}.wall[data-s=noyau] .wseg button[aria-pressed=true]{color:#f6f3ea}
-.wden{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}.wseg.s button{min-height:38px;padding:0 13px;font-size:14px}
+/* un vrai mur de briques peintes (image 3D qui se répète), sous le papier pourpre des archives, déchiré */
+.wall{--wb:#f6f3ea;--wi:#141313;position:relative;background:linear-gradient(#fff3,#fff0 340px,#3a2c1c1f),#dcd3c4 url(mur/brique.webp) 50% 0/390px auto!important;color:var(--wi)!important;padding:0 0 34px!important;overflow:hidden}
+.wall .dech{position:relative;z-index:3;display:block;width:100%;height:110px;margin-top:-26px;object-fit:fill;pointer-events:none}
+.wall .wtop{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px}
+/* le titre est peint sur les briques */
+.wall .wtop h3.big{font:900 clamp(86px,25.5vw,150px)/.86 var(--sans);letter-spacing:-.06em;color:#9e1649;mix-blend-mode:multiply;margin:10px 0 0 -5px;white-space:nowrap}
+.wall .wopt{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:12px 10px;align-items:center;padding-bottom:22px}
+.mbrep{min-height:44px;padding:0 15px;border:0;border-radius:99px;background:#9e1649;color:#f6f3ea;font:800 15px/1 Archivo,sans-serif;cursor:pointer}
+.wseg{display:flex;border-radius:99px;background:#f6f3ea;box-shadow:0 2px 6px #0003;padding:3px}.wseg button{min-height:42px;padding:0 17px;border:0;border-radius:99px;background:none;color:inherit;font:800 15px/1 Archivo,sans-serif;cursor:pointer}
+.wseg button[aria-pressed=true]{background:#9e1649;color:#f6f3ea}
+.wden{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:#f6f3ea;border-radius:99px;padding-left:16px;box-shadow:0 2px 6px #0003}.wden[hidden]{display:none}.wden .wseg{box-shadow:none}.wseg.s button{min-height:38px;padding:0 13px;font-size:14px}
 .mb{position:relative;isolation:isolate;margin:0 auto;overflow:hidden}
 .mb>button,.mb>i{position:absolute;padding:0;border:0;background:none;transform:rotate(var(--r));cursor:pointer;display:block}
 .mb img{display:block;width:100%;height:100%;object-fit:cover}
@@ -13,6 +17,6 @@
 .mb .scotch::after{content:"";position:absolute;left:50%;top:-9px;width:46%;max-width:84px;height:20px;transform:translateX(-50%) rotate(-3deg);background:#fff0b8c4;box-shadow:0 1px 2px #0003}
 .mb .scotch.b::after{left:-16px;top:2px;width:58px;transform:rotate(-42deg);background:#141313e0}
 .wall[data-s=noyau] .mb>button{box-shadow:0 0 0 2px #141313}
-.wnote{font-size:14px!important;opacity:1!important;font-weight:500;padding-top:16px!important;padding-bottom:0!important;display:block!important}
+.wnote{width:fit-content;font-size:14px!important;opacity:1!important;font-weight:500;padding-top:16px!important;padding-bottom:0!important;display:block!important}
 .mb.an>*{animation:colle .42s cubic-bezier(.2,1.5,.4,1) both}@keyframes colle{0%{opacity:0;transform:rotate(calc(var(--r) - 14deg)) scale(1.5)}100%{opacity:1;transform:rotate(var(--r))}}
 #mosaic{display:none!important}

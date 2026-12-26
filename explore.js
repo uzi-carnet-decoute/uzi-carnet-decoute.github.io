@@ -180,21 +180,54 @@ const myArtists=()=>ready.then(()=>{build();view='artistes';dec=null;$('exQ').va
 /* ---------- vue ---------- */
 let dec=null,shown=0,sort='az',view='albums',built=false;
 const dOf=a=>a.year?Math.floor(a.year/10)*10:null;
-const byA=(p,q)=>nq(p.artist).localeCompare(nq(q.artist),'fr')||(q.year||0)-(p.year||0);
+/* la lettre où se range un nom ; tout ce qui n'en a pas (chiffres, autres alphabets) va dans # */
+const lettre=s=>{const c=nq(s).replace(/^œ/,'o').replace(/^æ/,'a').replace(/^ø/,'o')[0]||'';return/[a-z]/.test(c)?c.toUpperCase():'#'};
+const byA=(p,q)=>{const x=lettre(p.artist),y=lettre(q.artist);return x===y?byN(p,q):x<y?-1:1},byN=(p,q)=>nq(p.artist).localeCompare(nq(q.artist),'fr')||(q.year||0)-(p.year||0);
 function list(){const k=nq($('exQ').value);let r=all.filter(a=>(dec==null||dOf(a)===dec)&&(!k||nq(a.title+' '+a.artist).includes(k)));
   if(sort==='az')r.sort(byA);if(sort==='new')r.sort((p,q)=>(q.year||0)-(p.year||0)||byA(p,q));if(sort==='old')r.sort((p,q)=>(p.year||9999)-(q.year||9999)||byA(p,q));if(sort==='court')r.sort((p,q)=>(p.minutes||999)-(q.minutes||999));return r}
 /* choisir une décennie : un petit choix à côté du tri */
 const decades=()=>{const m={};all.forEach(a=>{const d=dOf(a);if(d)m[d]=(m[d]||0)+1});const k=Object.keys(m).map(Number).sort((a,b)=>b-a);return k.length<2?'':`<select id="exD" aria-label="Choisir une décennie"><option value="">Toutes les années</option>${k.map(d=>`<option value="${d}"${dec===d?' selected':''}>Années ${d} (${m[d]})</option>`).join('')}</select>`};
 const miss=()=>{const v=$('exQ').value.trim();if(!v)return `<div class="miss"><p>${dec!=null?'Aucun album de ces années-là.':'Ton carnet est vide. Ajoute un premier album juste au-dessus.'}</p></div>`;return `<div class="miss"><p><b>${esc(v)}</b> n'est pas enregistré.</p>${v&&U.mode!=='visite'?'<button type="button" class="b3" data-miss>Le chercher pour l\'ajouter</button>':''}</div>`};
+/* ---------- l'alphabet, sur le côté : on glisse le doigt dessus pour filer à une lettre ---------- */
+const ABC='#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+let AZ=null,der='',onL='';
+const tete=l=>`<h3 class="let" data-l="${l}">${l==='#'?'0-9':l}</h3>`;
+/* L : les noms, dans l'ordre. L'alphabet ne sert que sur une longue liste rangée par artiste */
+function alphabet(noms){
+  const m=new Map();noms.forEach(n=>{const l=lettre(n);if(!m.has(l))m.set(l,new Map());const k=m.get(l);k.set(n,(k.get(n)||0)+1)});
+  AZ=noms.length>=40&&m.size>=5?m:null;const z=$('exAz');z.parentNode.classList.toggle('avecaz',!!AZ);
+  if(AZ)z.innerHTML=ABC.map(l=>`<span data-l="${l}" class="${m.has(l)?'':'n'}">${l}</span>`).join('');onL='';suis()}
+/* trois artistes de cette lettre, ceux qui ont le plus d'albums ici, et combien il en reste */
+function fiche(l,y){
+  const b=$('exFi'),N=[...AZ.get(l)].map(([n,k])=>[n,view==='artistes'?(arts.find(x=>x.n===n)||{a:[]}).a.length:k]).sort((p,q)=>q[1]-p[1]),r=N.length-3;
+  b.innerHTML=`<i>${l==='#'?'0-9':l}</i><div>${N.slice(0,3).map(x=>x[0]).sort((p,q)=>nq(p).localeCompare(nq(q),'fr')).map(n=>`<b>${esc(n)}</b>`).join('')}${r>0?`<small>et ${r} autre${r>1?'s':''}</small>`:''}</div>`;
+  b.hidden=false;const h=b.offsetHeight;b.style.top=Math.max(70,Math.min(innerHeight-h-90,y-h/2))+'px'}
+const marque=l=>{if(l===onL)return;onL=l;const z=$('exAz');z.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));const s=l&&z.querySelector(`[data-l="${l}"]`);if(s)s.classList.add('on');z.setAttribute('aria-valuetext',l||'');z.setAttribute('aria-valuenow',Math.max(0,ABC.indexOf(l)))};
+const titre=l=>$('exL').querySelector(`.let[data-l="${l}"]`);
+function file(l){while(view==='albums'&&!titre(l)&&!$('exP').hidden)draw(true);const t=titre(l);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-parseFloat(getComputedStyle(t).scrollMarginTop||0),behavior:'instant'});marque(l)}
+/* la colonne n'est là que lorsqu'on est dans la liste, et suit la lettre en cours */
+let doigt=false,att=0;
+function suis(){att=0;const z=$('exAz'),q=$('exL').getBoundingClientRect(),v=!!AZ&&q.height>0&&q.top<innerHeight*.6&&q.bottom>innerHeight*.45;z.classList.toggle('vu',v);if(!v||doigt)return;let c='';for(const t of $('exL').querySelectorAll('.let')){if(t.getBoundingClientRect().top>innerHeight*.3)break;c=t.dataset.l}marque(c)}
+addEventListener('scroll',()=>{if(!att&&AZ)att=requestAnimationFrame(suis)},{passive:true});addEventListener('resize',suis);
+function brancheAz(){
+  const z=$('exAz');let t=0,vue='';
+  const vise=e=>{const q=z.getBoundingClientRect(),i=Math.max(0,Math.min(ABC.length-1,Math.floor((e.clientY-q.top)/q.height*ABC.length)));
+    /* une lettre vide : la plus proche qui a quelqu'un */
+    let l='';for(let d=0;d<ABC.length&&!l;d++)for(const j of[i+d,i-d])if(ABC[j]&&AZ.has(ABC[j])){l=ABC[j];break}
+    if(l){if(l!==vue){vue=l;file(l)}fiche(l,e.clientY)}};
+  z.onpointerdown=e=>{if(!AZ||e.button)return;e.preventDefault();doigt=true;vue='';clearTimeout(t);try{z.setPointerCapture(e.pointerId)}catch(x){}vise(e)};
+  z.onpointermove=e=>{if(doigt)vise(e)};
+  z.onpointerup=z.onpointercancel=()=>{if(!doigt)return;doigt=false;t=setTimeout(()=>{$('exFi').hidden=true},900)};
+  z.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||!AZ)return;e.preventDefault();let i=ABC.indexOf(onL);do i+=d;while(ABC[i]&&!AZ.has(ABC[i]));if(ABC[i])file(ABC[i])}}
 function draw(more){
   const k=nq($('exQ').value);
   $('exM').innerHTML=[['albums','Albums'],['artistes','Artistes']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${view===v}">${t}</button>`).join('')+decades()+(view==='albums'?`<select id="exS" aria-label="Trier">${[['az','Par artiste'],['new','Récents d\'abord'],['old','Anciens d\'abord'],['court','Les plus courts']].map(([v,t])=>`<option value="${v}"${sort===v?' selected':''}>${t}</option>`).join('')}</select>`:'');
   if(view==='artistes'){const r=arts.filter(x=>(!k||nq(x.n).includes(k))&&(dec==null||x.a.some(a=>dOf(a)===dec)));$('exC').textContent=plur(r.length,'artiste');
-    $('exL').className='al';$('exL').innerHTML=r.map(x=>`<button class="ln" data-a="${esc(x.n)}">${face(x)}<span><b>${esc(x.n)}</b><small>${x.ok} sur ${plur(x.a.length,'album')}</small></span><span class="rt"><i class="ex" role="img" aria-label="Des projets à ajouter" hidden>!!</i><em class="mg"><i style="width:${x.ok/x.a.length*100}%"></i></em></span></button>`).join('')||miss();$('exP').hidden=true;watch();poseFaces();return}
-  const r=list();if(!more)shown=0;const part=r.slice(shown,shown+60);shown+=part.length;$('exC').textContent=k?`${plur(r.length,'album')} dans ton carnet, dont ${r.filter(heard).length} écouté${r.filter(heard).length>1?'s':''}`:plur(r.length,'album');
-  $('exL').className='gr';const h=part.map(a=>`<button data-t="${all.indexOf(a)}" title="${esc(a.title)}" class="${heard(a)?'ok':''}">${img(a,300,'loading="lazy"')}${heard(a)&&a.rating!=null?`<span class="nt">${U.fr(a.rating)}</span>`:''}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('');
+    $('exL').className='al';alphabet(r.map(x=>x.n));der='';$('exL').innerHTML=r.map(x=>`${AZ&&lettre(x.n)!==der?tete(der=lettre(x.n)):''}<button class="ln" data-a="${esc(x.n)}">${face(x)}<span><b>${esc(x.n)}</b><small>${x.ok} sur ${plur(x.a.length,'album')}</small></span><span class="rt"><i class="ex" role="img" aria-label="Des projets à ajouter" hidden>!!</i><em class="mg"><i style="width:${x.ok/x.a.length*100}%"></i></em></span></button>`).join('')||miss();$('exP').hidden=true;watch();poseFaces();suis();return}
+  const r=list();if(!more){shown=0;der='';alphabet(sort==='az'?r.map(a=>U.names(a.artist)[0]||a.artist):[])}const part=r.slice(shown,shown+60);shown+=part.length;$('exC').textContent=k?`${plur(r.length,'album')} dans ton carnet, dont ${r.filter(heard).length} écouté${r.filter(heard).length>1?'s':''}`:plur(r.length,'album');
+  $('exL').className='gr';const h=part.map(a=>`${AZ&&lettre(a.artist)!==der?tete(der=lettre(a.artist)):''}<button data-t="${all.indexOf(a)}" title="${esc(a.title)}" class="${heard(a)?'ok':''}">${img(a,300,'loading="lazy"')}${heard(a)&&a.rating!=null?`<span class="nt">${U.fr(a.rating)}</span>`:''}<b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('');
   if(more)$('exL').insertAdjacentHTML('beforeend',h);else $('exL').innerHTML=h||miss();
-  $('exP').hidden=shown>=r.length;
+  $('exP').hidden=shown>=r.length;suis();
 }
 function door(){
   const S=$('exFil');if(S.classList.contains('ferme'))return;if(!all.some(a=>(F[a.title]||[]).length||U.names(a.artist).length>1)){S.hidden=true;return}
@@ -202,7 +235,7 @@ function door(){
   U.load('fil.js').then(()=>ICEfil.preview($('fdC'))).then(r=>{if(r)$('fdN').textContent=`${r.n} artistes, ${r.e} connexions. Qui a fait un son avec qui ?`}).catch(()=>{});
 }
 function build(){
-  if(built)return;built=true;U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
+  if(built)return;built=true;brancheAz();U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
   door();
   $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exFill').onclick=()=>U.fill();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
   $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;draw()};
