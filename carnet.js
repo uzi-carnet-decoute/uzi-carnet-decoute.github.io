@@ -83,13 +83,24 @@ document.fonts&&document.fonts.load('20px "Shadows Into Light Two"').then(()=>en
 {let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(entiers,150)})}
 function show(k,scroll){
   i=Math.max(0,Math.min(A.length-1,k));const a=A[i];
-  $('badge').innerHTML=badge(a,A.length-i);kick();paint(a);
+  const B=$('badge'),avant=B.querySelector('#inner');
+  /* le temps que la nouvelle fiche se mette en place, on garde la hauteur de l'ancienne : la page ne remonte plus toute seule */
+  if(avant){B.style.minHeight=B.offsetHeight+'px';clearTimeout(show.t);show.t=setTimeout(()=>{B.style.minHeight=''},900)}
+  B.innerHTML=badge(a,A.length-i);kick();paint(a);
   entiers();
   $('pos').textContent=fdate(a.date);acts(a);
   $('prev').disabled=i>=A.length-1;$('next').disabled=i<=0;
   if(location.hash)history.replaceState(null,'',location.pathname);
-  if(scroll){window.ICEtab&&ICEtab('today',1);requestAnimationFrame(()=>$('stage').scrollIntoView({behavior:'smooth'}))}
+  if(scroll){window.ICEtab&&ICEtab('today',1);requestAnimationFrame(()=>cadre())}
+  else if(avant)cadre()
 }
+/* la fiche se cale pour qu'on voie la date en haut et la pochette entière. Si c'est déjà le cas, rien ne bouge */
+function cadre(){
+  const p=document.querySelector('#badge .front .photo'),n=document.querySelector('#stage .nav');if(!p||!n||!n.offsetParent)return;
+  let y=p.offsetHeight;for(let e=p;e;e=e.offsetParent)y+=e.offsetTop;/* sans la rotation du badge qui se balance */
+  const bar=document.querySelector('.tabbar'),st=parseFloat(getComputedStyle(document.querySelector('.hero0')||n).paddingTop)||0,h=n.parentNode,haut=h.getBoundingClientRect().top+scrollY+parseFloat(getComputedStyle(h).paddingTop)-st-12,bas=y-(innerHeight-(bar?bar.offsetHeight:0))-4;
+  const c=bas>haut?bas:Math.max(bas,Math.min(haut,scrollY));
+  if(Math.abs(c-scrollY)>3)scrollTo({top:Math.max(0,c),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
 function acts(a){
   const vis=UZI.mode==='visite',B=[['Page artiste',()=>UZI.artist(UZI.names(a.artist)[0])],['Partager',()=>UZI.share(a)]];

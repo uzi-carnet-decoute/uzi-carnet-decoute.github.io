@@ -84,7 +84,7 @@ function finished(d){
   <div class="cta">${vis?'<button class="b1" id="hGo">Voir le badge</button>':'<button class="b1" id="hSh">Partager</button>'}${Q.length?`<button class="b2" id="hRe">${vis?'Tirer un album':'Encore un'}</button>`:vis?'':'<button class="b2" id="hFill">Remplir ma pile</button>'}</div>${vis?'':'<p class="two"><button class="lk" id="hGo">Voir le badge</button></p>'}</div>`;if($('hSh'))$('hSh').onclick=()=>U.share(rj&&a.date!==today?{...a,...rj}:a);if($('hFill'))$('hFill').onclick=()=>U.fill();
   $('hCov').onclick=()=>U.album(a);$('hGo').onclick=()=>$('stage').scrollIntoView({behavior:'smooth'});const r=$('hRe');if(r)r.onclick=()=>{again=true;const w=picked();w&&!L.includes(w)?chosen(w):choose()};
 }
-UZI.today=a=>{const b=U.live.get('uziBulle',null);if(b&&!U.same(b,a))U.toast('Ta bulle est encore ouverte','Termine-la ou arrête-la pour passer à '+a.title+'.');U.setPick(a);again=true;ICEtab('today');render();scrollTo({top:0,behavior:'smooth'})};
+UZI.today=a=>{const b=U.live.get('uziBulle',null);if(b&&!U.same(b,a))U.toast('Ta bulle est encore ouverte','Termine-la ou arrête-la pour passer à '+a.title+'.');U.setPick(a);again=true;const ici=UZI.tab()==='today';if(!ici)ICEtab('today',1);render();/* venu d'une autre page : on arrive directement tout en haut */scrollTo({top:0,behavior:ici?'smooth':'instant'})};
 UZI.homeRender=()=>render();
 /* la pile a changé ailleurs : on redessine dès que l'accueil est à l'écran */
 UZI.homeFresh=()=>{if(rolling)return;U.homeOld=false;render();time();U.neuf&&U.neuf()};
