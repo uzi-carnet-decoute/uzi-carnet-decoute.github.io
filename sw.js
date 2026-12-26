@@ -1,6 +1,6 @@
 /* Bakus · ouverture immédiate : on sert tout de suite la copie gardée sur l'appareil, et on regarde derrière s'il y a du nouveau */
 const V='uzi-v8',IMG='uzi-img-v1',POL='uzi-pol-v1';
-const CORE=['./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./data/clips.json','./data/tranches.json','./manifest.webmanifest','./logo-192.png','./logo-180.png'];
+const CORE=['./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./data/clips.json','./data/tranches-2.json','./manifest.webmanifest','./logo-192.png','./logo-180.png'];
 /* les fichiers que demande une version de la page (et les trois onglets chargés à la demande, qui portent la version d'app.js) */
 const fichiers=h=>{const l=[...h.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=\d+)"/g)].map(m=>m[1]),v=(/app\.js\?v=(\d+)/.exec(h)||[])[1];if(v)l.push(...['arch.js','mur.js','fil.js'].map(f=>f+'?v='+v));return[...new Set(l)]};
 const dire=m=>self.clients.matchAll({type:'window'}).then(l=>l.forEach(c=>c.postMessage(m)));
