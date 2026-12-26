@@ -4,9 +4,9 @@
 .wall .dech{position:relative;z-index:3;display:block;width:100%;height:110px;margin-top:-26px;object-fit:fill;pointer-events:none}
 .wall .wtop{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px}
 /* le titre est peint sur les briques */
-.wall .wtop h3.big{font:900 clamp(86px,25.5vw,150px)/.86 var(--sans);letter-spacing:-.06em;color:#9e1649;mix-blend-mode:multiply;margin:10px 0 0 -5px;white-space:nowrap}
+.wall .wtop h3.big{font:900 clamp(86px,25.5vw,150px)/.86 var(--sans);letter-spacing:-.06em;color:#1a1817;mix-blend-mode:multiply;margin:10px 0 0 -5px;white-space:nowrap}
 .wall .wopt{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:12px 10px;align-items:center;padding-bottom:22px}
-.mbrep{min-height:44px;padding:0 15px;border:0;border-radius:99px;background:#9e1649;color:#f6f3ea;font:800 15px/1 Archivo,sans-serif;cursor:pointer}
+.mbrep{min-height:44px;padding:0 15px;border:2px solid #141313;border-radius:99px;background:none;color:#141313;font:800 15px/1 Archivo,sans-serif;cursor:pointer}
 .wseg{display:flex;border-radius:99px;background:#f6f3ea;box-shadow:0 2px 6px #0003;padding:3px}.wseg button{min-height:42px;padding:0 17px;border:0;border-radius:99px;background:none;color:inherit;font:800 15px/1 Archivo,sans-serif;cursor:pointer}
 .wseg button[aria-pressed=true]{background:#9e1649;color:#f6f3ea}
 .wden{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:#f6f3ea;border-radius:99px;padding-left:16px;box-shadow:0 2px 6px #0003}.wden[hidden]{display:none}.wden .wseg{box-shadow:none}.wseg.s button{min-height:38px;padding:0 13px;font-size:14px}
