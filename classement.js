@@ -64,6 +64,9 @@ function dessine(){
   s.innerHTML=`<div class="wrap ch0"><h3 class="ct0">Classement.</h3><p class="cs">${T0.length?`${T0.length} album${T0.length>1?'s':''} noté${T0.length>1?'s':''}`:'Donne une note à tes albums pour voir ton classement ici.'}</p>${F.length>1?`<div class="cf" role="group" aria-label="Filtrer">${F.map(x=>`<button type="button" data-f="${esc(x[0])}" aria-pressed="${x===fi}">${esc(x[1])}</button>`).join('')}</div>`:''}<div class="pod n${P.length}">${P.map((a,i)=>c(a,i+1)).join('')}</div>${D.length?`<button type="button" class="b1 w" data-duel>${eg} albums à ${esc(fr(D[0].n))}/10 : départage-les</button>`:''}</div>
   ${vu.map(bande).join('')}
   ${B.length>vu.length?'<div class="ban fin" style="--k:5"><button type="button" class="b2" data-tout>Voir les notes en dessous</button></div>':''}${nn.length?bande({k:-2,l:nn},5):''}`;
+  /* le podium a changé depuis la dernière fois : il reste fermé, et ses pochettes sont cachées plus bas, jusqu'à ce qu'on tire */
+  if(U.mode!=='visite'&&fi[0]==='t'&&P.length===3){const k=P.map(cle).join('||'),av=ls.get('uziPod','');if(k!==av){const n=new Set(P.map(a=>String(T.indexOf(a))));
+    U.ferm.podium(s,s.querySelector('.pod'),av?'Ton podium a changé.':'Voilà ton podium.',[...s.querySelectorAll('.bl [data-a]')].filter(b=>n.has(b.dataset.a)),()=>ls.set('uziPod',k))}}
   s.onclick=e=>{const q=x=>e.target.closest(x);let b;if(b=q('[data-a]'))return U.album(T[+b.dataset.a]);if(b=q('[data-f]')){const x=q('.cf').scrollLeft;f=b.dataset.f;tout=false;dessine();s.querySelector('.cf').scrollLeft=x;return}
     if(b=q('[data-b]')){const g=[...B,{k:-2,l:nn}].find(x=>x.k===+b.dataset.b);return palier(nom(g.k),g.l)}if(q('[data-duel]'))return duel();if(q('[data-tout]')){tout=true;dessine()}}}
 U.classe=L=>{A=L;dessine()};

@@ -93,11 +93,9 @@ UZI.homeFresh=()=>{if(rolling)return;U.homeOld=false;render();time();U.neuf&&U.n
 let fM=0,fP=0;
 function time(){
   const T=$('timeS');if(!Q.some(a=>a.minutes)){T.hidden=true;return}T.hidden=false;
-  $('mins').innerHTML=[20,30,40,50,60,90].map(m=>`<button data-m="${m}" aria-pressed="false">${m}</button>`).join('');
-  $('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;fM===m?fP++:(fM=m,fP=0);fit()};
+  U.ferm.minutes($('mins'),m=>{fM=m;fP=0;T.querySelector('h2 span').textContent=m;fit()});if(fM)fit();
 }
 function fit(){
-  document.querySelectorAll('#mins button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===fM));
   const D=Q.filter(a=>a.minutes>0),tient=D.filter(a=>a.minutes<=fM),juste=tient.filter(a=>a.minutes>=fM*.5),c=(juste.length?juste:tient).sort((a,b)=>Math.round((fM-a.minutes)/4)-Math.round((fM-b.minutes)/4)||U.hash(a.title+today)-U.hash(b.title+today));
   if(!c.length){const s=D.reduce((x,a)=>!x||a.minutes<x.minutes?a:x,null);$('fit').innerHTML=`<p class="none">Rien ne tient en ${fM} minutes. Le plus court dure ${s.minutes} minutes : ${esc(s.title)}.</p>`;return}
   const n=Math.ceil(c.length/3),l=c.slice(fP%n*3,fP%n*3+3);

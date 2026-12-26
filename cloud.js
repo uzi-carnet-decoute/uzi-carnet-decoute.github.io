@@ -128,7 +128,7 @@ const lien={
     ls.set('uziLien',l);try{await lienMaj(true)}catch(e){if(!av.id)ls.set('uziLien',{...l,id:''});else ls.set('uziLien',av);throw e}return l},
   async coupe(){const l=lien.get();if(!l)return;await commit([{delete:PT+l.id}]);ls.set('uziLien',{...l,id:''});del0('uziLienH')}};
 /* tout ce qui appartient à la personne quitte l'appareil */
-function vider(){KEYS.forEach(del0);['uziLienH','uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart','uziVidQ'].forEach(del0);
+function vider(){KEYS.forEach(del0);['uziLienH','uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart','uziVidQ','uziPod'].forEach(del0);
   try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 const sale=()=>!eq(local(),pickB())&&setOf(local())!==setOf(pickB());
 const soon=()=>{if(me&&!me.off){clearTimeout(timer);timer=setTimeout(auto,900)}};

@@ -13,7 +13,9 @@ const C=[
  ['Note ce que<br>ça t\'a fait.','Une note, ton son préféré, quelques mots. Un album écouté ailleurs ? Le bouton rouge « Noter » est toujours là.',6],
  ['Garde<br>ta trace.','Calendrier et archives se remplissent au fur et à mesure, et de nouvelles fonctionnalités se débloquent à 3, 5, 10 et 20 albums notés. Un jour raté par semaine ne casse pas ta série.',7]];
 /* les nouveautés : titre, texte, image, et à combien d'albums ça s'ouvre dans un carnet perso. VN monte à chaque nouvelle fournée : l'ampoule se rallume */
-const VN=2,NV=[
+const VN=3,NV=[
+ ['Tire selon<br>ton temps.','Dans « J\'ai … minutes », tire la fermeture jusqu\'au temps que tu as. Les albums de ta pile qui tiennent dedans s\'affichent en direct.',21],
+ ['Découvre<br>ton podium.','Quand ton top 3 change, il se referme. Va dans Moi, tire la fermeture, et le numéro 1 apparaît en dernier.',22,3],
  ['Fouille dans<br>le bac.','Une vingtaine de disques de ta pile, rangés par envie. Glisse pour feuilleter, puis touche « Je sors celui-là » : c\'est ton album du jour.',9],
  ['Suis<br>le trajet.','Trois albums reliés par un artiste qu\'ils ont en commun. Il change chaque jour. Il te plaît ? Garde-le jusqu\'au bout.',10],
  ['Joue<br>au quiz.','Trois pochettes que tu as déjà écoutées, en gros pixels. Retrouve l\'artiste, le nom, l\'année et un son. Un indice coûte un point.',11,20],
@@ -56,7 +58,7 @@ const rangee=()=>ls.get('uziGuide',0)?ls.get('uziAmpN',0)>=VN:ls.get('uziAmp',0)
 function bulle(){
   if((ls.get('uziGuide',0)&&vus())||rangee()||document.querySelector('.ampb')||document.documentElement.classList.contains('seuil'))return;
   const b=[...document.querySelectorAll('.bulb')].find(x=>x.offsetParent);if(!b)return;const d=document.createElement('div');d.className='ampb';
-  d.innerHTML='<button type="button" class="abt">'+(ls.get('uziGuide',0)?'<b>Du nouveau !</b>Le bac, le trajet, le quiz, le mur… Touche l\'ampoule pour tout voir.':'<b>Nouveau ici ?</b>Touche l\'ampoule pour découvrir tout ce que Bakus sait faire.')+'</button><button type="button" class="abx" aria-label="Fermer la bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  d.innerHTML='<button type="button" class="abt">'+(ls.get('uziGuide',0)?'<b>Du nouveau !</b>Une fermeture éclair à tirer, le bac, le quiz… Touche l\'ampoule pour tout voir.':'<b>Nouveau ici ?</b>Touche l\'ampoule pour découvrir tout ce que Bakus sait faire.')+'</button><button type="button" class="abx" aria-label="Fermer la bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   const p=b.parentNode;p.classList.add('avecb');p.appendChild(d);d.style.setProperty('--px',Math.round(b.getBoundingClientRect().left+b.offsetWidth/2-p.getBoundingClientRect().left-d.offsetLeft)+'px');
   d.querySelector('.abt').onclick=()=>UZI.guide();d.querySelector('.abx').onclick=()=>{if(ls.get('uziGuide',0))ls.set('uziAmpN',VN);else ls.set('uziAmp',1);bulbs()}}
 document.querySelectorAll('.bulb').forEach(b=>b.onclick=()=>UZI.guide());bulbs();
