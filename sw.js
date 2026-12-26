@@ -1,6 +1,6 @@
 /* Bakus · ouverture immédiate : on sert tout de suite la copie gardée sur l'appareil, et on regarde derrière s'il y a du nouveau */
 const V='uzi-v8',IMG='uzi-img-v1',POL='uzi-pol-v1';
-const CORE=['./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./data/clips.json','./data/tranches-2.json','./manifest.webmanifest','./logo-192.png','./logo-180.png'];
+const CORE=['./data/albums.json','./data/queue.json','./data/feats.json','./data/artists.json','./data/clips.json','./data/tranches-2.json','./manifest.webmanifest','./logo-192.png?v=4','./logo-180.png?v=4'];
 /* les fichiers que demande une version de la page (et les trois onglets chargés à la demande, qui portent la version d'app.js) */
 const fichiers=h=>{const l=[...h.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=\d+)"/g)].map(m=>m[1]),v=(/app\.js\?v=(\d+)/.exec(h)||[])[1];if(v)l.push(...['arch.js','mur.js','fil.js'].map(f=>f+'?v='+v));return[...new Set(l)]};
 const dire=m=>self.clients.matchAll({type:'window'}).then(l=>l.forEach(c=>c.postMessage(m)));
@@ -32,7 +32,7 @@ async function cacheFirst(req,name,max){
 async function autre(url){const c=await caches.open(IMG);for(const s of[1000,800,600,400,300,200,150,100]){const v=url.replace(/\/\d+x\d+/,`/${s}x${s}`),h=v!==url&&await c.match(v,{ignoreVary:true});if(h)return h}return null}
 /* ---------- les rappels ---------- */
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}
-  e.waitUntil(self.registration.showNotification(String(d.t||'Bakus'),{body:String(d.b||''),icon:'./logo-192.png',tag:String(d.k||'bakus'),data:{va:String(d.k||'soir')}}))});
+  e.waitUntil(self.registration.showNotification(String(d.t||'Bakus'),{body:String(d.b||''),icon:'./logo-192.png?v=4',tag:String(d.k||'bakus'),data:{va:String(d.k||'soir')}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const va=/^[a-z]{2,8}$/.test((e.notification.data||{}).va)?e.notification.data.va:'soir';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>new URL(x.url).origin===location.origin);if(c)return c.focus().then(w=>(w||c).postMessage({va}));return self.clients.openWindow('./?va='+va)}))});
 self.addEventListener('fetch',e=>{
