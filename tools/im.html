@@ -1,6 +1,8 @@
 <!DOCTYPE html><meta charset="utf-8"><title>im</title><pre id="o">en cours</pre><script>
-(async()=>{const J=async f=>(await fetch('../data/'+f+'.json?'+Date.now())).json(),L=[...await J('albums'),...await J('queue')].filter(a=>/^http/.test(a.cover)),o=document.getElementById('o'),R=[];
-const t=(u,n=0)=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';const d=performance.now();i.onload=()=>r([i.naturalWidth,i.naturalHeight,Math.round(performance.now()-d),n]);i.onerror=()=>n<2?setTimeout(()=>t(u,n+1).then(r),1500):r(0);i.src=u+(n?'?r'+n:'')});
-const th=(u,s)=>u.replace(/(dzcdn\.net\/.*)\/\d+x\d+-/,`$1/${s}x${s}-`).replace(/\/\d+x\d+(bb)?(-\d+)?\.(jpg|png|webp)$/,`/${s}x${s}bb.jpg`);
-let k=0,rep=0,ms=0,petit=[],bad=[],rect=[];const w=async()=>{while(k<L.length){const a=L[k++],x=await t(th(a.cover,300)),y=await t(th(a.cover,1000));if(!x||!y)bad.push([a.title,!!x,!!y]);else{ms+=x[2];rep+=x[3]+y[3];if(y[0]<900)petit.push([a.title,a.artist,y[0]]);if(Math.abs(y[0]-y[1])>6)rect.push([a.title,y[0],y[1]])}o.textContent=k+'/'+L.length}};
-await Promise.all(Array.from({length:8},w));o.textContent='FINI '+JSON.stringify({n:L.length,ms300:Math.round(ms/L.length),rep,bad,petit,rect})})()</script>
+(async()=>{const J=async f=>(await fetch('../data/'+f+'.json?'+Date.now())).json(),L=[...await J('albums'),...await J('queue')].filter(a=>/^covers/.test(a.cover)),o=document.getElementById('o'),R=[];
+const jp=u=>new Promise((ok,ko)=>{const n='c'+Math.random().toString(36).slice(2),s=document.createElement('script');window[n]=ok;s.onerror=ko;s.src=u+'&callback='+n;document.head.append(s);setTimeout(ko,9000)});
+const im=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+const px=i=>{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);return x.getImageData(0,0,24,24).data};
+const ids=L.map(a=>(/\/(\d+)(\?|$)/.exec(a.apple||'')||[])[1]),M={};for(let k=0;k<ids.length;k+=25){const d=await jp('https://itunes.apple.com/lookup?country=fr&id='+ids.slice(k,k+25).filter(Boolean).join(','));d.results.forEach(x=>M[x.collectionId]=x)}
+for(const[k,a]of L.entries()){const x=M[ids[k]];if(!x){R.push([a.cover,0]);continue}const u=x.artworkUrl100.replace(/\/\d+x\d+bb\./,'/1000x1000bb.'),i=await im(u),l=await im('../'+a.cover);if(!i||!l){R.push([a.cover,1]);continue}const p=px(i),q=px(l);let d=0;for(let n=0;n<p.length;n++)d+=Math.abs(p[n]-q[n]);R.push([a.cover,+(d/p.length).toFixed(1),i.naturalWidth,u.replace('/1000x1000bb.jpg','').replace(/^https:\/\/is\d-ssl.mzstatic.com\/image\/thumb\//,'')])}
+o.textContent='FINI '+JSON.stringify(R)})().catch(e=>o.textContent='FINI erreur '+e)</script>
