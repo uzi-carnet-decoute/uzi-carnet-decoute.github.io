@@ -12,7 +12,7 @@ U.resume=L=>{
   const R=L.filter(a=>a.rating!=null),rec=(p,q)=>String(q.date).localeCompare(String(p.date)),c=new Map();
   L.forEach(a=>U.names(a.artist).forEach(n=>{const k=U.nq(n),e=c.get(k)||[n,0,0];e[1]++;e[2]+=+a.rating||0;c.set(k,e)}));
   return{n:L.length,min:L.reduce((s,a)=>s+minutes(a),0),moy:R.length?R.reduce((s,a)=>s+ +a.rating,0)/R.length:null,note:R.length>0,
-    top:(R.length?U.rang(R):[...L].sort(rec)).slice(0,5),art:[...c.values()].sort((p,q)=>q[1]-p[1]||q[2]-p[2]).map(e=>e[0]).slice(0,6)}};
+    top:(R.length?U.rang(R):[...L].sort(rec)).slice(0,5),art:[...c.values()].sort((p,q)=>q[1]-p[1]||q[2]-p[2]).map(e=>e[0]).slice(0,12)}};
 /* ---------- partager un album : cinq images au choix. Le post entier a les coins arrondis (transparents), la pochette reste carrée ---------- */
 /* le contour : la courbe part plus tôt et s'adoucit, comme les icônes d'iPhone */
 const contour=(x,w=W,h=H,r=138)=>{const k=r*.36;x.beginPath();x.moveTo(r,0);x.lineTo(w-r,0);x.bezierCurveTo(w-k,0,w,k,w,r);x.lineTo(w,h-r);x.bezierCurveTo(w,h-k,w-k,h,w-r,h);x.lineTo(r,h);x.bezierCurveTo(k,h,0,h-k,0,h-r);x.lineTo(0,r);x.bezierCurveTo(0,k,k,0,r,0);x.closePath()};
