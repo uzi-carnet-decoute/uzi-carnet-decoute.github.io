@@ -19,7 +19,7 @@ function trav(){
       o.push(`<li><b>Un par jour</b> et tu arrives au bout en ${f(1)}.</li>`);if(days>=7&&Math.abs(r-1)>.15)o.push(`<li><b>À ton rythme</b>, ce sera en ${f(r)}.</li>`)}
     /* tous ceux qu'on a entendus : les artistes des albums, et leurs invités son par son */
     const vus=new Set();L.forEach(a=>{const f=[F[a.title],a.feats,U.featsOf(a)].flatMap(l=>(l||[]).flatMap(([,g])=>g||[]));[...U.names(a.artist),...f].forEach(x=>{const k=U.nq(x);if(k)vus.add(k)})});const ar=vus.size;
-    o.push(`<li><b>${ar}</b> artiste${ar>1?'s':''} rencontré${ar>1?'s':''} en ${n} album${n>1?'s':''}, feats compris.</li>`)}
+    o.push(`<li><b>${ar}</b> artiste${ar>1?'s':''} rencontré${ar>1?'s':''} en ${n} album${n>1?'s':''}, feats compris.</li>`)}
   $('trL').innerHTML=o.join('');
 }
 
