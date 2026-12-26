@@ -17,20 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      FIREBASE_CLE: ${{ secrets.FIREBASE_CLE }}
+      CLE: ${{ secrets.FIREBASE_CLE != '' }}
     steps:
       - uses: actions/checkout@v4
-        if: env.FIREBASE_CLE != ''
+        if: env.CLE == 'true'
       - run: npm install --no-save --no-audit --no-fund --ignore-scripts web-push@3.6.7
-        if: env.FIREBASE_CLE != ''
-        env:
-          FIREBASE_CLE: ''
+        if: env.CLE == 'true'
       - run: node .github/scripts/rappels.mjs
-        if: env.FIREBASE_CLE != ''
-      - name: Publier la clé publique si elle a changé
-        if: env.FIREBASE_CLE != ''
+        if: env.CLE == 'true'
         env:
-          FIREBASE_CLE: ''
+          FIREBASE_CLE: ${{ secrets.FIREBASE_CLE }}
+      - name: Publier la clé publique si elle a changé
+        if: env.CLE == 'true'
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add data/push.json 2>/dev/null || exit 0
