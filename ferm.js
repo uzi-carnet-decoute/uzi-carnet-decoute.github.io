@@ -2,16 +2,16 @@
    Elle sert à deux choses : régler « J'ai … minutes » (home.js) et découvrir un nouveau podium (classement.js). */
 (()=>{
 const U=UZI,{ls,esc}=U,PXU=72,calme=matchMedia('(prefers-reduced-motion: reduce)');
-let IM=null;const images=()=>IM||(IM=Promise.all(['pan','dentG','dentD','cur'].map(n=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>ok([n,i]));i.onerror=ko;i.src='fermeture/'+n+'.webp'}))).then(Object.fromEntries).catch(e=>{IM=null;throw e}));
+let IM=null;const images=()=>IM||(IM=Promise.all(['tissu','dentG','dentD','cur'].map(n=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>ok([n,i]));i.onerror=ko;i.src='fermeture/'+n+'.webp'}))).then(Object.fromEntries).catch(e=>{IM=null;throw e}));
 /* couchée : s va de gauche à droite, le côté ouvert est à gauche du curseur. A : écart le plus grand, L : distance pour l'atteindre */
 class Zip{
   constructor(cv,o){this.cv=cv;this.o=o;this.g=cv.getContext('2d');this.s=0;this.I=null}
   taille(){const c=this.cv,d=Math.min(2.5,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return false;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}this.d=d;this.W=h;this.H=w;return true}
   ec(d){if(d<=0)return 0;const{A,L}=this.o;return A*(1-Math.cos(Math.min(1.25,d/L)*Math.PI/1.95))}
-  dessine(){if(!this.I||!this.taille())return;const{g,d,W,H,I,s}=this,u=this.o.u,c=W/2,y1=s-u*(this.o.nez||.55),e=y=>this.ec(y1-y),pw=I.pan.width/2,lh=u*pw/PXU,ih=I.pan.height*lh/pw,pas=2;
+  dessine(){if(!this.I||!this.taille())return;const{g,d,W,H,I,s}=this,u=this.o.u,c=W/2,y1=s-u*(this.o.nez||.55),e=y=>this.ec(y1-y),pw=I.tissu.width/2,lh=u*pw/PXU,ih=I.tissu.height*lh/pw,pas=2;
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,H,W);g.translate(0,W);g.rotate(-Math.PI/2);
     for(const sg of[-1,1]){g.save();g.beginPath();g.moveTo(c+sg*(W+99),-60);for(let y=-60;y<=Math.min(H+20,y1);y+=6)g.lineTo(c+sg*(e(y)+u*.1),y);g.lineTo(c+sg*(W+99),Math.max(0,y1));g.closePath();g.shadowColor='#000d';g.shadowBlur=22*d;g.fillStyle='#5b0a2a';g.fill();g.restore()}
-    for(let y=0;y<H;y+=pas){const o=e(y+pas/2);if(o>c+4)continue;const sy=(y%ih)/ih*I.pan.height,sh=Math.min((pas+.6)/ih*I.pan.height,I.pan.height-sy);g.drawImage(I.pan,0,sy,pw,sh,c-o-lh,y,lh,pas+.6);g.drawImage(I.pan,pw,sy,pw,sh,c+o,y,lh,pas+.6)}
+    for(let y=0;y<H;y+=pas){const o=e(y+pas/2);if(o>c+4)continue;const sy=(y%ih)/ih*I.tissu.height,sh=Math.min((pas+.6)/ih*I.tissu.height,I.tissu.height-sy);g.drawImage(I.tissu,0,sy,pw,sh,c-o-lh,y,lh,pas+.6);g.drawImage(I.tissu,pw,sy,pw,sh,c+o,y,lh,pas+.6)}
     const p=u*.28,t=u*1.02;for(const sg of[-1,1]){const im=sg<0?I.dentG:I.dentD;for(let y=sg<0?0:p/2;y<H+p;y+=p){const o=e(y);if(o>c+u)continue;g.save();g.translate(c+sg*o,y);g.rotate(Math.atan((e(y+1)-e(y-1))/2)*sg);g.drawImage(im,-t/2,-t/2,t,t);g.restore()}}
     const z=u*7.4;if(s<H+z/2){g.save();g.translate(c,s);g.shadowColor='#0009';g.shadowBlur=9*d;g.shadowOffsetX=2*d;g.shadowOffsetY=4*d;g.drawImage(I.cur,-z/2,-z/2,z,z);g.restore()}}
 }

@@ -416,7 +416,7 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 .rph{grid-column:1/-1;display:flex;gap:7px;margin-top:8px}.rph>*{position:relative;min-height:40px;display:flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:99px;background:#ffffff17;color:inherit;font:800 14px/1 var(--sans);cursor:pointer}.rph em{font-style:normal;font-weight:900}.rph [aria-pressed=true],.rph .p{background:var(--cream);color:#141313}.rph input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}.rph input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}.rpo.z .rph{opacity:.4;pointer-events:none}
 
 /* la fermeture éclair : les minutes */
-.fmz{position:relative;margin:18px -18px 8px}.fmi{position:relative;height:208px;overflow:hidden;background:#9e1649;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-3px}.fmi.pret{background:linear-gradient(#ac164f,#a11549)}
+.fmz{position:relative;margin:18px -18px 8px}.fmi{position:relative;height:208px;overflow:hidden;background:#9e1649;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:-3px}
 .fmi canvas,.fpo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.fmd{position:absolute;left:0;top:2px;bottom:2px;overflow:hidden;opacity:0;background:radial-gradient(circle at 80px 50%,#3b0a1c,#1b040b 300px)}.pret .fmd{opacity:1}
 .fmt{position:absolute;right:18px;top:17px;font:400 23px/1 "Shadows Into Light Two",cursive;color:#f6f3ea;transition:opacity .25s;pointer-events:none}.vu .fmt{opacity:0}
 .k7{position:absolute;left:-10px;top:3px;width:300px;height:198px}.k7 *{position:absolute}.k7 .kc{inset:0;width:300px;height:198px;filter:drop-shadow(0 8px 12px #000a)}
@@ -432,7 +432,5 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 #clst .bl img{transition:opacity .45s}#clst .bl .cache9{background:#ffffff14}#clst .bl .cache9 img{opacity:0}
 /* « J'ai … minutes » : toute la partie est dans le pourpre du tissu, sans coupure en haut ni en bas */
 #timeS{background:#9e1649;color:#f6f3ea}#timeS h2{position:relative;z-index:1}#timeS h2 span,:root:not([data-theme=light]) #timeS h2 span{color:#141313}
-#timeS .fmz::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:88px;background:linear-gradient(#ac164f00,#ac164f);pointer-events:none}
 #timeS .fmr button{opacity:.75}#timeS .fmr .on{opacity:1}#timeS .ln{border-color:#ffffff30}#timeS .ln small{opacity:.85}#timeS .none{color:inherit}#timeS #fmore{color:inherit}
-@media(min-width:700px){#timeS .fmz::before{display:none}}
 @media(max-width:699px){.hero0{min-height:max(calc(100svh - var(--tabh)),var(--hh,0px))}}
