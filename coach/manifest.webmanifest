@@ -1,5 +1,0 @@
-{
- "name": "Coach", "short_name": "Coach", "lang": "fr", "id": "./app.html", "start_url": "./app.html", "scope": "./",
- "display": "standalone", "orientation": "portrait", "background_color": "#310617", "theme_color": "#310617",
- "icons": [{"src": "icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
-}
