@@ -41,7 +41,7 @@ async function cherche(){
 function montre(){
   const c=U.live.get(NK,null),vu=a=>L.some(x=>U.same(x,a)||U.twin(x,a)),pile=a=>Q.find(x=>U.same(x,a)||U.twin(x,a));
   const A=((c&&c.A)||[]).filter(a=>frais(a.d)&&!vu(a)).sort((p,q)=>q.d<p.d?-1:q.d>p.d?1:0);
-  const V=U.clipsNeufs(((c&&c.V)||[]).filter(v=>frais(v.r.d))).sort((p,q)=>q.c.d<p.c.d?-1:q.c.d>p.c.d?1:0);
+  const V0=U.clipsNeufs(((c&&c.V)||[]).filter(v=>frais(v.r.d))),V=[...V0,...U.tubesNeufs(artistes().map(x=>x.n),frais).filter(x=>!V0.some(v=>v.k===x.k||nq(v.n)===nq(x.n)&&nq(v.c.t)===nq(x.c.t)))].sort((p,q)=>q.c.d<p.c.d?-1:q.c.d>p.c.d?1:0);
   if((!A.length&&!V.length)||(!L.length&&!Q.length)){S.hidden=true;S.innerHTML='';return}
   const une=A[0]||null,uv=une?null:V[0],ra=A.slice(une?1:0).map(a=>({a})),rv=V.slice(uv?1:0).map(v=>({v})),
     /* les 5 premières lignes mélangent : des albums, mais toujours 2 clips ou interviews s'il y en a */

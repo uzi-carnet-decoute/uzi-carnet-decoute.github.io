@@ -7,7 +7,9 @@
 const U=UZI,{esc,nq,ls}=U,E=encodeURIComponent;let T={};const VUS=new Map();
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
 const X='<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-U.clipsPrets=fetch('data/clips.json').then(r=>r.ok?r.json():{}).then(d=>{T=d||{}}).catch(()=>{});
+/* data/clips-auto.json : les nouveaux clips YouTube trouvés chaque lundi par .github/scripts/clips.py sur ces mêmes chaînes. La liste vérifiée à la main passe devant */
+const J=f=>fetch(f).then(r=>r.ok?r.json():{}).catch(()=>({}));
+U.clipsPrets=Promise.all([J('data/clips.json'),J('data/clips-auto.json')]).then(([d,a])=>{T=d||{};Object.entries(a||{}).forEach(([k,l])=>{const v=T[k]||(T[k]=[]);l.forEach(c=>{if(!v.some(x=>x.y===c.y||!x.iv&&nu(x.t)===nu(c.t)))v.push(c)})})}).catch(()=>{});
 /* data/medias.json : toutes les vidéos de Konbini et Booska-P, refaite chaque lundi par .github/scripts/videos.py. Chargée à la première page qui en a besoin.
    On ne garde que celles dont l'artiste est le sujet. Dans le doute, rien : mieux vaut en rater une que montrer quelqu'un d'autre */
 let ME=null,me;const medias=()=>me||(me=fetch('data/medias.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{ME=d.map(x=>[...x,pli(x[1])])}).catch(()=>{me=null}));
@@ -60,6 +62,8 @@ const chezApple=c=>c.iv||ls.get('uziApp',U.mode==='origine'?'apple':'')==='apple
 const dehors=(c,n)=>c.k?c.k:c.y?'https://www.youtube.com/watch?v='+E(c.y):chezApple(c)?c.u:'https://www.youtube.com/results?search_query='+E(`${c.c||n} ${c.t} clip officiel`);
 const sous=c=>[c.s||'',c.c?'Chez '+c.c:'',c.g?'Avec '+c.g:'',c.f?'Film':'',c.a||''].filter(Boolean).join(', ').replace(/, Avec /g,', avec ')+(ici(c)?'':'<br>Sur '+ou(c));
 /* pour « Vient de sortir » : une vidéo Apple toute neuve, avec la version YouTube si on l'a */
+/* les mêmes, quand le clip n'est que sur YouTube */
+U.tubesNeufs=(N,frais)=>N.filter(n=>!U.libre||U.libre(n)).flatMap(n=>(T[nq(n)]||[]).filter(c=>c.y&&c.d&&!c.iv&&frais(c.d)).map(c=>{VUS.set(cle(c),{c,n});return{c,n,k:cle(c),im:vue(c)}}));
 U.clipsNeufs=l=>l.map(({n,r})=>{const c=liste(n,[r]).find(x=>x.m===r.m);return c&&{c,n,k:cle(c),im:vue(c)}}).filter(Boolean);
 /* ---------- regardé ou pas : e = 2 vu, 1 commencé ; note = ton avis. Gardé dans ton carnet (uziVids), et sauvegardé avec ton compte ---------- */
 const OK2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12.8l4.3 4.3L14.6 8M10.4 15.6l1.6 1.5L21.5 7.5"/></svg>';

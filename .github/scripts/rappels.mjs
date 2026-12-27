@@ -3,7 +3,8 @@
    La clé d'envoi (VAPID) est calculée à partir de ce secret ; sa moitié publique va dans data/push.json, lue par le site. */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-const RET=90,FIL=11,PREF='rappe',HOTES=/^(?:web\.push\.apple\.com|[\w-]+\.push\.apple\.com|fcm\.googleapis\.com|[\w.-]+\.push\.services\.mozilla\.com|[\w.-]+\.notify\.windows\.com)$/;
+/* RET : au-delà, trop tard pour prévenir. Le robot est réveillé de l'extérieur toutes les dix minutes ; si ce réveil manque, GitHub ne passe que toutes les quelques heures : là, on reste plus longtemps (FILS) pour attraper les rappels de l'heure qui vient */
+const RET=150,FIL=11,FILS=50,PREF='rappe',HOTES=/^(?:web\.push\.apple\.com|[\w-]+\.push\.apple\.com|fcm\.googleapis\.com|[\w.-]+\.push\.services\.mozilla\.com|[\w.-]+\.notify\.windows\.com)$/;
 const b64=b=>Buffer.from(b).toString('base64url'),dodo=ms=>new Promise(k=>setTimeout(k,ms)),txt=(x,n=90)=>String(x??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
 
 /* ---------- ce qui est dû, et la phrase ---------- */
@@ -67,14 +68,14 @@ async function main(){
   const wp=(await import('web-push')).default;wp.setVapidDetails('https://uzi-carnet-decoute.github.io/',pub,b64(priv));
   const F=await fiches();console.log(F.length+' appareil(s) inscrit(s).');if(!F.length)return;
   let S=[];try{S=await sortiesDuJour(F)}catch(e){console.log('Sorties indisponibles.')}
-  const V=await lire('prive/envois')||{};let n=0,rate=0;const vivants=new Set(F.map(x=>x[0]));for(const k in V)if(!vivants.has(k))delete V[k];
+  const V=await lire('prive/envois')||{},der=await lire('prive/robot')||{},fil=Date.now()-(der.t||0)>30*6e4?FILS:FIL;await ecrire('prive/robot',{t:Date.now()});let n=0,rate=0;const vivants=new Set(F.map(x=>x[0]));for(const k in V)if(!vivants.has(k))delete V[k];
   const envoi=async(id,o,k,a)=>{const m=phrase(k,o,a.d,Date.now(),S);(V[id]=V[id]||{})[k]=a.d+' '+a.h;if(!m)return;
     try{await wp.sendNotification({endpoint:o.sub.e,keys:{p256dh:o.sub.p,auth:o.sub.a}},JSON.stringify({k,t:m[0],b:m[1]}),{TTL:k==='serie'?5400:14400,urgency:'high',timeout:15000});n++}
     catch(e){if(e.statusCode===404||e.statusCode===410){await fs0(base()+'/partages/'+id,{method:'DELETE'}).catch(()=>{});delete V[id]}else{rate++;if(V[id])delete V[id][k];/* la prochaine visite réessaie */console.log('Envoi refusé : '+(e.statusCode||'réseau'))}}};
   /* ce qui est dû, puis ce qui le sera d'ici la prochaine visite : on attend la bonne minute */
-  const suite=[];for(const[id,o]of F)for(const k of Object.keys(o.h||{})){const a=attente(k,o,Date.now(),(V[id]||{})[k]);if(!a)continue;if(a.e<=0)await envoi(id,o,k,a);else if(a.e<=FIL)suite.push([(Math.floor(Date.now()/6e4)+a.e)*6e4,id,k])}
+  const suite=[];for(const[id,o]of F)for(const k of Object.keys(o.h||{})){const a=attente(k,o,Date.now(),(V[id]||{})[k]);if(!a)continue;if(a.e<=0)await envoi(id,o,k,a);else if(a.e<=fil)suite.push([(Math.floor(Date.now()/6e4)+a.e)*6e4,id,k])}
   await ecrire('prive/envois',V);suite.sort((x,y)=>x[0]-y[0]);
   for(const[t,id,k]of suite){const w=t-Date.now()+1500;if(w>0)await dodo(w);/* la fiche a pu changer entre-temps : album écouté, heure déplacée */
     const o=await lire('partages/'+id).catch(()=>null);if(!bonne(o))continue;const a=attente(k,o,Date.now(),(V[id]||{})[k]);if(a&&a.e<=0){await envoi(id,o,k,a);await ecrire('prive/envois',V)}}
-  console.log(`${n} envoi(s), ${rate} refus.`)}
+  await ecrire('prive/robot',{t:Date.now()});console.log(`${n} envoi(s), ${rate} refus.`)}
 if(process.argv[1]&&process.argv[1].endsWith('rappels.mjs'))main().catch(e=>{console.log('::warning::Arrêt : '+String(e.message||e).slice(0,120))});
