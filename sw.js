@@ -38,7 +38,7 @@ self.addEventListener('notificationclick',e=>{e.notification.close();const va=/^
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const u=new URL(req.url),same=u.origin===location.origin;
-  if(same&&/\/tools\//.test(u.pathname))return;
+  if(same&&/\/(tools|coach)\//.test(u.pathname))return;
   if(req.mode==='navigate'&&same){
     if(!/\/(index\.html)?$/.test(u.pathname))return;
     const n=caches.open(V).then(c=>c.match('./index.html'));
