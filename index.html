@@ -218,6 +218,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vj{position:absolute;left:4px;bottom:4px;width:18px;height:18px;border-radius:99px;background:#f5f1e8;display:grid;place-items:center;box-shadow:0 1px 4px #0006}.vj svg{width:12px;height:12px;fill:#141313;margin-left:1px}
 .vjl .vj{position:static;display:inline-grid;vertical-align:-4px;margin-right:4px}.vjl[hidden]{display:none}
 .day .ct{position:absolute;right:4px;bottom:4px;background:#ffd84d;color:#111;font-size:12px;padding:0 5px;border-radius:3px}
+/* sur une cover, le clip va en haut à droite : le coin du bas est pris par ×2, ×3 */
+.day.has .vj{left:auto;bottom:auto;right:3px;top:5px;width:16px;height:16px}.day.has .vj svg{width:11px;height:11px}
+@media (max-width:385px){.day.has .vj{right:2px;top:6px;width:14px;height:14px}.day.has .vj svg{width:10px;height:10px}#cal .day.has span{top:2px}#cal .day.has .vj{top:4px}#cal .day.has .ct{bottom:2px;right:2px}}
+.day.vid .vj{left:auto;right:4px}
 .legend{margin:16px 0 0;font-size:14px;opacity:.75}
 </style>
 <section class="band"><div class="wrap">
