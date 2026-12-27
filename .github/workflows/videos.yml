@@ -1,11 +1,11 @@
-name: Vidéos Konbini et Booska-P
+name: Vidéos et clips de la semaine
 on:
   schedule:
     - cron: '23 4 * * 1'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/scripts/videos.py', '.github/workflows/videos.yml']
+    paths: ['.github/scripts/videos.py', '.github/scripts/clips.py', '.github/workflows/videos.yml']
 permissions:
   contents: write
   pages: write
@@ -18,7 +18,13 @@ jobs:
       - run: python3 .github/scripts/videos.py
         env:
           YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
-      - name: Mettre à jour la liste si elle a changé
+      - name: Les clips qui ne sont que sur YouTube
+        if: always()
+        run: python3 .github/scripts/clips.py
+        env:
+          YOUTUBE_KEY: ${{ secrets.YOUTUBE_KEY }}
+      - name: Mettre à jour les listes si elles ont changé
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -26,6 +32,6 @@ jobs:
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -qm 'Vidéos Konbini et Booska-P : liste de la semaine'
+          git commit -qm 'Vidéos et clips de la semaine'
           git pull -q --rebase && git push -q
           gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || true
