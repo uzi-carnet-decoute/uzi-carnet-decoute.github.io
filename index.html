@@ -179,7 +179,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bars i{background:#151515;height:100%}
 .score{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
 .score b{font:900 96px/.85 Archivo,sans-serif;letter-spacing:-.06em}
-.score span{font-size:28px}
+.score span{font-size:28px;white-space:nowrap}
+/* la note et son « /10 » restent sur la même ligne ; petit écran : l'intitulé passe au-dessus */
+.card .rnote{grid-template-columns:minmax(min-content,7.2em) max-content}.rnote>span{white-space:nowrap}@container (max-width:323px){.card .rnote{grid-template-columns:1fr;gap:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips span{border:1.5px solid #151515;border-radius:99px;padding:2px 10px;font-size:13px}
 .empty{text-align:center;padding:80px 0;opacity:.7}
@@ -378,7 +380,7 @@ m();addEventListener('resize',m);addEventListener('pageshow',m);addEventListener
 <div class="toast" id="toast" role="status"></div>
 <span id="upd" hidden></span>
 
-<script defer src="carnet.js?v=1798317045"></script>
+<script defer src="carnet.js?v=1798489853"></script>
 <script defer src="app.js?v=1798460916"></script>
 <script defer src="bulle.js?v=1798302125"></script>
 <script defer src="clips.js?v=1798396373"></script>

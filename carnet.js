@@ -58,7 +58,7 @@ function badge(a,n){
     <div class="top"><h2 class="big">Face B.</h2><span class="no">${no}</span></div>
     <div class="rule"></div>
     <p class="sub">Écouté un ${wd}<br>${esc(fdate(a.date))}</p>
-    <div class="row" style="grid-template-columns:7.2em minmax(0,1fr)"><span>Ma note</span><div class="score">${a.rating!=null?`<b>${esc(String(a.rating).replace('.',','))}</b><span class="hand">/ 10</span>`:'<span class="hand">à noter…</span>'}</div></div>
+    <div class="row rnote"><span>Ma note</span><div class="score">${a.rating!=null?`<b>${esc(String(a.rating).replace('.',','))}</b><span class="hand">/ 10</span>`:'<span class="hand">à noter…</span>'}</div></div>
     ${a.note?row('Mon avis',`<div class="about">${esc(a.note)}</div>`):''}
     ${(a.re||[]).map(r=>row('Réécouté',`<div class="about">${esc(fdate(r.date))}${r.rating!=null?` · ${esc(String(r.rating).replace('.',','))}/10`:''}${r.note?`<br>${esc(r.note)}`:''}</div>`)).join('')}
     <div class="rows" style="margin-top:0">
