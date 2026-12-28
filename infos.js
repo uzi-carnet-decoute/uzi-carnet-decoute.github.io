@@ -82,7 +82,7 @@ U.signale=(quoi,de,ref)=>{
 };
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sig]');if(b){e.preventDefault();e.stopPropagation();U.signale(b.dataset.sig,b.dataset.de,b.dataset.ref)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-infos]');if(b){e.preventDefault();U.infos()}});
-/* lien direct : uzi-carnet-decoute.github.io/#infos */
+/* lien direct : bakus.app/#infos */
 const lien=()=>{if(location.hash==='#infos'){history.replaceState(null,'',location.pathname+location.search);U.infos()}};
 addEventListener('hashchange',lien);lien();
 })();

@@ -214,7 +214,7 @@ U.cloud={lien,rappel,get fresh(){return state==='ok'},mount,login,sync,drop(){me
 if(me&&!me.off)U.data.then(auto);
 /* le déménagement vers bakus.app, sur l'ancienne adresse seulement. DEM : 1, c'est pour bientôt ; 2, c'est fait ; 0, rien.
    Sans compte, on en crée un d'abord (le carnet ne suit pas tout seul) ; avec un compte, on passe à la nouvelle adresse */
-const DEM=/github\.io$/.test(location.hostname)?(window.UZI_DEM??1):0,ND='https://bakus.app/';
+const DEM=/github\.io$/.test(location.hostname)?(window.UZI_DEM??2):0,ND='https://bakus.app/';
 if(DEM===2&&!me&&U.mode==='visite'&&!ls.get('uziAlbums',null)){location.replace(ND);return}
 let D0=null;
 U.demenage=()=>{const n=((D0||{}).L||[]).length,off=me&&me.off,ok=me&&!off,suit=n>1?`tes ${n} albums te suivront`:'ton carnet te suivra',qd=U.dkey()==='2026-12-28'?'Cet après-midi ou demain':'Très bientôt';

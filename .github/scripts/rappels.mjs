@@ -65,7 +65,7 @@ async function main(){
   await acces();
   let av='';try{av=JSON.parse(fs.readFileSync('data/push.json','utf8')).k}catch(e){}
   if(av!==pub){fs.writeFileSync('data/push.json',JSON.stringify({k:pub})+'\n');console.log('Clé publique écrite.')}
-  const wp=(await import('web-push')).default;wp.setVapidDetails('https://uzi-carnet-decoute.github.io/',pub,b64(priv));
+  const wp=(await import('web-push')).default;wp.setVapidDetails('https://bakus.app/',pub,b64(priv));
   const F=await fiches();console.log(F.length+' appareil(s) inscrit(s).');if(!F.length)return;
   let S=[];try{S=await sortiesDuJour(F)}catch(e){console.log('Sorties indisponibles.')}
   const V=await lire('prive/envois')||{},der=await lire('prive/robot')||{},fil=Date.now()-(der.t||0)>30*6e4?FILS:FIL;await ecrire('prive/robot',{t:Date.now()});let n=0,rate=0;const vivants=new Set(F.map(x=>x[0]));for(const k in V)if(!vivants.has(k))delete V[k];
