@@ -1,9 +1,9 @@
 /* UZI · confidentialité, mentions légales, compteur de visites et « Signaler » */
 (()=>{
 const U=UZI,{ls}=U;
-const MAIL='carnetdecoute.app@gmail.com'; // adresse de contact. Vide : la page publique ci-dessous prend le relais
+const MAIL='contact@bakus.app'; // adresse de contact. Vide : la page publique ci-dessous prend le relais
 const COMPTE='uzi-carnet';         // code GoatCounter (le « xxx » de xxx.goatcounter.com). Vide : rien n'est compté
-const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/issues',MAJ='26 décembre 2026';
+const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/issues',MAJ='28 décembre 2026';
 
 /* ---------- compteur : anonyme, sans cookie, et chacun peut le couper ---------- */
 const refus=()=>ls.get('uziNonCompte',0)===1||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
