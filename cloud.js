@@ -32,6 +32,11 @@ async function call(url,o={}){
   if(!r.ok){const e=j.error||{};throw Object.assign(new Error(e.message||'HTTP'),{code:String(e.message||'').split(/[ :]/)[0],http:r.status,st:e.status||''})}
   return j;
 }
+/* mot de passe oublié : le mail part de contact@bakus.app par un petit script. En panne, ou trop lent ? Celui de Firebase prend le relais */
+const OUBLI='https://script.google.com/macros/s/AKfycbwz_UJoeAUry_55xxghqJgu1r7xIlA3N-Eih5GTUZ39jlycByftbSQyc0gyiH4FcmB1/exec';
+const oubli=async email=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(OUBLI,{method:'POST',body:JSON.stringify({email}),signal:c.signal,credentials:'omit'});if((await r.json()).ok===true)return}catch(e){}finally{clearTimeout(t)}
+  return auth('sendOobCode',{requestType:'PASSWORD_RESET',email})};
 const auth=(m,b)=>call(ID+m+'?key='+C.key,{method:'POST',headers:{'Content-Type':'application/json',...(m==='sendOobCode'?{'X-Firebase-Locale':'fr'}:{})},body:JSON.stringify(b)});
 async function token(){
   if(me.id&&me.exp>Date.now()+60000)return me.id;
@@ -169,7 +174,7 @@ function login(first,gate){
   const q=s=>v.querySelector(s),R=q('#cR'),go=q('[type=submit]');
   q('#cS').onclick=()=>{v.close();if(gate&&first==='in')return U.start();login(first==='in'?'new':'in',gate)};
   const V=q('#cV');if(V)V.onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close();setTimeout(()=>U.bulleAmp&&U.bulleAmp(),700)};
-  const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:e});R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
+  const F=q('#cF');if(F)F.onclick=async()=>{const e=q('#cE').value.trim();if(!e){R.textContent=SAY.MISSING_EMAIL;return}F.disabled=true;R.textContent='Un instant.';try{await oubli(e);R.textContent='Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.'}catch(x){R.textContent=x.code==='EMAIL_NOT_FOUND'?'Si ce compte existe, un mail vient de partir. Regarde aussi les indésirables.':say(x)}F.disabled=false};
   q('form').onsubmit=async e=>{e.preventDefault();const m=q('#cE').value.trim(),p=q('#cP').value,k=go.dataset.k;R.textContent='';
     if(!m||!p){R.textContent=m?SAY.MISSING_PASSWORD:SAY.MISSING_EMAIL;return}if(k==='new'&&p.length<8){R.textContent=SAY.WEAK_PASSWORD;return}if(k==='new'&&!q('#cA').checked){R.textContent='Coche la case sur ton âge pour continuer.';return}
     if(me&&m.toLowerCase()!==String(me.email).toLowerCase()&&sale()&&!go.dataset.sur){go.dataset.sur=1;R.textContent=`Le carnet de ${me.email} a des changements pas encore sauvegardés sur cet appareil. Reconnecte-toi d'abord avec cette adresse, ou touche encore pour les effacer d'ici.`;return}
