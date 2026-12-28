@@ -9,7 +9,7 @@ const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/i
 const refus=()=>ls.get('uziNonCompte',0)===1||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
 /* n : une page, ou le nom d'un évènement si e vaut 1. Jamais de titre d'album, de nom ni d'adresse mail */
 function hit(n,e){
-  if(!COMPTE||!/github\.io$/.test(location.hostname)||refus())return;
+  if(!COMPTE||!/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)||refus())return;
   const p=new URLSearchParams({p:n,rnd:Math.random().toString(36).slice(2,9)});if(e)p.set('e','true');
   else{
     try{const r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)p.set('r',r.origin)}catch(x){}

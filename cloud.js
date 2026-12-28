@@ -16,7 +16,7 @@ UZI.start=()=>{
   q('#w1').onclick=()=>U.pick20(go);q('#w0').onclick=()=>go([]);q('#wV').onclick=()=>{U.setMode('visite');document.documentElement.classList.remove('seuil');v.close();setTimeout(()=>U.bulleAmp&&U.bulleAmp(),700)};
   if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
 };
-if(!C.key||!/github\.io$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
+if(!C.key||!/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
 const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet','uziQuiz'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -212,17 +212,31 @@ function mount(el,v){
 const rappel=(id,s)=>commit([s==null?{delete:PT+id}:{update:{name:PT+id,fields:{uid:{stringValue:me.uid},s:{stringValue:s},at:{timestampValue:new Date().toISOString()}}}}]);
 U.cloud={lien,rappel,get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
+/* le déménagement vers bakus.app, sur l'ancienne adresse seulement. DEM : 1, c'est pour bientôt ; 2, c'est fait ; 0, rien.
+   Sans compte, on en crée un d'abord (le carnet ne suit pas tout seul) ; avec un compte, on passe à la nouvelle adresse */
+const DEM=/github\.io$/.test(location.hostname)?(window.UZI_DEM??1):0,ND='https://bakus.app/';
+if(DEM===2&&!me&&U.mode==='visite'&&!ls.get('uziAlbums',null)){location.replace(ND);return}
+let D0=null;
+U.demenage=()=>{const n=((D0||{}).L||[]).length,off=me&&me.off,ok=me&&!off,suit=n>1?`tes ${n} albums te suivront`:'ton carnet te suivra',qd=U.dkey()==='2026-12-28'?'Cet après-midi ou demain':'Très bientôt';
+  const fin=ok?'<button class="b1 w" type="button" data-x>C\'est noté</button>':`<button class="b1 w" type="button" data-go>${off?'Me reconnecter':'Créer mon compte'}</button><button class="lk ink" type="button" data-x>Plus tard</button>`,cree=off?'Reconnecte-toi':'Crée ton compte, c\'est gratuit';
+  const v=U.sheet(`<div class="nt0 dem">${X}`+(DEM===1?`<h2 class="hh">Bakus<br>déménage.</h2><p>${qd}, Bakus passe sur <b>bakus.app</b>. Le lien ne marche pas encore : un message ici te préviendra.</p><p>${ok?`Tu as déjà un compte, donc rien à faire : ${suit}.`:`D'ici là : ${cree.replace(/^./,c=>c.toLowerCase())}, et ${suit}. Ne supprime pas l'icône de Bakus avant.`}</p>${fin}`
+    :ok?`<h2 class="hh">Bakus a<br>déménagé.</h2><p>La nouvelle adresse, c'est <b>bakus.app</b>. Ton carnet t'y attend : connecte-toi avec le même compte.</p><a class="b1 w" href="${ND}" target="_blank" rel="noopener">Ouvrir bakus.app</a><button class="lk ink" type="button" data-x>Rester ici pour l'instant</button>`
+    :`<h2 class="hh">Bakus<br>déménage.</h2><p>La nouvelle adresse, c'est <b>bakus.app</b>. ${off?'Reconnecte-toi d\'abord':'Crée d\'abord ton compte, c\'est gratuit'} : ${suit}.</p><p>Ne supprime pas l'icône de Bakus avant.</p>${fin}`)+'</div>','paper');
+  const g=v.querySelector('[data-go]');if(g)g.onclick=()=>{v.close();login(off?'in':'new')}};
+/* une fois par jour au plus ; avec un compte, l'annonce « bientôt » ne passe qu'une fois */
+if(DEM&&U.mode!=='visite')U.data.then(d=>{D0=d;const ok=me&&!me.off,k=DEM+(ok?'c':'')+(ok&&DEM===1?'':U.dkey());if(ls.get('uziDem','')===k)return;
+  setTimeout(()=>{if(U.open||(U.tab&&U.tab()!=='today')||ls.get('uziBulle',null))return;ls.set('uziDem',k);U.demenage()},1500)});
 /* pas encore de compte : on le propose après la première note, puis de loin en loin. Jamais deux fois au même palier */
-U.data.then(({L})=>{if(me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter(x=>x<=L.length).pop()||0;if(p<=ls.get('uziCpt',0))return;
+U.data.then(({L})=>{if(DEM||me||U.mode!=='mien')return;const p=[1,5,15,40,100].filter(x=>x<=L.length).pop()||0;if(p<=ls.get('uziCpt',0))return;
   setTimeout(()=>{if(U.open||me||(U.tab&&U.tab()!=='today')||ls.get('uziBulle',null))return;ls.set('uziCpt',p);
     const v=U.sheet(`<div class="nt0">${X}<h2 class="hh">Garde ça<br>pour de bon.</h2><p>Avec un compte gratuit, ${L.length>1?`tes ${L.length} albums sont vraiment sauvegardés`:'ton premier album est vraiment sauvegardé'}. Tu retrouves ton carnet sur tous tes appareils, même si tu changes de téléphone.</p><button class="b1 w" type="button" data-go>Créer mon compte</button><button class="lk ink" type="button" data-x>Plus tard</button></div>`,'paper');
     v.querySelector('[data-go]').onclick=()=>{v.close();login('new')}},2600)});
 /* tant qu'il n'y a pas de compte, une ligne le propose sur l'accueil et dans Moi */
 U.data.then(({L})=>{
-  const poseB=()=>{document.querySelectorAll('.perd').forEach(x=>x.remove());if(U.mode==='visite')return;const off=!!(me&&me.off),n=L.length;if(!off&&(me||U.mode!=='mien'||!n))return;
+  const poseB=()=>{document.querySelectorAll('.perd').forEach(x=>x.remove());if(U.mode==='visite')return;const off=!!(me&&me.off),n=L.length;const ici=DEM===2&&me&&!off;if(!off&&!ici&&(me||U.mode!=='mien'||!n&&!DEM))return;
     [['timeS','beforebegin',''],['trL','afterend',' dedans']].forEach(([id,ou,c])=>{const el=document.getElementById(id);if(!el)return;const b=document.createElement('section');b.className='perd'+c;
-      b.innerHTML=`<div><b>${off?'Reconnecte-toi pour sauvegarder tes albums.':n>1?`Sauvegarde tes ${n} albums pour de bon.`:'Sauvegarde ton album pour de bon.'}</b><button type="button" class="b1" data-pc>${off?'Me reconnecter':'Créer un compte'}</button></div>`;
-      b.querySelector('[data-pc]').onclick=()=>login(off?'in':'new');el.insertAdjacentElement(ou,b)})};
+      b.innerHTML=`<div><b>${off?'Reconnecte-toi pour sauvegarder tes albums.':ici?'Bakus est maintenant sur bakus.app.':DEM?'Bakus déménage. Crée ton compte pour garder ton carnet.':n>1?`Sauvegarde tes ${n} albums pour de bon.`:'Sauvegarde ton album pour de bon.'}</b><button type="button" class="b1" data-pc>${off?'Me reconnecter':ici?'Y aller':'Créer un compte'}</button></div>`;
+      b.querySelector('[data-pc]').onclick=()=>ici?U.demenage():login(off?'in':'new');el.insertAdjacentElement(ou,b)})};
   poseB();addEventListener('uzicloud',poseB)});
 if(U.welcome){if(me&&!U.cloud.on)login('in',true);else U.start()}
 })();

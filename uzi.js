@@ -42,7 +42,7 @@ let mode=ls.get('uziMode',null);
 if(mode==='visite'){mode=ls.get('uziAlbums',null)?'mien':null;if(mode)ls.set('uziMode',mode);else ls.del('uziMode')}
 if(tab.get('on',0))mode='visite';
 let welcome=false;
-if(!mode){if(!/github\.io$/.test(location.hostname)){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
+if(!mode){if(!/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)){mode='origine';ls.set('uziMode',mode)}else{mode='visite';welcome=true}}
 
 /* ---------- pochettes ---------- */
 /* les covers rangées sur le site sont petites, et parfois recadrées : on montre l'officielle d'Apple, la nôtre sert de secours */
@@ -600,7 +600,7 @@ window.UZI={ls,ecart,uneEdition,muets,lienSur,idLien,racine,editions,entier,seco
 const day=dkey();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dkey()!==day&&!stack.length)location.reload()});
 if(mode!=='visite'&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 /* hors ligne */
-if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname)){
+if('serviceWorker'in navigator&&/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   /* du nouveau est arrivé pendant qu'on affichait la copie : un petit bouton pour le voir, sinon ça se fait tout seul en quittant l'appli */
   let maj=false;const libre=()=>!stack.length&&!ls.get('uziBulle',null)&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
