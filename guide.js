@@ -15,7 +15,7 @@ const C=[
 /* les nouveautés : titre, texte, image, et à combien d'albums ça s'ouvre dans un carnet perso. VN monte à chaque nouvelle fournée : l'ampoule se rallume */
 const VN=5,NV=[
  ['Retiens<br>bakus.app.','C\'est la nouvelle adresse de Bakus. Tu viens de l\'ancienne ? Connecte-toi avec le même compte, ajoute Bakus à ton écran d\'accueil et réactive tes rappels. Tu peux ensuite supprimer l\'ancienne icône.',24],
- ['Envoie<br>ton carnet.','Dans Moi, touche « Partager mon carnet ». Tes amis voient tes albums et tes notes, sans compte et sans rien installer.',23,1],
+ ['Envoie<br>ton carnet.','Dans Moi, touche « Partager mon carnet ». Tes amis voient tes albums et tes notes, sans compte et sans rien installer. En dessous, un QR code leur ouvre Bakus.',23,1],
  ['Tire selon<br>ton temps.','Dans « J\'ai … minutes », tire la fermeture jusqu\'au temps que tu as. Les albums de ta pile qui tiennent dedans s\'affichent en direct.',21],
  ['Découvre<br>ton podium.','Quand ton top 3 change, il se referme. Va dans Moi, tire la fermeture, et le numéro 1 apparaît en dernier.',22,3],
  ['Fouille dans<br>le bac.','Une vingtaine de disques de ta pile, rangés par envie. Glisse pour feuilleter, puis touche « Je sors celui-là » : c\'est ton album du jour.',9],
