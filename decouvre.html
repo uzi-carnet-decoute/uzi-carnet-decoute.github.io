@@ -229,6 +229,9 @@ addEventListener('load',()=>{mesure();part()});
 })();
 /* même compteur anonyme que l'appli, avec les mêmes refus */
 try{let non=0;try{non=JSON.parse(localStorage.getItem('uziNonCompte'))===1}catch(e){}
+if(/[?&]essai\b/.test(location.search))try{sessionStorage.setItem('uziEssai',1)}catch(e){}
+try{non=non||!!sessionStorage.getItem('uziEssai')}catch(e){}
+non=non||/[?&]essai\b/.test(location.search)||navigator.webdriver===true||/claude|headless|\bbot|bot\/|crawler|spider|facebookexternalhit/i.test(navigator.userAgent);
 if(/(^|\.)bakus\.app$/.test(location.hostname)&&!non&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=='1')fetch('https://uzi-carnet.goatcounter.com/count?'+new URLSearchParams({p:'/decouvre',rnd:Math.random().toString(36).slice(2,9)}),{mode:'no-cors',credentials:'omit',keepalive:true}).catch(()=>{})}catch(e){}
 </script>
 </body>

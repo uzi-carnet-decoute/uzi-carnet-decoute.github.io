@@ -6,7 +6,9 @@ const COMPTE='uzi-carnet';         // code GoatCounter (le « xxx » de xxx.goat
 const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/issues',MAJ='28 décembre 2026';
 
 /* ---------- compteur : anonyme, sans cookie, et chacun peut le couper ---------- */
-const refus=()=>ls.get('uziNonCompte',0)===1||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
+/* ni les robots, ni les vérifications, ni une visite ouverte avec ?essai (jusqu'à la fermeture de l'onglet) */
+const essai=(()=>{let e=/[?&]essai\b/.test(location.search);try{if(e)sessionStorage.setItem('uziEssai',1);else e=!!sessionStorage.getItem('uziEssai')}catch(x){}return e||navigator.webdriver===true||/claude|headless|\bbot|bot\/|crawler|spider|facebookexternalhit/i.test(navigator.userAgent)})();
+const refus=()=>essai||ls.get('uziNonCompte',0)===1||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
 /* n : une page, ou le nom d'un évènement si e vaut 1. Jamais de titre d'album, de nom ni d'adresse mail */
 function hit(n,e){
   if(!COMPTE||!/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)||refus())return;
