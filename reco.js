@@ -20,7 +20,7 @@ U.reco=(a,suite)=>{
   v.addEventListener('click',e=>{const b=e.target.closest('[data-k],[data-l]');if(!b)return;
     if(b.dataset.k!=null){const t=tr[+b.dataset.k];if(T.includes(t))T=T.filter(x=>x!==t);else if(T.length<3)T.push(t);else return U.toast('Trois sons, pas plus','Touche un son choisi pour l\'enlever.');st('pose');return li()}
     const l=b.dataset.l;
-    if(l==='colle'){const p={recos:[...T],fav_track:a.fav_track||T[0]};try{if(U.db.local(a))U.db.edit(a,p)}catch(x){return U.toast('Pas enregistré',x.message)}Object.assign(a,p);const m=L.find(x=>U.same(x,a));if(m&&m!==a)Object.assign(m,p);U.homeOld=true;
+    if(l==='colle'){const p={recos:[...T],fav_track:a.fav_track||T[0]};try{U.db.edit(a,p)}catch(x){return U.toast('Pas enregistré',x.message)}Object.assign(a,p);const m=L.find(x=>U.same(x,a));if(m&&m!==a)Object.assign(m,p);U.homeOld=true;
       if(suite){v.close();return suite()}ok=1;v.classList.add('ok');q('h2').innerHTML='C\'est choisi.';q('.rei').textContent='Le sticker part avec l\'album, dans le sac.';q('.rel').innerHTML=`<p class="ren"><b>${esc(a.title)}</b>${esc(a.artist)}${a.year?', '+esc(a.year):''}</p>`;st('pose');v.firstChild.scrollTop=0;return bas()}
     if(l==='un'){v.close();return U.sac(a,1)}
     if(l==='sac'){v.close();return U.sac(a)}});

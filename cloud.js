@@ -17,7 +17,7 @@ UZI.start=()=>{
   if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
 };
 if(!C.key||!/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
-const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids','uziDos','uziVoix'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet','uziQuiz','uziSacs'],KEYS=[...LISTS,...ONE];
+const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids','uziDos','uziVoix','uziPerso'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet','uziQuiz','uziSacs'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 let me=ls.get('uziCloud',null),state=me?(me.off?'off':'wait'):'none',busy=null,again=false,timer,t0=Date.now(),last=0;
@@ -102,7 +102,7 @@ async function round(){
     /* plus de copie en ligne alors qu'il y en avait une : le compte existe-t-il encore ? S'il a disparu, on s'arrête là et l'appareil garde tout */
     if(!r.d&&B0){me.exp=0;await token();if(!me||me.uid!==uid)return false}
     /* une copie absente en ligne, ou une liste illisible ici, ne veut pas dire « tout a été retiré » */
-    const B=r.d?{...(B0||{})}:{};LISTS.forEach(q=>{if(L[q]==null)B[q]=null});/* une copie faite par une ancienne version ne connaît pas les vidéos vues : ce n'est pas un effacement */for(const q of['uziVids','uziDos','uziVoix'])if(R[q]==null)B[q]=null;const M=merge(B,L,R);
+    const B=r.d?{...(B0||{})}:{};LISTS.forEach(q=>{if(L[q]==null)B[q]=null});/* une copie faite par une ancienne version ne connaît pas les vidéos vues : ce n'est pas un effacement */for(const q of['uziVids','uziDos','uziVoix','uziPerso'])if(R[q]==null)B[q]=null;const M=merge(B,L,R);
     if(setOf(M)!==setOf(L)){for(const q of KEYS)if(!eq(M[q],L[q])&&M[q]!=null&&!set0(q,M[q])&&!(U.vide(),set0(q,M[q]))){for(const z of KEYS)L[z]==null?del0(z):set0(z,L[z]);throw Object.assign(new Error('PLEIN'),{code:'PLEIN'})}changed=true}
     set0('uziBase',R);
     M.mode=R.mode||(U.mode==='visite'?null:U.mode);

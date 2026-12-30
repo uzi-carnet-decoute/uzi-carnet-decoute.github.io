@@ -45,6 +45,7 @@ dialog{border:0;padding:0;width:min(100%,560px);max-width:none;max-height:92dvh;
 .d{padding:20px 20px calc(28px + env(safe-area-inset-bottom))}.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);display:grid;place-items:center;z-index:1}.x svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .d>img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.d h2{font-size:30px;margin:20px 0 4px;overflow-wrap:anywhere}.d p{margin:0}.d .no{font-weight:900;font-size:64px;line-height:1;letter-spacing:-.05em;margin:16px 0 6px}.d .no small{font-size:22px;letter-spacing:0}
 .d .av{font:400 23px/1.4 "Shadows Into Light Two",cursive;margin:18px 0 0;white-space:pre-line;overflow-wrap:anywhere}.d .in{padding:12px 0 0;margin-top:14px;border-top:1.5px solid var(--line)}.ou{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ou a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent);font-weight:700;font-size:15px;text-decoration:none}
+.em{margin:44px 0 6px;text-align:center}.em svg{display:block;width:150px;height:150px;margin:0 auto;overflow:visible}.em p{margin:14px 0 0;font-weight:700;font-size:15px}
 .vi{padding:26px 0 0;font-size:19px;font-weight:600;max-width:20em;margin:0}@media (prefers-reduced-motion:no-preference){dialog[open]{animation:m .25s ease-out}@keyframes m{from{transform:translateY(30px);opacity:0}}}
 html.tel{overflow:hidden}html.tel header{padding-top:66px}html.tel body>.d{padding-top:62px}
 </style>
@@ -54,6 +55,7 @@ html.tel{overflow:hidden}html.tel header{padding-top:66px}html.tel body>.d{paddi
 <main class="w" id="m" hidden></main>
 <footer><div class="w"><h2>Et toi, tu écoutes quoi ?</h2><p>Bakus te propose un album par jour et garde ce qu'il t'a fait. C'est gratuit et sans pub.</p><a class="b" href="./">Créer mon carnet</a></div></footer>
 <dialog id="d" aria-label="Album"></dialog>
+<script src="doigt.js?v=1798674436"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project:'uzi-carnet'};
@@ -90,12 +92,21 @@ function page(D){
   $('h').innerHTML=`<h1>${esc(T)}</h1><p class="nb"><b>${n}</b><span>album${n>1?'s':''} écouté${n>1?'s':''}${mi?`<br>${mi>=120?Math.round(mi/60)+' h':mi+' min'} de musique`:''}${R.length?`<br>${fr(Math.round(R.reduce((s,a)=>s+a.r,0)/R.length*10)/10)}/10 en moyenne`:''}</span></p>
   <h2>${R.length?'Les préférés':'Les derniers'}</h2><div class="mo${top.length<4?' p':''}">${top.map((i,k)=>c(i,k||top.length<5?300:600)).join('')}</div>${AR.length>1?`<h2>${AR[0].l.length>1?'Les artistes phares':'Les artistes'}</h2><div class="ar">${AR.map((a,i)=>`<button type="button" data-r="${i}" aria-pressed="false">${im(a.p,100)}<span><b>${esc(a.n)}</b><small>${a.l.length} album${a.l.length>1?'s':''}</small></span></button>`).join('')}</div>`:''}`;
   let ro='d',qui=-1;const g=k=>{ro=k;const w=AR[qui],I=w?[...w.l]:A.map((_,i)=>i);if(k==='n')I.sort((p,q)=>(A[q].r??-1)-(A[p].r??-1)||p-q);$('g').innerHTML=(TEL?I.slice(0,12):I).map(i=>c(i,300,'loading="lazy"')).join('')};
-  $('m').hidden=false;$('m').innerHTML=`<div class="ti"><h2 id="t">${n>1?'Tous ses albums':'Son album'}</h2><button type="button" data-r="-1" id="to" hidden>Tout voir</button></div>${R.length>1?'<div class="tr" role="group" aria-label="Ordre"><button type="button" data-o="d" aria-pressed="true">Les plus récents</button><button type="button" data-o="n" aria-pressed="false">Les mieux notés</button></div>':''}<div class="g" id="g"></div>`;g('d');if(pret++)return;
+  $('m').hidden=false;$('m').innerHTML=`<div class="ti"><h2 id="t">${n>1?'Tous ses albums':'Son album'}</h2><button type="button" data-r="-1" id="to" hidden>Tout voir</button></div>${R.length>1?'<div class="tr" role="group" aria-label="Ordre"><button type="button" data-o="d" aria-pressed="true">Les plus récents</button><button type="button" data-o="n" aria-pressed="false">Les mieux notés</button></div>':''}<div class="g" id="g"></div><div class="em" id="em" hidden></div>`;g('d');signe(nom);if(pret++)return;
   /* on touche un artiste : ses albums, juste en dessous. On retouche : tout revient */
   addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;qui=i===qui?-1:i;const w=AR[qui];document.querySelectorAll('.ar button').forEach((x,k)=>x.setAttribute('aria-pressed',k===qui));
     $('t').textContent=w?w.n:n>1?'Tous ses albums':'Son album';$('to').hidden=!w;g(ro);if(w)$('m').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
   document.addEventListener('click',e=>{const o=e.target.closest('[data-o]'),b=e.target.closest('[data-a]');if(o){document.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===o));g(o.dataset.o)}if(b)fiche(+b.dataset.a);if(PV&&e.target.closest('a[href="./"]'))e.preventDefault()});
 }
+/* tout en bas, l'empreinte du carnet : un trait par album, dans la couleur de sa pochette */
+function signe(nom){
+  const L=[...A].reverse().map(a=>({title:a.t,artist:a.a,date:a.d,rating:typeof a.r==='number'?a.r:null,cover:po(a.c||'',200)})),G=DOIGT.annees(L);if(!G.length)return;
+  const l=G[G.length-1].l,CO=new Map(),T=DOIGT.traits(l,DOIGT.taille(l.length,88),100),e=$('em'),q=nom?(/^[aeiouyàâéèêëîïôûh]/i.test(nom)?'d\'':'de ')+esc(nom):'de ce carnet';
+  e.innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="L'empreinte ${q}" fill="none" stroke-linecap="round" stroke-linejoin="round">${DOIGT.dess(T,()=>'#b84a72')}</svg><p>L'empreinte ${q}</p>`;e.hidden=false;
+  const va=()=>e.querySelectorAll('path').forEach((p,i)=>p.setAttribute('stroke',CO.get(T[i].a)||'#b84a72'));
+  /* les couleurs ne sont cherchées que lorsqu'on arrive en bas */
+  const lance=async()=>{for(let i=0;i<l.length;i+=8){await Promise.all(l.slice(i,i+8).map(a=>DOIGT.teinte(a.cover).then(c=>CO.set(a,c)).catch(()=>{})));va()}e.classList.add('la')};
+  if('IntersectionObserver' in window){const o=new IntersectionObserver(x=>{if(x.some(y=>y.isIntersecting)){o.disconnect();lance()}},{rootMargin:'500px'});o.observe(e)}else lance()}
 const corps=i=>{
   const a=A[i],q=E((String(a.t).replace(/\s*\(version longue\)$/i,'')+' '+a.a).replace(/[/\\?#%]+/g,' ').trim()),ap=/^https:\/\/music\.apple\.com\//.test(a.u||'')?a.u:'https://music.apple.com/fr/search?term='+q;
   return`<div class="d">${im(i,600)}<h2>${esc(a.t)}</h2><p>${esc(a.a)}${a.y?', '+esc(a.y):''}</p>${typeof a.r==='number'?`<p class="no">${esc(fr(a.r))}<small>/10</small></p>`:''}${a.n?`<p class="av">${esc(a.n)}</p>`:''}

@@ -462,6 +462,11 @@ function uneEdition(Q){const P=new Map(),dehors=new Set();Q.forEach(x=>{const k=
 function ranger(){const k=mode==='mien'?'uziQueue':'uziQAdd',l=ls.get(k,[]),r=sansDoublon(l);if(r.length<l.length)ls.set(k,r)}
 /* l'album choisi aujourd'hui suit la correction de son crédit */
 function suivre(Q){const p=ls.get('qpick',null);if(!p||Q.some(x=>same(x,p)))return;const x=Q.find(x=>nq(x.title)===nq(p.title)&&names(p.artist).some(n=>names(x.artist).some(m=>nq(m)===nq(n))));if(x)ls.set('qpick',{...p,artist:x.artist})}
+/* carnet d'origine : ce que la personne a écrit elle-même (avis, note, sons, date, réécoutes) reste sur sa fiche, même quand l'album arrive aussi dans le carnet du site.
+   Le 28 décembre 2026, sept albums ajoutés au site sans leurs avis ont remplacé les fiches complètes : ça ne doit plus pouvoir arriver */
+const PERSO=['note','rating','fav_track','recos','date','at'],plein=v=>v!=null&&v!==''&&!(Array.isArray(v)&&!v.length),
+perso=p=>({title:p.title,artist:p.artist,...Object.fromEntries(PERSO.filter(k=>plein(p[k])).map(k=>[k,p[k]])),...(p.re&&p.re.length?{re:p.re}:{})}),
+couche=(b,l)=>{const p=l.find(x=>same(x,b));if(!p)return b;const{title,artist,re,...r}=p;return{...b,...r,...(re?{re:[...(b.re||[]),...re.filter(x=>!(b.re||[]).some(y=>y.date===x.date))]}:{})}};
 async function compose(){
   if(mode!=='visite')ranger();
   const b=await loadBase();let L,Q,F={...b.F},A={...b.A};
@@ -470,9 +475,11 @@ async function compose(){
   else if(mode==='visite'){L=b.L;Q=b.Q}
   else{
     let P=ls.get('icePending',[]);
-    if(b.ok){const left=P.filter(p=>!b.L.some(x=>same(x,p)));if(left.length!==P.length){ls.set('icePending',left);P=left}}
+    if(b.ok){const left=P.filter(p=>!b.L.some(x=>same(x,p)));if(left.length!==P.length){
+      /* on garde d'abord, on range ensuite. Si l'appareil est plein, on ne touche à rien */
+      const x=P.filter(p=>!left.includes(p)).map(perso),av=ls.get('uziPerso',null)||[];if(ls.set('uziPerso',[...av.filter(a=>!x.some(y=>same(y,a))),...x.map(y=>({...(av.find(a=>same(a,y))||{}),...y}))])){ls.set('icePending',left);P=left}else P=left}}
     const re=ls.get('uziRe',[]),add=ls.get('uziQAdd',[]),del=ls.get('uziQDel',[]);
-    L=[...b.L,...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
+    const pe=ls.get('uziPerso',null)||[];L=[...b.L.map(a=>couche(a,pe)),...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
     const tous=[...b.Q,...b.L];Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!tous.some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p)||(add.some(d=>same(d,x))&&doublon(x,p)))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
   Q=uneEdition(Q);if(mode!=='visite')suivre(Q);
@@ -529,7 +536,10 @@ const db={
     const L=ls.get(K(),[]).filter(x=>!same(x,e));write(K(),[...L,e]);
     if(mode==='mien')write('uziQueue',ls.get('uziQueue',[]).filter(x=>!same(x,e)));
   },
-  edit(a,p){write(K(),ls.get(K(),[]).map(x=>same(x,a)?{...x,...p,sent:false}:x))},
+  edit(a,p){
+    /* une fiche du carnet du site : ce qu'on y change est gardé à part, par-dessus */
+    if(mode==='origine'&&!db.local(a)){const l=ls.get('uziPerso',null)||[],o=l.find(x=>same(x,a))||{title:a.title,artist:a.artist};return write('uziPerso',[...l.filter(x=>x!==o),{...o,...p}])}
+    write(K(),ls.get(K(),[]).map(x=>same(x,a)?{...x,...p,sent:false}:x))},
   remove(a){write(K(),ls.get(K(),[]).filter(x=>!same(x,a)))},
   again(a,p){
     if(db.local(a))return write(K(),ls.get(K(),[]).map(x=>same(x,a)?{...x,re:[...(x.re||[]),p],sent:false}:x));

@@ -527,3 +527,12 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 .fin .flp{transform:translateX(-25%)}.fin .fld{opacity:1;transform:translateX(33%)}.fin .fld span{animation:flt 1.8s linear infinite}@keyframes flt{to{transform:rotate(1turn)}}
 .fls u{width:46px;height:46px;border-radius:50%;background:#ffffff57;border:2px solid #fff;box-shadow:0 2px 14px #0007;pointer-events:none;transform:translate(calc(var(--w)*.49),calc(var(--w)*-.44));animation:fld 2.2s ease-in-out .5s infinite both}.ent u,.fin u{display:none}@keyframes fld{0%{opacity:0;transform:translate(calc(var(--w)*.49),calc(var(--w)*-.44))}18%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate(calc(var(--w)*.49),calc(var(--w)*.4))}}
 .flt b{display:block;font:900 26px/1.02 var(--sans);letter-spacing:-.04em;overflow-wrap:anywhere}.flt p{margin:5px 0 0;font-size:16px}.fla{margin:24px 0 0;font-size:17px;font-weight:700}.flo{align-self:start;padding:0!important}.fin .fla,.fin .flo{visibility:hidden}
+
+/* l'empreinte comme signature : au dos d'une pochette, dans le blanc des fiches, en bas du relevé, sous le doigt posé sur le logo */
+.empi{display:block;overflow:visible}
+.dob em{display:flex;align-items:flex-end;gap:10px}.dob .dosg{display:block;width:34px;height:34px;color:#1d2f8f;opacity:0;transform:rotate(9deg);transition:opacity .4s}.ecrit .dosg{opacity:.85}.dosg .empi{width:100%;height:100%}
+.card .empc{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center;color:#9e1649}.empc .empi{display:none;transform:rotate(-8deg)}@container (min-height:110px){.empc .empi{display:block;width:min(56cqw,82cqh,190px);height:min(56cqw,82cqh,190px)}}
+.tk .tks{height:104px;margin:16px 0 8px;color:#1b1b1b}.tks .empi{width:104px;height:104px;margin:0 auto;transform:rotate(-7deg)}
+.hero0 .uzi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.secr{position:fixed;z-index:150;width:230px;height:230px;margin:-115px 0 0 -115px;color:var(--cream);pointer-events:none;opacity:0;transform:scale(.72) rotate(-6deg);transition:opacity .45s,transform .6s cubic-bezier(.2,1.2,.4,1);filter:drop-shadow(0 0 22px #0006)}.secr.la{opacity:1;transform:rotate(-6deg)}.secr .empi{width:100%;height:100%}
+.ava{display:block;margin:14px 0 0;padding:0}.avi{margin:14px 0 0}.avi .b1.w{margin-top:10px}

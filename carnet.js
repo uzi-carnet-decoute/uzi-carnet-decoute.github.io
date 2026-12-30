@@ -65,6 +65,7 @@ function badge(a,n){
       ${nt>12?`<div class="row" style="display:block"><span>Titres · ${nt}</span><ol class="tl hand long">${a.tracklist.map(t=>`<li>${trk(a,t)}</li>`).join('')}</ol></div>`:nt?row('Titres',`<ol class="tl">${a.tracklist.map(t=>`<li>${trk(a,t)}</li>`).join('')}</ol>`):''}
     </div>
     <div class="chips">${avg?`<span>${Math.floor(avg/60)}:${String(avg%60).padStart(2,'0')} / titre</span>`:''}<span>${same>1?`${same}ᵉ album de ${esc(a.artist)} ici`:`1er album de ${esc(a.artist)} ici`}</span>${a.year?`<span>${esc(a.year)}</span>`:''}</div>
+    <div class="empc">${DOIGT.encre(A,a)}</div>
     <div class="foot"><span class="big">Side B.</span><div class="bars">${bars(a.title+a.date)}</div></div>
   </article>${plast}</div>`;
   return `${clip}<div class="inner" id="inner" role="button" tabindex="0" aria-label="Retourner le badge">${front}${back}</div>`;
@@ -135,7 +136,7 @@ function recap(){
   $('kpis').innerHTML=`<div class="c"><div class="shop">Bakus</div><div class="sm">${esc({m:'Relevé du mois',y:'Relevé de l\'année',a:'Relevé complet'}[per])} — ${esc(fdate(key(now2)))} ${hh}</div></div><hr>
   ${ln('Albums écoutés',L.length)}${ln('Temps d\'écoute',tm)}${ln('Artistes',new Set(L.flatMap(a=>UZI.names(a.artist))).size)}${ln('Note moyenne',avg)}${ln('Meilleure série',streaks(L)+' j')}<hr>
   <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
-  <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="bc">${bars('ticket'+per+L.length)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
+  <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="tks">${DOIGT.encre(A)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
   UZI.lineup&&UZI.lineup(A,per);
   UZI.classe&&UZI.classe(A);
 }

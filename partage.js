@@ -93,7 +93,7 @@ UZI.share=async a=>{
 /* ce que contient la page partagée. Rien d'autre ne sort du carnet */
 U.pourLien=(L,o)=>{
   const f=(a,avis)=>({t:a.title,a:a.artist,...(a.year?{y:+a.year||a.year}:{}),...(a.cover?{c:a.cover}:{}),...(a.apple?{u:a.apple}:{}),d:a.date,...(a.rating!=null?{r:+a.rating}:{}),...(a.fav_track?{f:a.fav_track}:{}),...(minutes(a)?{m:minutes(a)}:{}),...((a.re||[]).length?{x:a.re.length+1}:{}),...(avis&&a.note?{n:a.note}:{})});
-  const l=[...L].sort((p,q)=>String(q.date).localeCompare(String(p.date))),S=U.resume(L),fait=k=>({v:1,nom:o.nom||'',art:S.art,top:S.top.map(a=>l.indexOf(a)),l:l.map((a,i)=>f(a,o.avis&&i<k))});
+  const O=DOIGT.ordre(L),l=[...L.filter(a=>!O.includes(a)),...O].reverse(),S=U.resume(L),fait=k=>({v:1,nom:o.nom||'',art:S.art,top:S.top.map(a=>l.indexOf(a)),l:l.map((a,i)=>f(a,o.avis&&i<k))});
   /* une page en ligne ne peut pas dépasser 1 Mo : au-delà, les avis les plus anciens n'y sont pas */
   let k=l.length,d=fait(k);while(k&&new TextEncoder().encode(JSON.stringify(d)).length>9e5){k=Math.floor(k*.7);d=fait(k)}return d};
 const ADR=id=>location.origin+location.pathname.replace(/[^/]*$/,'')+'voir.html#'+id;

@@ -39,7 +39,7 @@ UZI.album=(a,o={})=>{
   const l=L.find(x=>U.same(x,a)),q=Q.find(x=>U.same(x,a)),m=l||q||a,vis=U.mode==='visite',loc=l&&U.db.local(l);
   const v=U.sheet(`<div class="nt0 alb">${X()}<div class="acv">${img(m,1000)}${l&&l.rating!=null?`<span class="nt">${U.fr(l.rating)}</span>`:''}</div><h2 class="hh">${esc(m.title)}</h2>
   <p class="ar">${U.names(m.artist).map(n=>`<button class="lk ink" data-a="${esc(n)}">${esc(n)}</button>`).join(' ')}</p><p class="inf">${[m.year,m.minutes?m.minutes+' min':'',m.genre].filter(Boolean).map(esc).join(', ')}${l?`<br>Écouté le ${U.fdate(l.date)}${(l.re||[]).map(r=>`<br>Réécouté le ${U.fdate(r.date)}${r.rating!=null?`, ${U.fr(r.rating)}/10`:''}`).join('')}`:q?'<br>Dans ta pile':''}</p>
-  ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:''}${l?'<div class="vxs0"></div>':''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
+  ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:l&&!vis&&!(U.voix&&U.voix.de(l).length)?'<button type="button" class="lk ink ava" data-d="avis">Écrire mon avis</button>':''}${l?'<div class="vxs0"></div>':''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
   <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button>${U.reco?'<button class="b3" data-d="reco">Recommander</button>':''}<button class="b3" data-d="share">Partager</button>${loc?(U.reste(l)?'<button class="b3" data-d="edit">Modifier</button>':'')+'<button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
   ${U.mus(m,{c:'b3'})}</div><div class="ail" aria-live="polite"></div><p class="ec" aria-live="polite"></p><p class="err" role="alert"></p><div id="alC"></div><section class="tls" id="alT"></section>${loc&&!U.reste(l)?'<button type="button" class="lk ink cor" data-d="edit">Corriger la date ou mes trois sons</button>':''}${U.bSig('album',m.title+', '+m.artist,m.apple||'')}</div>`,'paper');
   if(l&&!vis){U.voix&&U.voix.pose(v.querySelector('.vxs0'),l);U.dos&&U.dos.monte(v.querySelector('.acv'),l)}
@@ -54,6 +54,7 @@ UZI.album=(a,o={})=>{
       if(d==='again'||d==='note'){v.close();U.note(m)}
       if(d==='bulle'){v.close();U.bulle(m)}
       if(d==='edit'){v.close();U.note(l,{edit:true})}
+      if(d==='avis'){const h=document.createElement('div');h.className='avi';h.innerHTML='<textarea aria-label="Mon avis" placeholder="Avec tes mots."></textarea><button type="button" class="b1 w">Garder mon avis</button>';b.replaceWith(h);const T=h.firstChild;T.focus();h.lastChild.onclick=()=>{const t=T.value.trim();if(!t)return T.focus();try{U.db.edit(l,{note:t})}catch(x){return v.querySelector('.err').textContent=x.message}l.note=t;const q=document.createElement('blockquote');q.textContent=t;h.replaceWith(q);U.homeOld=true;U.toast('Avis gardé',m.title)};return}
       if(d==='share'){v.close();U.share(l)}
       if(d==='reco'){v.close();U.reco(l)}
       if(d==='today'){if(!q){const S=adder();o.swap?S.swap(m,o.swap):S.add(m);if(!S.got.size)return;soft()}document.querySelectorAll('.ov').forEach(x=>x.close&&x.close());U.today(m)}
