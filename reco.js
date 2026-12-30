@@ -73,13 +73,13 @@ U.sac=async(plus,seul)=>{
       if(ok&&!parti){parti=1;U.hit&&U.hit('sac-envoye');if(!seul){const z=document.createElement('button');z.type='button';z.className='lk ink';z.textContent='Vider et refaire un sac';z.onclick=()=>{ls.del('uziSac');v.close();U.sac()};q('.sab').append(z)}}}});
   /* une pochette sortie du sac : ses trois sons, et le petit mot rien que pour elle */
   function sorti(i){const x=S.l[i],a=voit(x);
-    const w=U.sheet(`<div class="nt0 sorti">${X}<div class="po">${img(a,1000)}<span class="ret">${SAC.sticker(sons(a),'pose')}</span></div><h2 class="hh">${esc(a.title)}</h2><p class="ar0">${esc(a.artist)}</p>
+    const w=U.sheet(`<div class="nt0 sorti">${X}<div class="po">${img(a,1000)}<span class="ret">${SAC.sticker(sons(a),'pose')}</span></div><h2 class="hh">${esc(a.title)}</h2><p class="ar0">${esc(a.artist)}</p><button class="b1 w sob" type="button" data-s="sons"></button>
     <label class="fl" for="soM">Ton petit mot sur cet album</label><textarea id="soM" maxlength="160" placeholder="Si tu veux.">${esc(x.m)}</textarea><div class="tr">${['Il m\'a fait penser à toi.','Je sais que tu vas kiffer.','Mets-le le soir.','Écoute-le en entier.'].map(t=>`<button type="button" data-i="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-    <button class="b1 w" type="button" data-x>C'est bon</button><button class="b3" type="button" data-s="sons">Changer les sons</button><button class="b3" type="button" data-s="out">Sortir du sac</button></div>`,'paper');
-    U.palette(a).then(p=>{w.style.setProperty('--h1',p.dom);w.style.setProperty('--h2',p.acc)});const m=w.querySelector('#soM');
+    <button class="b1 w" type="button" data-x>C'est bon</button><button class="lk ink soo" type="button" data-s="out">Sortir du sac</button></div>`,'paper');
+    U.palette(a).then(p=>{w.style.setProperty('--h1',p.dom);w.style.setProperty('--h2',p.acc)});const m=w.querySelector('#soM'),bou=()=>w.querySelector('.sob').textContent=sons(a).length<3?'Ajouter ou modifier les sons':'Modifier les sons';bou();
     const note=()=>{x.m=m.value.replace(/\n/g,' ');garde()};m.oninput=note;w.onclose=dess;
     w.addEventListener('click',e=>{const t=e.target.closest('[data-i]'),s=e.target.closest('[data-s]');if(t){const p=m.value.trim();if(!p.includes(t.dataset.i))m.value=(p?p+' ':'')+t.dataset.i;note()}
-      if(s&&s.dataset.s==='out'){S.l.splice(i,1);garde();w.close()}if(s&&s.dataset.s==='sons')U.reco(a,()=>{w.querySelector('.ret').innerHTML=SAC.sticker(sons(a),'pose')})})}
+      if(s&&s.dataset.s==='out'){S.l.splice(i,1);garde();w.close()}if(s&&s.dataset.s==='sons')U.reco(a,()=>{w.querySelector('.ret').innerHTML=SAC.sticker(sons(a),'pose');bou()})})}
 };
 /* choisir dans son carnet ce qu'on met dans le sac */
 function choisit(S,met,fini){

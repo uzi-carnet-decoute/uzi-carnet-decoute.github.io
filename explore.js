@@ -159,7 +159,7 @@ UZI.add=(q0='')=>{
     busy=true;R=[];draw('<p class="none">Recherche…</p>');
     t=setTimeout(async()=>{try{
         /* le lien d'un sac, collé ici : ses albums, prêts à ajouter */
-        const sa=/\/sac(?:\.html)?#([\w-]+)/.exec(s);if(sa&&window.SAC){const D=await SAC.ouvre(sa[1]).catch(()=>{const e=new Error('');e.code='LIEN';throw e});await SAC.complete(D,U.jsonp).catch(()=>{});if(me!==n)return;busy=false;who=D.de?'Le sac de '+D.de:'Ton sac';seul=true;R=D.l.map(a=>({title:a.t,artist:a.a,year:a.y,cover:a.c,apple:a.u,minutes:a.min}));cut=R.length;return draw()}
+        const sa=/\/s(?:ac)?(?:\.html)?#([\w-]+)/.exec(s);if(sa&&window.SAC){const D=await SAC.ouvre(sa[1]).catch(()=>{const e=new Error('');e.code='LIEN';throw e});await SAC.complete(D,U.jsonp).catch(()=>{});if(me!==n)return;busy=false;who=D.de?'Le sac de '+D.de:'Ton sac';seul=true;R=D.l.map(a=>({title:a.t,artist:a.a,year:a.y,cover:a.c,apple:a.u,minutes:a.min}));cut=R.length;return draw()}
         const dp=/^https?:/.test(s)?Promise.resolve([]):U.disco(s).catch(()=>[]);let r=[],ko=null;try{r=await U.search(s)}catch(x){ko=x}if(me!==n)return;
         /* Apple a répondu : on montre tout de suite, sans attendre la page complète de l'artiste */
         if(r.length){R=r;cut=0;draw('<p class="none">Je cherche encore…</p>')}

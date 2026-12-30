@@ -38,7 +38,7 @@ async function ouvre(h){
   const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project:'uzi-carnet'};let r;
   try{r=await fetch(`https://firestore.googleapis.com/v1/projects/${C.project}/databases/(default)/documents/partages/${h}?key=${C.key}`)}catch(e){throw new Error('net')}
   if(r.status===404||r.status===403)throw new Error('parti');if(!r.ok)throw new Error('net');return lit((await r.json()).fields.s.stringValue)}
-const lien=h=>/(^|\.)bakus\.app$/.test(location.hostname)?'https://bakus.app/sac#'+h:location.origin+location.pathname.replace(/[^/]*$/,'')+'sac.html#'+h;
+const lien=h=>/(^|\.)bakus\.app$/.test(location.hostname)?'https://bakus.app/s#'+h:location.origin+location.pathname.replace(/[^/]*$/,'')+'sac.html#'+h;
 /* les pochettes et le lien exact de chaque son, demandés une seule fois à Apple */
 async function complete(d,jsonp){
   const I=d.l.map(a=>num(a.u)).filter(Boolean);if(!I.length)return d;
