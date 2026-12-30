@@ -33,11 +33,18 @@ const lu=()=>{const s=ls.get('uziSac',null);return s&&Array.isArray(s.l)?s:{nom:
 const voit=x=>L.find(a=>U.same(a,{title:x.t,artist:x.a}));
 const enLigne=()=>!!(U.cloud&&U.cloud.sac);
 /* plus = un album à y mettre ; seul = un sac neuf, rien que pour lui (celui en cours n'est pas touché) */
-U.sac=async(plus,seul)=>{
+/* de retour après être parti (appli rouverte, ou dix minutes sans y toucher), ou sac déjà envoyé : on demande avant de reprendre l'ancien */
+let vu=0;
+function reprendre(S,plus){
+  const n=S.l.length,p=(S.nom||'').trim(),P=S.l.map(voit),o={nom:p,mot:(S.mot||'').trim(),l:S.l.map((x,i)=>({t:P[i].title,a:P[i].artist,s:sons(P[i])}))};
+  const v=U.sheet(`<div class="nt0 repr">${X}<h2 class="hh">${S.envoi?'Ton dernier sac<br>est parti.':'T\'as un sac<br>en cours.'}</h2><p class="rei">${p?'Pour '+esc(p)+', ':''}${plur(n,'album')}${S.envoi?', envoyé le '+U.fdate(S.envoi,false):''}.</p><div class="sav" aria-hidden="true">${SAC.sac(o,P.map(a=>img(a,400)))}</div>
+  <button class="b1 w" type="button" data-r="oui">${S.envoi?'Repartir de celui-là':'Continuer ce sac'}</button><button class="b1 w rnv" type="button" data-r="non">En faire un nouveau</button><p class="none">${S.envoi?'Celui que tu as envoyé s\'ouvrira toujours.':'Un nouveau sac remplace celui-ci.'}</p></div>`,'paper reprv');
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='non')ls.del('uziSac');v.close();U.sac(plus,0,1)})}
+U.sac=async(plus,seul,ok)=>{
   if(U.mode==='visite')return U.invite('Prépare<br>le tien.','Dans ton carnet, tu mets des albums dans un sac et tu l\'envoies à un pote.');
   L=(await U.data).L;if(!L.length)return U.toast('Ton carnet est vide','Écoute un premier album, puis reviens.');
-  const S=seul?{nom:'',mot:'',l:[]}:lu();S.l=S.l.filter(voit);let de=ls.get('uziSacDe',null)??U.name(),parti=0,pret='';
-  const garde=()=>{if(!seul)ls.set('uziSac',S)},met=a=>{if(S.l.some(x=>U.same(voit(x),a)))return;if(S.l.length>=SAC.MAX)return U.toast('Le sac est plein',`${SAC.MAX} albums, c'est déjà bien.`);S.l.unshift({t:a.title,a:a.artist,m:''});garde()};
+  const S=seul?{nom:'',mot:'',l:[]}:lu();S.l=S.l.filter(voit);if(!seul&&!ok&&S.l.length&&(S.envoi||Date.now()-vu>6e5))return reprendre(S,plus);if(!seul)vu=Date.now();let de=ls.get('uziSacDe',null)??U.name(),parti=0,pret='';
+  const garde=()=>{delete S.envoi;vu=Date.now();if(!seul)ls.set('uziSac',S)},met=a=>{if(S.l.some(x=>U.same(voit(x),a)))return;if(S.l.length>=SAC.MAX)return U.toast('Le sac est plein',`${SAC.MAX} albums, c'est déjà bien.`);S.l.unshift({t:a.title,a:a.artist,m:''});garde()};
   if(plus)met(plus);
   const v=U.sheet(`<div class="sap">${X}<div class="svit"><h2 id="saT"></h2><p class="rei" id="saI"></p><div class="sav"></div></div>
   <label class="fl" for="saN">Pour qui ?</label><input id="saN" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Son prénom" value="${esc(S.nom)}">
@@ -70,6 +77,7 @@ U.sac=async(plus,seul)=>{
       if(navigator.share){try{await navigator.share({url:pret});ok=1}catch(x){if(x&&x.name==='AbortError')return;if(x&&x.name==='NotAllowedError'){b.textContent='C\'est prêt, envoie';return}}}
       if(!ok&&await U.copy(pret)){ok=1;U.toast('Lien copié','Colle-le où tu veux.')}
       b.textContent='Envoyer le sac';
+      if(ok&&!seul){S.envoi=U.dkey();ls.set('uziSac',S)}
       if(ok&&!parti){parti=1;U.hit&&U.hit('sac-envoye');if(!seul){const z=document.createElement('button');z.type='button';z.className='lk ink';z.textContent='Vider et refaire un sac';z.onclick=()=>{ls.del('uziSac');v.close();U.sac()};q('.sab').append(z)}}}});
   /* une pochette sortie du sac : ses trois sons, et le petit mot rien que pour elle */
   function sorti(i){const x=S.l[i],a=voit(x);
