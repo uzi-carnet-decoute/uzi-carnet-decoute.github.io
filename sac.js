@@ -4,7 +4,7 @@ window.SAC=(()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S=(x,n)=>typeof x==='string'||typeof x==='number'?String(x).replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,n):'',MAX=8;
 /* sur le sticker, l'invité s'efface : « Maybach (feat. …) » devient « Maybach » */
-const court=(t,n=22)=>{const s=String(t).replace(/\s*(?:[([]\s*(?:feat|ft|avec|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.+$)/i,'').trim()||String(t);return s.length>n?s.slice(0,n-1).trim()+'…':s};
+const court=(t,n=22)=>{const s=String(t).replace(/\s*(?:[([]\s*(?:feat|ft|avec|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.?\s.+$)/i,'').replace(/\s+[-–—]\s*(?:ep|single)?\s*$/i,'').trim()||String(t);return s.length>n?s.slice(0,n-1).trim()+'…':s};
 const sticker=(l,x='')=>{const T=l.slice(0,3).map(t=>court(t)),m=Math.max(4,...T.map(t=>t.length));return T.length?`<span class="stk ${x}" role="img" aria-label="Je te recommande : ${esc(T.join(', '))}"><img src="sac/sticker.webp?v=1" alt="" data-ko="1"><b aria-hidden="true" style="--f:${Math.min(9.4,74/(m*.64)).toFixed(2)}">${T.map(t=>`<span>${esc(t)}</span>`).join('')}</b></span>`:''};
 /* pochettes : [html d'une image]. La première est devant, comme dans un vrai sac qu'on ouvre */
 const PL=[['33.5%',-40,4],['2.5%',-36.5,-5],['28%',-55.5,7],['7.5%',-54,-6]];
