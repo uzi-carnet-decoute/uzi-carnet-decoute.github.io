@@ -39,10 +39,10 @@ U.sac=async(plus,seul)=>{
   const S=seul?{nom:'',mot:'',l:[]}:lu();S.l=S.l.filter(voit);let de=ls.get('uziSacDe',null)??U.name(),parti=0,pret='';
   const garde=()=>{if(!seul)ls.set('uziSac',S)},met=a=>{if(S.l.some(x=>U.same(voit(x),a)))return;if(S.l.length>=SAC.MAX)return U.toast('Le sac est plein',`${SAC.MAX} albums, c'est déjà bien.`);S.l.unshift({t:a.title,a:a.artist,m:''});garde()};
   if(plus)met(plus);
-  const v=U.sheet(`<div class="sap">${X}<h2 id="saT"></h2><p class="rei" id="saI"></p><div class="sav"></div>
+  const v=U.sheet(`<div class="sap">${X}<div class="svit"><h2 id="saT"></h2><p class="rei" id="saI"></p><div class="sav"></div></div>
   <label class="fl" for="saN">Pour qui ?</label><input id="saN" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Son prénom" value="${esc(S.nom)}">
   <label class="fl" for="saM">Un mot sur le sac</label><textarea id="saM" maxlength="90" rows="2" placeholder="Si tu veux. Il s'écrit dessus, au marqueur.">${esc(S.mot)}</textarea>
-  <h3>Dans le sac</h3><div class="sal"></div><button class="b3 sa+" type="button" data-l="plus">Ajouter un album</button>
+  <h3>Dans le sac</h3><div class="sal"></div><button class="b1 sa1" type="button" data-l="plus">Ajouter un album</button>
   <label class="fl" for="saD">De la part de</label><input id="saD" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Ton prénom, si tu veux" value="${esc(de)}">
   <p class="sai">Ton sac s'ouvre sans compte et sans rien installer. Seules les personnes qui ont le lien peuvent le voir.</p></div>
   <div class="sab"><button class="b1" type="button" data-l="envoie">Envoyer le sac</button><button class="lk ink" type="button" data-l="voir">Voir comme ton pote</button></div>`,'full sacf');
