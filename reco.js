@@ -31,11 +31,12 @@ U.reco=(a,suite)=>{
 /* ---------- le sac ---------- */
 const lu=()=>{const s=ls.get('uziSac',null);return s&&Array.isArray(s.l)?s:{nom:'',mot:'',l:[]}},sacPlein=()=>lu().l.length>0;
 const voit=x=>L.find(a=>U.same(a,{title:x.t,artist:x.a}));
+const enLigne=()=>!!(U.cloud&&U.cloud.on&&U.cloud.sac);
 /* plus = un album à y mettre ; seul = un sac neuf, rien que pour lui (celui en cours n'est pas touché) */
 U.sac=async(plus,seul)=>{
   if(U.mode==='visite')return U.invite('Prépare<br>le tien.','Dans ton carnet, tu mets des albums dans un sac et tu l\'envoies à un pote.');
   L=(await U.data).L;if(!L.length)return U.toast('Ton carnet est vide','Écoute un premier album, puis reviens.');
-  const S=seul?{nom:'',mot:'',l:[]}:lu();S.l=S.l.filter(voit);let de=ls.get('uziSacDe',null)??U.name(),url='',parti=0;
+  const S=seul?{nom:'',mot:'',l:[]}:lu();S.l=S.l.filter(voit);let de=ls.get('uziSacDe',null)??U.name(),parti=0,pret='';
   const garde=()=>{if(!seul)ls.set('uziSac',S)},met=a=>{if(S.l.some(x=>U.same(voit(x),a)))return;if(S.l.length>=SAC.MAX)return U.toast('Le sac est plein',`${SAC.MAX} albums, c'est déjà bien.`);S.l.unshift({t:a.title,a:a.artist,m:''});garde()};
   if(plus)met(plus);
   const v=U.sheet(`<div class="sap">${X}<h2 id="saT"></h2><p class="rei" id="saI"></p><div class="sav"></div>
@@ -43,11 +44,11 @@ U.sac=async(plus,seul)=>{
   <label class="fl" for="saM">Un mot sur le sac</label><textarea id="saM" maxlength="90" rows="2" placeholder="Si tu veux. Il s'écrit dessus, au marqueur.">${esc(S.mot)}</textarea>
   <h3>Dans le sac</h3><div class="sal"></div><button class="b3 sa+" type="button" data-l="plus">Ajouter un album</button>
   <label class="fl" for="saD">De la part de</label><input id="saD" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Ton prénom, si tu veux" value="${esc(de)}">
-  <p class="sai">Tout est écrit dans le lien : rien n'est gardé en ligne. La personne qui le reçoit n'a pas besoin de compte.</p></div>
+  <p class="sai">${enLigne()?'Ton sac est mis en ligne sous un lien court. Seules les personnes qui ont ce lien peuvent l\'ouvrir, sans compte.':'Sans compte, le lien est très long, parce que tout est écrit dedans. Avec un compte gratuit, il tient en une ligne.'}</p></div>
   <div class="sab"><button class="b1" type="button" data-l="envoie">Envoyer le sac</button><button class="lk ink" type="button" data-l="voir">Voir comme ton pote</button></div>`,'full sacf');
   const q=s=>v.querySelector(s);
   const paquet=()=>({nom:S.nom.trim(),de:de.trim(),mot:S.mot.trim(),l:S.l.map(x=>{const a=voit(x);return{t:a.title,a:a.artist,y:a.year,u:a.apple,c:a.cover,s:sons(a),m:(x.m||'').trim(),min:a.minutes}})});
-  let n=0;const lien=()=>{const me=++n;url='';if(!S.l.length||S.l.some(x=>!sons(voit(x)).length))return;SAC.ecrit(paquet()).then(h=>{if(me===n)url=SAC.lien(h)})};
+  let n=0;const lien=()=>{n++;pret=''};
   const tete=()=>{const p=S.nom.trim(),k=S.l.reduce((s,x)=>s+sons(voit(x)).length,0);q('#saT').innerHTML=`Le sac<br>${p?'pour '+esc(p):'pour qui ?'}`;q('#saI').textContent=S.l.length?`${plur(S.l.length,'album')}, ${plur(k,'son')} recommandé${k>1?'s':''}. Touche une pochette pour la sortir.`:'Il est vide. Mets-y un premier album.'};
   const dess=()=>{tete();const P=S.l.map(voit);q('.sav').innerHTML=SAC.sac(paquet(),P.map(a=>img(a,400)));
     q('.sal').innerHTML=S.l.map((x,i)=>{const a=P[i],t=sons(a);return`<button class="ln" type="button" data-p="${i}">${img(a,200)}<span><b>${esc(a.title)}</b><small>${t.length?esc(t.map(y=>SAC.court(y)).join(', ')):'<strong>Choisis tes trois sons</strong>'}</small>${x.m?`<small class="sah">${esc(x.m)}</small>`:''}</span><em>${x.m?'':'+ un mot'}</em></button>`}).join('');
@@ -60,9 +61,15 @@ U.sac=async(plus,seul)=>{
     if(l==='plus')return choisit(S,met,dess);
     const vide=S.l.findIndex(x=>!sons(voit(x)).length);if(vide>=0&&/^(voir|envoie)$/.test(l)){U.toast('Il manque des sons',voit(S.l[vide]).title+' : choisis-en un, deux ou trois.');return U.reco(voit(S.l[vide]),dess)}
     if(l==='voir'){const h=await SAC.ecrit(paquet());return U.sheet(`<div class="pge"><iframe src="sac.html#${h}" title="Ce que ton pote va voir"></iframe>${X}</div>`,'full pgev')}
-    if(l==='envoie'){if(!url)url=SAC.lien(await SAC.ecrit(paquet()));const p=S.nom.trim(),text=`${p?p+', je':'Je'} t'ai fait un sac.`;let ok=0;
-      if(navigator.share){try{await navigator.share({text,url});ok=1}catch(x){if(x&&x.name==='AbortError')return}}
-      if(!ok&&await U.copy(url)){ok=1;U.toast('Lien copié','Colle-le où tu veux.')}
+    if(l==='envoie'){
+      /* le lien part seul : Messages et WhatsApp en font une belle carte, et l'adresse disparaît derrière */
+      if(!pret){const t=b.textContent;b.disabled=true;b.textContent='Je ferme le sac…';const me=n,code=await SAC.ecrit(paquet());let u=SAC.lien(code);
+        if(enLigne())try{u=SAC.lien(await Promise.race([U.cloud.sac(code,S.nom.trim()),new Promise((_,k)=>setTimeout(()=>k(new Error('lent')),6000))]))}catch(x){}
+        b.disabled=false;b.textContent=t;if(me!==n)return;pret=u}
+      let ok=0;
+      if(navigator.share){try{await navigator.share({url:pret});ok=1}catch(x){if(x&&x.name==='AbortError')return;if(x&&x.name==='NotAllowedError'){b.textContent='C\'est prêt, envoie';return}}}
+      if(!ok&&await U.copy(pret)){ok=1;U.toast('Lien copié','Colle-le où tu veux.')}
+      b.textContent='Envoyer le sac';
       if(ok&&!parti){parti=1;U.hit&&U.hit('sac-envoye');if(!seul){const z=document.createElement('button');z.type='button';z.className='lk ink';z.textContent='Vider et refaire un sac';z.onclick=()=>{ls.del('uziSac');v.close();U.sac()};q('.sab').append(z)}}}});
   /* une pochette sortie du sac : ses trois sons, et le petit mot rien que pour elle */
   function sorti(i){const x=S.l[i],a=voit(x);

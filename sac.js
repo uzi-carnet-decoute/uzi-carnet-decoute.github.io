@@ -1,5 +1,5 @@
 /* Bakus · le sac : ce que l'appli et la page de l'ami ont en commun.
-   Tout ce que contient un sac est écrit dans son lien. Rien n'est gardé en ligne, il n'y a ni compte ni serveur. */
+   Sans compte, tout ce que contient un sac est écrit dans son lien. Avec un compte, il est rangé en ligne sous un nom court (s…) et le lien tient en une ligne. */
 window.SAC=(()=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S=(x,n)=>typeof x==='string'||typeof x==='number'?String(x).replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,n):'',MAX=8;
@@ -32,6 +32,12 @@ async function lit(h){
     return{t:S(a[0],200),a:S(a[1],200),y:+a[2]>1900&&+a[2]<2200?+a[2]:'',u:id?'https://music.apple.com/fr/album/'+id:'',c:/^https:\/\/[\w-]+\.(mzstatic\.com|dzcdn\.net)\/[^"'<>\s]+$/.test(c)||/^covers\/[\w/-]+\.\w+$/.test(c)?c:'',s:(Array.isArray(a[5])?a[5]:[]).map(x=>S(x,160)).filter(Boolean).slice(0,3),m:S(a[6],200),min:+a[7]>0&&+a[7]<2000?Math.round(+a[7]):0}}).filter(a=>a.t);
   if(!l.length)throw new Error('lien');return{nom:S(d[1],20),de:S(d[2],24),mot:S(d[3],90),l}
 }
+/* un lien, court ou long */
+async function ouvre(h){
+  if(!/^s[a-z0-9]{11,39}$/.test(h))return lit(h);
+  const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project:'uzi-carnet'};let r;
+  try{r=await fetch(`https://firestore.googleapis.com/v1/projects/${C.project}/databases/(default)/documents/partages/${h}?key=${C.key}`)}catch(e){throw new Error('net')}
+  if(r.status===404||r.status===403)throw new Error('parti');if(!r.ok)throw new Error('net');return lit((await r.json()).fields.s.stringValue)}
 const lien=h=>/(^|\.)bakus\.app$/.test(location.hostname)?'https://bakus.app/sac#'+h:location.origin+location.pathname.replace(/[^/]*$/,'')+'sac.html#'+h;
 /* les pochettes et le lien exact de chaque son, demandés une seule fois à Apple */
 async function complete(d,jsonp){
@@ -40,5 +46,5 @@ async function complete(d,jsonp){
   d.l.forEach(a=>{const id=num(a.u),c=R.find(x=>String(x.collectionId)===String(id)&&x.artworkUrl100);if(!c)return;if(!a.c)a.c=c.artworkUrl100;
     a.x=a.s.map(s=>{const t=R.find(x=>x.wrapperType==='track'&&String(x.collectionId)===String(id)&&nq(x.trackName||'')===nq(s));return t&&/^https:\/\/music\.apple\.com\//.test(t.trackViewUrl||'')?t.trackViewUrl:''})});
   return d}
-return{MAX,esc,court,sticker,sac,ecrit,lit,lien,complete,num};
+return{MAX,esc,court,sticker,sac,ecrit,lit,ouvre,lien,complete,num};
 })();

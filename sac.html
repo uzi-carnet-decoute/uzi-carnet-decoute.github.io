@@ -52,7 +52,7 @@ html.cad .pg{padding-top:58px}
 <main class="pg fe" id="m"><a class="uz" href="./" aria-label="Bakus, l'accueil">Bakus</a><h1 id="t">J'ouvre le sac…</h1><p class="in" id="i"></p><div class="zo" id="z"></div><div id="a"></div></main>
 <div class="vu" id="v" hidden role="dialog" aria-modal="true"></div>
 <dialog id="d" aria-label="Où tu écoutes ta musique"></dialog>
-<script src="sac.js?v=1798638396"></script>
+<script src="sac.js?v=1798639646"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),{esc,court}=SAC,E=encodeURIComponent,PV=parent!==window,X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -112,7 +112,7 @@ $('v').addEventListener('click',async e=>{const b=e.target.closest('button,a');i
   if(s.q!=null){ls.set('uziSacIn',{de:D.de,l:D.l.map(a=>({title:a.t,artist:a.a,year:a.y||'',cover:a.c||'',apple:a.u||'',minutes:a.min||0}))});location.href='./?de=sac'}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('v').hidden&&!$('d').open)range()});
 async function va(){
-  try{D=await SAC.lit(location.hash.slice(1))}catch(e){return non(e.message==='vieux'?'Ton téléphone est un peu trop ancien pour ouvrir ce sac. Mets-le à jour, puis réessaie.':'Ce lien n\'est pas complet. Demande à la personne de te le renvoyer.')}
+  try{D=await SAC.ouvre(location.hash.slice(1))}catch(e){return non(e.message==='net'?'Le sac ne répond pas. Vérifie ta connexion, puis recharge la page.':e.message==='parti'?'Ce sac n\'existe plus.':e.message==='vieux'?'Ton téléphone est un peu trop ancien pour ouvrir ce sac. Mets-le à jour, puis réessaie.':'Ce lien n\'est pas complet. Demande à la personne de te le renvoyer.')}
   let h=0;for(const c of location.hash)h=(h*31+c.charCodeAt(0))>>>0;cle='uziSacG'+h.toString(36);if(!PV)G=new Set(ls.get(cle,[]).filter(k=>typeof k==='string'));
   document.title=D.de?`Le sac ${de(D.de)}`:'On t\'a fait un sac';ferme();dessine();
   SAC.complete(D,jsonp).then(()=>{D.l.forEach((a,i)=>document.querySelectorAll(`img[data-i="${i}"]`).forEach(g=>{if(a.c&&g.src.startsWith('data:'))g.src=pc(a,600)}))}).catch(()=>{});

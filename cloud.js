@@ -17,7 +17,7 @@ UZI.start=()=>{
   if(q('#wC'))q('#wC').onclick=()=>{v.close();U.cloud.login('in',true)};
 };
 if(!C.key||!/(^|\.)(github\.io|bakus\.app)$/.test(location.hostname)){U.cloud=null;if(U.welcome)U.start();return}
-const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet','uziQuiz'],KEYS=[...LISTS,...ONE];
+const LISTS=['icePending','uziRe','uziQAdd','uziQDel','uziAlbums','uziQueue','uziVids'],ONE=['uziName','qpick','uziWall','uziApp','uziLien','uziRang','uziTrajet','uziQuiz','uziSacs'],KEYS=[...LISTS,...ONE];
 const set0=ls.set,del0=ls.del,DB=`projects/${C.project}/databases/(default)/documents`,FS='https://firestore.googleapis.com/v1/',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const X=`<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 let me=ls.get('uziCloud',null),state=me?(me.off?'off':'wait'):'none',busy=null,again=false,timer,t0=Date.now(),last=0;
@@ -196,7 +196,7 @@ function wipe(){
   const v=U.sheet(`<form class="nt0" novalidate>${X}<h2 class="hh">Supprimer<br>ton compte</h2><p>Ton compte et la copie en ligne seront effacés pour de bon. Ce qui est sur cet appareil y reste.</p><input type="email" autocomplete="username" value="${esc(me.email)}" readonly hidden><label class="fl" for="dP">Ton mot de passe, pour confirmer</label><input id="dP" type="password" autocomplete="current-password"><p class="err" role="alert"></p><button class="b1 w" type="submit">Supprimer pour de bon</button></form>`,'paper');
   v.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=v.querySelector('[type=submit]'),R=v.querySelector('.err');b.disabled=true;R.textContent='';
     try{if(busy)await busy;const j=await auth('signInWithPassword',{email:me.email,password:v.querySelector('#dP').value,returnSecureToken:true});Object.assign(me,{id:j.idToken,ref:j.refreshToken,exp:Date.now()+j.expiresIn*1000});
-      if(U.finRappels)await U.finRappels().catch(()=>{});const h=await fsGet(path());const pl=lien.get();if(pl)await commit([{delete:PT+pl.id}]);if(h)await commit([{delete:DB+'/'+path()},...Array.from({length:+h.fields.n.integerValue},(_,i)=>({delete:DB+'/'+path()+'/p/'+(i+1)}))]);
+      if(U.finRappels)await U.finRappels().catch(()=>{});const h=await fsGet(path());const pl=lien.get();if(pl)await commit([{delete:PT+pl.id}]);const sa=ls.get('uziSacs',[])||[];if(sa.length)await commit(sa.map(x=>({delete:PT+x.id})));if(h)await commit([{delete:DB+'/'+path()},...Array.from({length:+h.fields.n.integerValue},(_,i)=>({delete:DB+'/'+path()+'/p/'+(i+1)}))]);
       await auth('delete',{idToken:me.id});me=null;keep();del0('uziBase');del0('uziLast');del0('uziLien');del0('uziLienH');U.reload('Compte supprimé','Ton carnet reste sur cet appareil.',null)}
     catch(x){R.textContent=say(x);b.disabled=false}};
 }
@@ -215,7 +215,13 @@ function mount(el,v){
 }
 /* la fiche des rappels de cet appareil : même forme qu'un lien, sous un nom impossible à deviner */
 const rappel=(id,s)=>commit([s==null?{delete:PT+id}:{update:{name:PT+id,fields:{uid:{stringValue:me.uid},s:{stringValue:s},at:{timestampValue:new Date().toISOString()}}}}]);
-U.cloud={lien,rappel,get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
+/* un sac envoyé, rangé en ligne sous un nom court : le lien tient en une ligne. Même sac, même lien */
+async function sac(code,nom){
+  const l=ls.get('uziSacs',[])||[],h=U.hash(code),d=l.find(x=>x.h===h);if(d)return d.id;
+  const nu=n=>'s'+[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');let id=nu(13);
+  try{await rappel(id,code)}catch(e){if(e.http!==403&&e.http!==400)throw e;id=nu(21);await rappel(id,code)}
+  ls.set('uziSacs',[...l,{id,h,nom:String(nom||'').slice(0,20),d:U.dkey()}].slice(-60));return id}
+U.cloud={lien,rappel,sac,get fresh(){return state==='ok'},mount,login,sync,drop(){me=null;clearTimeout(timer);keep();del0('uziBase');del0('uziLast')},get on(){return !!me&&!me.off},get off(){return !!(me&&me.off)},get ko(){return !!me&&/^(err|full|off)$/.test(state)},_merge:merge};
 if(me&&!me.off)U.data.then(auto);
 /* le déménagement vers bakus.app, sur l'ancienne adresse seulement. DEM : 1, c'est pour bientôt ; 2, c'est fait ; 0, rien.
    Sans compte, on en crée un d'abord (le carnet ne suit pas tout seul) ; avec un compte, on passe à la nouvelle adresse */
