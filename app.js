@@ -54,7 +54,7 @@ UZI.note=(a,o={})=>{
   <input id="nR" type="range" min="0" max="10" step="0.5" value="${d.rating==null?5:d.rating}" aria-label="Ma note sur 10">
   <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Je ne le note pas</label></div>
   <label class="fl" for="nF">Tes trois sons</label><p class="nf3">Le premier, c'est ton préféré. Les autres, tu les ferais écouter à un pote.</p><input id="nF" type="text" value="${esc(T3[0]||'')}" placeholder="Le son qui t'a marqué" autocomplete="off"><div class="tr" id="nT"></div>
-  <div${fige?' hidden':''}><label class="fl" for="nA">Mon avis</label>${vo?`<div class="sgm" id="nG" role="group" aria-label="Avis écrit ou vocal"><button type="button" data-g="e">Écrit</button><button type="button" data-g="v">Vocal</button></div>`:''}<textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea>${vo?'<div id="nX" hidden></div>':''}</div>
+  <div${fige?' hidden':''}><label class="fl" for="nA">Mon avis</label>${vo?`<div class="sgm" id="nG" role="group" aria-label="Avis écrit ou vocal"><i></i><button type="button" data-g="e">Écrit</button><button type="button" data-g="v">Vocal</button></div>`:''}<textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea>${vo?'<div id="nX" hidden></div>':''}</div>
   <label class="fl" for="nD">Écouté le</label><input id="nD" type="date" max="${dkey()}" value="${esc(d.date||jour)}">
   <button class="b1 w" id="nS">${o.edit?'Enregistrer':re?'Ajouter cette réécoute':'Mettre dans mon carnet'}</button><p class="err" id="nE" role="alert"></p></div>`,'paper');
   const q=s=>v.querySelector(s);
@@ -67,8 +67,11 @@ UZI.note=(a,o={})=>{
   /* pas de note tant qu'on n'a pas touché le curseur : le moindre geste dessus en donne une */
   v.addEventListener('input',e=>{if(e.target.id==='nF'){const t=e.target.value.trim();T3=t?[t,...T3.slice(1)]:T3.slice(1);if(!t)return suit()}if(e.target.id==='nR')q('#nN').checked=false;draw();suit()});q('#nR').addEventListener('click',()=>{if(q('#nN').checked){q('#nN').checked=false;draw();suit()}});draw();
   q('#nT').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tr[+b.dataset.k],y=q('#nT').scrollTop;if(T3.includes(t))T3=T3.filter(x=>x!==t);else if(T3.length<3)T3=[...T3,t];else return U.toast('Trois sons, pas plus','Touche un son choisi pour l\'enlever.');q('#nF').value=T3[0]||'';draw();q('#nT').scrollTop=y;suit()};
-  if(vo){const G=q('#nG'),va=(k,m)=>{G.dataset.v=k;G.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));q('#nA').hidden=k==='v';q('#nX').hidden=k!=='v';if(m)ls.set('uziAvis',k)};
-    U.voix.bloc(q('#nX'),vx&&{id:vx.id,s:vx.s,w:vx.w},x=>{vx=x;suit()},id=>!!(vx0&&vx0.id===id));G.onclick=e=>{const b=e.target.closest('button');if(b)va(b.dataset.g,1)};va(vx?'v':q('#nA').value.trim()?'e':ls.get('uziAvis','e'))}
+  if(vo){const G=q('#nG'),va=(k,m)=>{G.style.setProperty('--p',k==='v'?1:0);G.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));q('#nA').hidden=k==='v';q('#nX').hidden=k!=='v';if(m)ls.set('uziAvis',k)};
+    U.voix.bloc(q('#nX'),vx&&{id:vx.id,s:vx.s,w:vx.w},x=>{vx=x;suit()},id=>!!(vx0&&vx0.id===id));G.onclick=e=>{const b=e.target.closest('button');if(b&&!gl)va(b.dataset.g,1)};
+    /* la goutte se laisse aussi glisser du doigt, comme sur l'iPhone */
+    let gl=0,x0=null,p0=0;const pp=()=>+G.style.getPropertyValue('--p');G.onpointerdown=e=>{x0=e.clientX;p0=pp();gl=0;G.classList.add('tenu')};G.onpointermove=e=>{if(x0==null||!gl&&Math.abs(e.clientX-x0)<6)return;if(!gl){gl=1;try{G.setPointerCapture(e.pointerId)}catch(x){}}G.style.setProperty('--p',Math.max(0,Math.min(1,p0+(e.clientX-x0)/(G.clientWidth/2))))};
+    G.onpointerup=G.onpointercancel=G.onpointerleave=e=>{if(x0==null||e.type==='pointerleave'&&gl)return;x0=null;G.classList.remove('tenu');if(gl){va((e.type==='pointercancel'?p0:pp())>.5?'v':'e',1);setTimeout(()=>gl=0,60)}};va(vx?'v':q('#nA').value.trim()?'e':ls.get('uziAvis','e'))}
   // on complète la fiche tout seul quand l'album a un lien Apple
   const dp=!old&&U.findable(a)?U.details(a).then(r=>{det=r;if(!tr.length&&r.tracklist.length){tr=r.tracklist;if(v.isConnected)draw()}}).catch(()=>{}):null;
   q('#nS').onclick=async()=>{
