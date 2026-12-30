@@ -104,7 +104,7 @@ function cadre(){
 
 function acts(a){
   const vis=UZI.mode==='visite',B=[['Page artiste',()=>UZI.artist(UZI.names(a.artist)[0])],['Partager',()=>UZI.share(a)]];
-  if(!vis){B.push(['Réécouté',()=>UZI.note(a)]);if(UZI.db.local(a)&&UZI.reste(a))B.push(['Modifier',()=>UZI.note(a,{edit:true})])}
+  if(!vis){if(UZI.reco)B.push(['Recommander',()=>UZI.reco(a)]);B.push(['Réécouté',()=>UZI.note(a)]);if(UZI.db.local(a)&&UZI.reste(a))B.push(['Modifier',()=>UZI.note(a,{edit:true})])}
   $('bacts').replaceChildren(...B.map(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}));
 }
 

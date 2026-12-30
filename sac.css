@@ -1,0 +1,21 @@
+/* Bakus · le sticker « Je te recommande » et le sac : les mêmes dans l'appli et sur la page que l'ami ouvre */
+.po{position:relative;display:block;aspect-ratio:1}.po>img{display:block;width:100%;height:100%;object-fit:cover}
+/* le sticker fait toujours 35 % de la pochette, collé en bas à droite, avec la même marge partout */
+.stk{position:absolute;right:3.2%;bottom:3.2%;width:38.7%;aspect-ratio:1;transform:rotate(-8deg);container-type:inline-size;pointer-events:none}
+.stk>img{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important}
+.stk>b{position:absolute;left:8%;right:8%;top:42.5%;height:35%;display:flex;flex-direction:column;justify-content:center;color:#141414;font:400 9px/1.16 "Permanent Marker","Shadows Into Light Two",cursive;font-size:calc(var(--f)*1cqw);letter-spacing:0;text-align:center;white-space:nowrap}
+.stk>b span{display:block}
+.stk.pose{animation:colle .42s cubic-bezier(.2,1.3,.4,1) both}@keyframes colle{from{opacity:0;transform:rotate(14deg) scale(1.7)}}
+/* le sac : dos, pochettes, devant, mot, ticket. --o : 0 fermé, 1 ouvert */
+.sacv{--o:1;position:relative;width:100%;aspect-ratio:761/837;container-type:inline-size;filter:drop-shadow(0 14px 16px #0004)}
+.sacv>img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none}.sacv>img.dos{top:-2.6%}
+.sacv *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.sacc{position:absolute;inset:0;pointer-events:none;transform:translateY(calc((1 - var(--o))*60cqw)) scale(calc(.88 + .12*var(--o)))}
+.sacc>*{position:absolute;left:var(--x);top:calc(var(--y)*1cqw);width:64%;aspect-ratio:1;padding:0;border:0;background:#222;transform:rotate(var(--r));box-shadow:0 1.2cqw 3.6cqw #0009;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.sacc img{display:block;width:100%;height:100%;object-fit:cover}
+.sacm{position:absolute;left:6.5%;bottom:9.5%;width:53%;height:25%;margin:0;display:flex;align-items:flex-end;color:#ffd84d;font:900 5cqw/1 Archivo,Arial,sans-serif;font-stretch:112%;letter-spacing:-.035em;pointer-events:none;overflow-wrap:anywhere}
+.sacm.mo{color:#f6f3ea;font:400 calc(var(--m)*1cqw)/1.12 "Permanent Marker","Shadows Into Light Two",cursive;letter-spacing:0;transform:rotate(-3deg)}
+.sact{position:absolute;right:3.5%;bottom:2.5%;width:30%;transform:rotate(4deg);filter:drop-shadow(0 .8cqw 1.4cqw #0008);pointer-events:none;color:#141414;aspect-ratio:1/1.22}
+.sact>img{position:absolute;inset:0;width:100%;height:100%}.sact>i{position:absolute;left:42%;top:3.5%;width:16%;height:.6cqw;border-radius:2px;background:linear-gradient(#f4f4f4,#8d8d8d);box-shadow:0 1px 1px #0007}
+.sact>div{position:absolute;left:9%;right:9%;top:10%}.sact p{margin:0;font:400 calc(var(--n)*1cqw)/1.05 "Permanent Marker","Shadows Into Light Two",cursive;text-align:center;white-space:nowrap}
+.sact span{display:flex;justify-content:space-between;gap:1cqw;border-top:1px dashed #0006;padding:.75cqw 0;font:700 2.65cqw/1.2 "Courier Prime",monospace;white-space:nowrap}.sact p+span{margin-top:2cqw}

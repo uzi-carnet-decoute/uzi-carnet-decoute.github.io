@@ -62,7 +62,7 @@ function net(x,k){if(k==='uziVids')return{k:S(x.k,200),...(x.m?{m:S(x.m,40)}:{})
   if(x.about)o.about=S(x.about,3000);if(Array.isArray(x.tracklist))o.tracklist=x.tracklist.map(t=>S(t)).filter(Boolean).slice(0,200);
   if(Array.isArray(x.feats))o.feats=x.feats.filter(f=>Array.isArray(f)&&Array.isArray(f[1])).map(f=>[S(f[0]),f[1].map(g=>S(g)).filter(Boolean)]);
   const ec=y=>({date:D(y.date),rating:nt(y.rating),note:S(y.note,8000),fav_track:S(y.fav_track)});
-  if(k==='uziAlbums'||k==='icePending'||k==='uziRe'){Object.assign(o,ec(x));if(Array.isArray(x.re)&&x.re.length)o.re=x.re.filter(y=>y&&typeof y==='object').map(ec)}
+  if(k==='uziAlbums'||k==='icePending'||k==='uziRe'){Object.assign(o,ec(x));if(Array.isArray(x.recos))o.recos=x.recos.map(t=>S(t)).filter(Boolean).slice(0,3);if(Array.isArray(x.re)&&x.re.length)o.re=x.re.filter(y=>y&&typeof y==='object').map(ec)}
   return o}
 const KEYS={mien:['uziName','uziAlbums','uziQueue','uziVids'],origine:['icePending','uziRe','uziQAdd','uziQDel','uziVids']};
 async function save(v){

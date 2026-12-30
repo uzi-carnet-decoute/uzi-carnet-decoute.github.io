@@ -7,7 +7,7 @@ const C=window.UZI_CLOUD||{key:'AIzaSyD62gWHr4oJ_yliDhiANEEWkg7jfh7YDfA',project
 UZI.start=()=>{
   if(ls.get('uziAlbums',null)){U.setMode('mien');return U.reload('Te revoilà','Ton carnet est là où tu l\'as laissé.','today')}
   const seul=U.cloud&&!U.cloud.on;
-  const v=U.sheet(`<div class="wel gate"><p class="uzi">Bakus</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Bakus choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify, Deezer ou YouTube Music.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}
+  const v=U.sheet(`<div class="wel gate"><p class="uzi">Bakus</p><h2 class="hh">Un album par jour.<br>Ta bulle.<br>Une trace.</h2><p>Bakus choisit ton album du jour et garde ce qu'il t'a fait. La musique, elle, s'ouvre dans ton appli : Apple Music, Spotify, Deezer ou YouTube Music.</p>${seul?'':U.cloud?'<p><b>Ton compte est prêt.</b></p>':''}${ls.get('uziSacIn',null)?'<p><b>Les albums du sac iront dans ta pile.</b></p>':''}
   <label class="fl" for="wN">Ton nom</label><input id="wN" type="text" maxlength="24" autocomplete="nickname" placeholder="Prénom ou surnom">
   <button class="b1 w" id="w1">Choisir mes premiers albums</button><button class="b2 w" id="w0">Commencer avec une pile vide</button>${seul?'<button class="lk ink" id="wC">J\'ai déjà un compte</button>':''}<button class="lk ink" id="wV">Visiter d'abord</button>
   <p class="none">Gratuit, sans pub${seul?', et sans compte pour essayer':''}.</p><button class="lk ink" type="button" data-infos>Confidentialité et mentions légales</button></div>`,'full welc');

@@ -23,6 +23,8 @@ function adder(){
 }
 /* un album ajouté depuis l'accueil */
 U.pile=a=>{const s=adder();s.add(a);s.done()};
+/* tout un sac : ce qui est déjà écouté ou dans la pile n'y va pas deux fois */
+U.piles=l=>{const s=adder(),N=l.filter(a=>![...L,...Q].some(x=>U.same(x,a)||U.twin(x,a)));N.forEach(a=>s.add(a));s.done();return N.length};
 const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splice(i,1)};
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){
@@ -35,11 +37,11 @@ U.soft=soft;
 /* o.add : ajouter depuis la page artiste, sans la quitter */
 UZI.album=(a,o={})=>{
   const l=L.find(x=>U.same(x,a)),q=Q.find(x=>U.same(x,a)),m=l||q||a,vis=U.mode==='visite',loc=l&&U.db.local(l);
-  const v=U.sheet(`<div class="nt0 alb">${X()}<div class="acv">${img(m,1000)}${l&&l.rating!=null?`<span class="nt">${U.fr(l.rating)}</span>`:''}</div><h2 class="hh">${esc(m.title)}</h2>
+  const v=U.sheet(`<div class="nt0 alb">${X()}<div class="acv">${img(m,1000)}${l&&U.colle?U.colle(l):''}${l&&l.rating!=null?`<span class="nt${l.recos?' ga':''}">${U.fr(l.rating)}</span>`:''}</div><h2 class="hh">${esc(m.title)}</h2>
   <p class="ar">${U.names(m.artist).map(n=>`<button class="lk ink" data-a="${esc(n)}">${esc(n)}</button>`).join(' ')}</p><p class="inf">${[m.year,m.minutes?m.minutes+' min':'',m.genre].filter(Boolean).map(esc).join(', ')}${l?`<br>Écouté le ${U.fdate(l.date)}${(l.re||[]).map(r=>`<br>Réécouté le ${U.fdate(r.date)}${r.rating!=null?`, ${U.fr(r.rating)}/10`:''}`).join('')}`:q?'<br>Dans ta pile':''}</p>
   ${l&&l.note?`<blockquote>${esc(l.note)}</blockquote>`:''}${l&&l.fav_track?`<p class="ft">Préféré : ${esc(l.fav_track)}</p>`:''}
-  <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button><button class="b3" data-d="share">Partager</button>${loc?(U.reste(l)?'<button class="b3" data-d="edit">Modifier</button>':'')+'<button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
-  ${U.mus(m,{c:'b3'})}</div><div class="ail" aria-live="polite"></div><p class="ec" aria-live="polite"></p><p class="err" role="alert"></p><div id="alC"></div><section class="tls" id="alT"></section>${loc&&!U.reste(l)?'<button type="button" class="lk ink cor" data-d="edit">Corriger la date ou mon préféré</button>':''}${U.bSig('album',m.title+', '+m.artist,m.apple||'')}</div>`,'paper');
+  <div class="acts">${vis?'<button class="b1" data-d="bulle">Essayer la bulle</button>':l?`<button class="b1" data-d="again">Je l'ai réécouté</button>${U.reco?'<button class="b3" data-d="reco">Recommander</button>':''}<button class="b3" data-d="share">Partager</button>${loc?(U.reste(l)?'<button class="b3" data-d="edit">Modifier</button>':'')+'<button class="b3" data-d="del">Supprimer</button>':''}`:`<button class="b1" data-d="today">L'écouter aujourd'hui</button><button class="b3" data-d="note">Le noter</button>${q?'<button class="b3" data-d="out">Sortir de la pile</button>':'<button class="b3" data-d="in">Mettre dans la pile</button>'}`}
+  ${U.mus(m,{c:'b3'})}</div><div class="ail" aria-live="polite"></div><p class="ec" aria-live="polite"></p><p class="err" role="alert"></p><div id="alC"></div><section class="tls" id="alT"></section>${loc&&!U.reste(l)?'<button type="button" class="lk ink cor" data-d="edit">Corriger la date ou mes trois sons</button>':''}${U.bSig('album',m.title+', '+m.artist,m.apple||'')}</div>`,'paper');
   let TT=null;const T=v.querySelector('#alT'),ec=()=>U.ecartDit(v.querySelector('.ec'),m,TT).catch(()=>{}),lt=t=>{TT=t;ec();const pf=l&&l.fav_track?U.invites({tracklist:t,fav_track:l.fav_track}).fav_track:'',fe=v.querySelector('.ft');if(pf&&fe)fe.textContent='Préféré : '+pf;U.clipsAlbum(v.querySelector('#alC'),m,t,!!l,L.concat(Q),ART);T.innerHTML=`<h3>${t.length} titre${t.length>1?'s':''}</h3><ol>${t.map(x=>`<li${pf&&U.nq(x)===U.nq(pf)?' class="on"':''}>${esc(x)}</li>`).join('')}</ol>`},
     ft=()=>{T.innerHTML='<h3>Titres</h3><p class="none">Je cherche les titres…</p>';U.titles(m).then(lt).catch(()=>{T.innerHTML='<h3>Titres</h3><p class="none">Les titres n\'ont pas pu se charger.</p><button class="b3" type="button">Réessayer</button>';T.querySelector('button').onclick=ft})};
   m.tracklist&&m.tracklist.length?lt(m.tracklist):ft();
@@ -52,6 +54,7 @@ UZI.album=(a,o={})=>{
       if(d==='bulle'){v.close();U.bulle(m)}
       if(d==='edit'){v.close();U.note(l,{edit:true})}
       if(d==='share'){v.close();U.share(l)}
+      if(d==='reco'){v.close();U.reco(l)}
       if(d==='today'){if(!q){const S=adder();o.swap?S.swap(m,o.swap):S.add(m);if(!S.got.size)return;soft()}document.querySelectorAll('.ov').forEach(x=>x.close&&x.close());U.today(m)}
       if(d==='in'){v.close();if(o.add)return o.add();const S=adder();S.add(m);S.done()}
       if(d==='out'||d==='del'){if(!sure){sure=1;b.textContent=d==='del'?'Oui, supprimer ma fiche':'Oui, le sortir';return}if(d==='del'){U.db.remove(l);return U.reload(m.title,'Fiche supprimée.',null)}U.db.unqueue(q);outQ(q);v.close();soft();U.toast(m.title,'Sorti de ta pile.');const p=document.querySelector('.ov.artp.show');p&&p.redo&&p.redo()}
@@ -155,6 +158,8 @@ UZI.add=(q0='')=>{
   const run=()=>{const s=q('#aQ').value.trim(),me=++n;clearTimeout(t);who='';cut=0;seul=plusieurs=false;if(s.length<2){R=[];busy=false;q('#aL').innerHTML=tip();return}
     busy=true;R=[];draw('<p class="none">Recherche…</p>');
     t=setTimeout(async()=>{try{
+        /* le lien d'un sac, collé ici : ses albums, prêts à ajouter */
+        const sa=/\/sac(?:\.html)?#([zj][\w-]+)/.exec(s);if(sa&&window.SAC){const D=await SAC.lit(sa[1]).catch(()=>{const e=new Error('');e.code='LIEN';throw e});await SAC.complete(D,U.jsonp).catch(()=>{});if(me!==n)return;busy=false;who=D.de?'Le sac de '+D.de:'Ton sac';seul=true;R=D.l.map(a=>({title:a.t,artist:a.a,year:a.y,cover:a.c,apple:a.u,minutes:a.min}));cut=R.length;return draw()}
         const dp=/^https?:/.test(s)?Promise.resolve([]):U.disco(s).catch(()=>[]);let r=[],ko=null;try{r=await U.search(s)}catch(x){ko=x}if(me!==n)return;
         /* Apple a répondu : on montre tout de suite, sans attendre la page complète de l'artiste */
         if(r.length){R=r;cut=0;draw('<p class="none">Je cherche encore…</p>')}

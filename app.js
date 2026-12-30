@@ -43,6 +43,7 @@ UZI.note=(a,o={})=>{
   const dk='uziDraft:'+nq(a.title+' '+a.artist),d={...(o.edit?{rating:src.rating,fav_track:src.fav_track,note:src.note,date:src.date}:{}),...(o.edit?{}:ls.get(dk,{})),...(o.note?{note:o.note}:{}),...(o.fav_track?{fav_track:o.fav_track}:{})};
   /* la date proposée : le jour où la bulle a commencé, sinon aujourd'hui */
   const jour=o.date||dkey();
+  let T3=[...(o.edit&&src.recos||[]),...(d.recos||[]),...(re&&!o.edit&&old.recos||[])].filter((t,i,l)=>t&&l.indexOf(t)===i).slice(0,3);if(d.fav_track&&!T3.some(t=>U.nu(t)===U.nu(d.fav_track)))T3=[d.fav_track,...T3].slice(0,3);
   let tr=(o.tracks&&o.tracks.length?o.tracks:(src.tracklist&&src.tracklist.length?src.tracklist:(old&&old.tracklist)||[])),det=null;
   const v=U.sheet(`<div class="nt0"><button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="nh">${img(a,300)}<div><h2>${esc(a.title)}</h2><p>${esc(a.artist)}${re?`<br><b>Déjà écouté le ${U.fdate(old.date)}</b>`:''}</p></div></div>
@@ -50,31 +51,31 @@ UZI.note=(a,o={})=>{
   <div${fige?' hidden':''}><div class="nv"><output id="nO"></output><span id="nW"></span></div>
   <input id="nR" type="range" min="0" max="10" step="0.5" value="${d.rating==null?5:d.rating}" aria-label="Ma note sur 10">
   <label class="ck"><input type="checkbox" id="nN" ${d.nn||d.rating==null?'checked':''}> Je ne le note pas</label></div>
-  <label class="fl" for="nF">Mon préféré</label><input id="nF" type="text" value="${esc(d.fav_track)}" placeholder="Le son qui t'a marqué" autocomplete="off"><div class="tr" id="nT"></div>
+  <label class="fl" for="nF">Tes trois sons</label><p class="nf3">Le premier, c'est ton préféré. Les autres, tu les ferais écouter à un pote.</p><input id="nF" type="text" value="${esc(T3[0]||'')}" placeholder="Le son qui t'a marqué" autocomplete="off"><div class="tr" id="nT"></div>
   <div${fige?' hidden':''}><label class="fl" for="nA">Mon avis</label><textarea id="nA" placeholder="Avec tes mots.">${esc(d.note)}</textarea></div>
   <label class="fl" for="nD">Écouté le</label><input id="nD" type="date" max="${dkey()}" value="${esc(d.date||jour)}">
   <button class="b1 w" id="nS">${o.edit?'Enregistrer':re?'Ajouter cette réécoute':'Mettre dans mon carnet'}</button><p class="err" id="nE" role="alert"></p></div>`,'paper');
   const q=s=>v.querySelector(s);
   U.palette(a).then(p=>{v.style.setProperty('--h1',p.dom);v.style.setProperty('--h2',p.acc)});
   const draw=()=>{const nn=q('#nN').checked;q('#nO').textContent=nn?'?':fr(q('#nR').value);q('#nW').textContent=nn?'Glisse pour noter':words(+q('#nR').value);q('#nR').classList.toggle('nn',nn);q('#nR').setAttribute('aria-valuetext',nn?'Sans note':fr(q('#nR').value)+' sur 10');q('#nR').style.setProperty('--p',nn?'0%':q('#nR').value*10+'%');
-    q('#nT').innerHTML=tr.map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${t===q('#nF').value}">${esc(t)}</button>`).join('')};
-  const keep=()=>ls.set(dk,{rating:+q('#nR').value,nn:q('#nN').checked,fav_track:q('#nF').value,note:q('#nA').value,...(q('#nD').value!==jour?{date:q('#nD').value}:{})});
+    T3=T3.map(t=>tr.find(x=>x===t)||tr.find(x=>U.nu(x)===U.nu(t))||t);q('#nF').hidden=tr.length>0&&(!T3[0]||tr.includes(T3[0]));q('#nT').innerHTML=tr.map((t,k)=>{const i=T3.indexOf(t);return`<button type="button" data-k="${k}" aria-pressed="${i>=0}">${i>=0?`<i>${i+1}</i>`:''}${esc(t)}</button>`}).join('')};
+  const keep=()=>ls.set(dk,{rating:+q('#nR').value,nn:q('#nN').checked,fav_track:T3[0]||'',recos:T3,note:q('#nA').value,...(q('#nD').value!==jour?{date:q('#nD').value}:{})});
   /* venu de la bulle : elle garde aussi ce qui vient d'être écrit */
   const suit=()=>{if(o.edit)return;keep();const b=ls.get('uziBulle',null);if(b&&U.same(b,a))ls.set('uziBulle',{...b,note:q('#nA').value,fav:q('#nF').value})};
   /* pas de note tant qu'on n'a pas touché le curseur : le moindre geste dessus en donne une */
-  v.addEventListener('input',e=>{if(e.target.id==='nR')q('#nN').checked=false;draw();suit()});q('#nR').addEventListener('click',()=>{if(q('#nN').checked){q('#nN').checked=false;draw();suit()}});draw();
-  q('#nT').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tr[+b.dataset.k];q('#nF').value=q('#nF').value===t?'':t;draw();suit()};
+  v.addEventListener('input',e=>{if(e.target.id==='nF'){const t=e.target.value.trim();T3=t?[t,...T3.slice(1)]:T3.slice(1);if(!t)return suit()}if(e.target.id==='nR')q('#nN').checked=false;draw();suit()});q('#nR').addEventListener('click',()=>{if(q('#nN').checked){q('#nN').checked=false;draw();suit()}});draw();
+  q('#nT').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tr[+b.dataset.k],y=q('#nT').scrollTop;if(T3.includes(t))T3=T3.filter(x=>x!==t);else if(T3.length<3)T3=[...T3,t];else return U.toast('Trois sons, pas plus','Touche un son choisi pour l\'enlever.');q('#nF').value=T3[0]||'';draw();q('#nT').scrollTop=y;suit()};
   // on complète la fiche tout seul quand l'album a un lien Apple
   const dp=!old&&U.findable(a)?U.details(a).then(r=>{det=r;if(!tr.length&&r.tracklist.length){tr=r.tracklist;if(v.isConnected)draw()}}).catch(()=>{}):null;
   q('#nS').onclick=async()=>{
-    const p={date:q('#nD').value||dkey(),rating:q('#nN').checked?null:+q('#nR').value,fav_track:q('#nF').value.trim(),note:q('#nA').value.trim()};
+    const p={date:q('#nD').value||dkey(),rating:q('#nN').checked?null:+q('#nR').value,fav_track:(T3[0]||'').trim(),recos:T3.length>1?T3:undefined,note:q('#nA').value.trim()};
     if(p.date>dkey()){q('#nE').textContent='Cette date est dans le futur. Choisis aujourd\'hui ou avant.';return}
     const bt=q('#nS').textContent;q('#nS').disabled=true;q('#nS').textContent='Un instant…';
     if(dp&&!det)await Promise.race([dp,new Promise(r=>setTimeout(r,2500))]);
     if(!v.isConnected||!v.classList.contains('show'))return;
     try{
       if(o.edit){if(fige){delete p.rating;delete p.note}U.db.edit(old,p)}
-      else if(re)U.db.again(old,p);
+      else if(re){const{recos,...r}=p;U.db.again(old,r);if(recos&&U.db.local(old))U.db.edit(old,{recos})}
       else{const{start,acc,run,day,tracks,fav,sent,...b}=a;U.db.listen({...b,...(tr.length?{tracklist:tr}:{}),...(det||{}),title:a.title,artist:a.artist,cover:a.cover||(det&&det.cover)||'',year:a.year||(det&&det.year)||'',...p})}
     }catch(e){q('#nE').textContent=e.message;q('#nS').disabled=false;q('#nS').textContent=bt;return}
     if(!o.edit)ls.del(dk);const b=ls.get('uziBulle',null);if(b&&U.same(b,a))U.bulleEnd();
