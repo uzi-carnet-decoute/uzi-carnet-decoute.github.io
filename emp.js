@@ -11,14 +11,23 @@ function annees(){
 /* les tours du bord sont plus longs : ils portent plus d'albums */
 function tours(n){const m=n<=22?n:Math.min(46,Math.round(22+1.32*Math.sqrt(n-22))),T=m*(m-1)/2+.8*m,o=Array.from({length:m},(_,i)=>Math.max(1,Math.floor(n*(i+.8)/T)));let s=o.reduce((x,y)=>x+y,0);
   while(s>n){let k=0;o.forEach((x,i)=>{if(x>=o[k])k=i});o[k]--;s--}for(let i=m-1;s<n;i=(i+m-1)%m){o[i]++;s++}return o}
-/* la forme est tirée du tout premier album : elle ne change plus jamais */
+/* toujours un bout de doigt : un ovale, un cœur qui tourne et, en bas, deux coins où les lignes se séparent.
+   Ce sont les cinq premiers albums qui règlent le cœur, l'inclinaison et les coins ; ensuite chaque album ajoute son petit tremblé à sa ligne. Deux carnets n'ont donc jamais la même */
+const gr=a=>{let h=U.hash(U.nq(a.title)+'|'+U.nq(a.artist))>>>0;return()=>{h=(Math.imul(h^h>>>15,2246822519)+1013904223)>>>0;return(h^h>>>13)>>>0}},nb=g=>g()/4294967296;
 function traits(l,R,c){
-  let h=U.hash(U.nq(l[0].title)+l[0].date)>>>0;const al=()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296},P=[0,0,0,0].map(()=>al()*6.283);
-  const pt=(q,t)=>{const y=Math.sin(t),x=Math.cos(t),k=R*q*(1+.1*Math.sin(2*t+P[0]+q*2.2)+.055*Math.sin(3*t+P[1]-q*3)+.03*Math.sin(5*t+P[2]+q*5));return[c+k*x*.8,c+k*y*1.08-R*.05*(1-q)+Math.max(0,y)**2*R*.1*Math.sin(x*3+P[3])*q]};
+  const D=[0,1,2,3,4].map(i=>gr(l[i]||l[0])),z=D.map(nb),z2=D.map(nb),z3=D.map(nb),al=gr(l[0]),
+  sens=z[0]<.5?-1:1,pen=sens*(.10+.80*z[1]),lon=.05+.75*z[2]*z2[2],dx=sens*(.02+.12*z2[1]),dy=-.05-.13*z[3],e1=.55+.3*z[4],e2=Math.PI-.55-.3*z2[4],f1=.05+.1*z3[1],f2=.05+.1*z3[2],p1=z3[3]*6.283,p2=z3[4]*6.283,la=.80+.05*z2[0],
+  g=(t,a,s)=>{const d=Math.atan2(Math.sin(t-a),Math.cos(t-a));return Math.exp(-(d*d)/(s*s))},si=v=>v<0?-1:1,
+  pt=(q,t,w)=>{const x=Math.cos(t),y=Math.sin(t),k=q*q*(3-2*q)*.5+q*.5,m=4*q*(1-q),
+    ox=si(x)*Math.pow(Math.abs(x),.93)*la*(1+.05*y),oy=y>0?.99*Math.pow(y,.86):1.07*y,
+    /* le cœur : une boucle allongée, de plus en plus penchée vers le centre */
+    a=pen*Math.pow(1-q,.8),u=.76*(1-.30*lon)*x,v=.86*(1+.62*lon)*y,cx=u*Math.cos(a)-v*Math.sin(a),cy=u*Math.sin(a)+v*Math.cos(a),
+    r=q*(1+m*(f1*g(t,e1,.34)+f2*g(t,e2,.34)-.07*g(t,1.571,.42))+.012*Math.sin(3*t+p1)+.009*Math.sin(5*t+p2+q*3)+w(t));
+    return[c+R*(r*(cx*(1-k)+ox*k)+dx*(1-k)),c+R*(r*(cy*(1-k)+oy*k)+dy*(1-k))]};
   const G=tours(l.length),m=G.length,o=[];let k=0;
-  G.forEach((n,i)=>{const q=(i+.8)/m,a0=al()*6.283,tr=n>1?Math.min(.16,Math.max(.035,R/m*1.35/(R*q))):.12+al()*.12;
-    for(let j=0;j<n;j++){const a=l[k++],f=a0+6.283*j/n+tr/2,b=a0+6.283*(j+1)/n-tr/2,co=n===1&&m>2?[[f,f+(b-f)*(.56+al()*.1)],[f+(b-f)*(.7+al()*.05),b]]:[[f,b]];
-      o.push({a,w:R/m*(a.rating==null?.6:.26+.056*a.rating),s:co.map(([u,v])=>{const N=Math.max(4,Math.ceil((v-u)*20));return Array.from({length:N+1},(_,z)=>pt(q,u+(v-u)*z/N))})})}});
+  G.forEach((n,i)=>{const q=(i+.8)/m,a0=nb(al)*6.283,tr=n>1?Math.min(.16,Math.max(.035,R/m*1.35/(R*q))):.12+nb(al)*.12;
+    for(let j=0;j<n;j++){const a=l[k++],ga=gr(a),h1=nb(ga)*6.283,h2=nb(ga)*6.283,am=.13/m,w=n===1?t=>am*(Math.sin(3*t+h1)+Math.sin(4*t+h2)):()=>0,f=a0+6.283*j/n+tr/2,b=a0+6.283*(j+1)/n-tr/2,co=n===1&&m>2?[[f,f+(b-f)*(.56+nb(al)*.1)],[f+(b-f)*(.7+nb(al)*.05),b]]:[[f,b]];
+      o.push({a,w:R/m*.94*(a.rating==null?.6:.26+.056*a.rating),s:co.map(([u,v])=>{const N=Math.max(4,Math.ceil((v-u)*20));return Array.from({length:N+1},(_,z)=>pt(q,u+(v-u)*z/N,w))})})}});
   return o}
 const taille=(n,M)=>M*Math.min(1,.2+.8*Math.sqrt(n/22));
 const dess=(T,x='')=>T.map((t,i)=>`<path data-i="${i}" d="${t.s.map(p=>'M'+p.map(z=>z[0].toFixed(1)+' '+z[1].toFixed(1)).join('L')).join('')}" stroke="${CO[cle(t.a)]||TMP[cle(t.a)]||'#b84a72'}" stroke-width="${t.w.toFixed(2)}"${x?` style="--k:${(i/T.length).toFixed(3)}"`:''}/>`).join('');

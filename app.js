@@ -67,11 +67,18 @@ UZI.note=(a,o={})=>{
   /* pas de note tant qu'on n'a pas touché le curseur : le moindre geste dessus en donne une */
   v.addEventListener('input',e=>{if(e.target.id==='nF'){const t=e.target.value.trim();T3=t?[t,...T3.slice(1)]:T3.slice(1);if(!t)return suit()}if(e.target.id==='nR')q('#nN').checked=false;draw();suit()});q('#nR').addEventListener('click',()=>{if(q('#nN').checked){q('#nN').checked=false;draw();suit()}});draw();
   q('#nT').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tr[+b.dataset.k],y=q('#nT').scrollTop;if(T3.includes(t))T3=T3.filter(x=>x!==t);else if(T3.length<3)T3=[...T3,t];else return U.toast('Trois sons, pas plus','Touche un son choisi pour l\'enlever.');q('#nF').value=T3[0]||'';draw();q('#nT').scrollTop=y;suit()};
-  if(vo){const G=q('#nG'),va=(k,m)=>{G.style.setProperty('--p',k==='v'?1:0);G.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));q('#nA').hidden=k==='v';q('#nX').hidden=k!=='v';if(m)ls.set('uziAvis',k)};
-    U.voix.bloc(q('#nX'),vx&&{id:vx.id,s:vx.s,w:vx.w},x=>{vx=x;suit()},id=>!!(vx0&&vx0.id===id));G.onclick=e=>{const b=e.target.closest('button');if(b&&!gl)va(b.dataset.g,1)};
-    /* la goutte se laisse aussi glisser du doigt, comme sur l'iPhone */
-    let gl=0,x0=null,p0=0;const pp=()=>+G.style.getPropertyValue('--p');G.onpointerdown=e=>{x0=e.clientX;p0=pp();gl=0;G.classList.add('tenu')};G.onpointermove=e=>{if(x0==null||!gl&&Math.abs(e.clientX-x0)<6)return;if(!gl){gl=1;try{G.setPointerCapture(e.pointerId)}catch(x){}}G.style.setProperty('--p',Math.max(0,Math.min(1,p0+(e.clientX-x0)/(G.clientWidth/2))))};
-    G.onpointerup=G.onpointercancel=G.onpointerleave=e=>{if(x0==null||e.type==='pointerleave'&&gl)return;x0=null;G.classList.remove('tenu');if(gl){va((e.type==='pointercancel'?p0:pp())>.5?'v':'e',1);setTimeout(()=>gl=0,60)}};va(vx?'v':q('#nA').value.trim()?'e':ls.get('uziAvis','e'))}
+  if(vo){const G=q('#nG'),va=(k,m)=>{G.vers(k==='v'?1:0);G.querySelectorAll('button').forEach(b=>b.classList.remove('sur'));G.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));q('#nA').hidden=k==='v';q('#nX').hidden=k!=='v';if(m)ls.set('uziAvis',k)};
+    U.voix.bloc(q('#nX'),vx&&{id:vx.id,s:vx.s,w:vx.w},x=>{vx=x;suit()},id=>!!(vx0&&vx0.id===id));
+    /* la goutte se laisse aussi glisser du doigt. Elle est menée image par image : l'iPhone compte par points entiers, la suivre telle quelle saccade quand on va lentement */
+    let gl=0,x0=null,p0=0,x=G.p||0,vt=0,but=x,tenu=0,im=0,t0=0;const go=G.querySelector('i'),peint=()=>{go.style.transform=`translate3d(${x*100}%,0,0) scale(${1+.05*ech},${1+.2*ech})`};let ech=0;
+    const pas=t=>{const d=Math.min(.032,(t-t0)/1000||.016);t0=t;ech+=((tenu?1:0)-ech)*(1-Math.exp(-d/.07));if(tenu&&gl){const a=x;x+=(but-x)*(1-Math.exp(-d/.05));vt=(x-a)/d}else for(let k=0;k<4;k++){vt+=((but-x)*330-vt*27)*d/4;x+=vt*d/4}
+      peint();if(tenu||Math.abs(but-x)>.0008||Math.abs(vt)>.004||ech>.004)im=requestAnimationFrame(pas);else{im=0;x=but;vt=ech=0;peint()}},roule=()=>{if(!im){t0=performance.now();im=requestAnimationFrame(pas)}};
+    G.vers=k=>{but=k;if(G.pret)roule();else{x=k;peint();G.pret=1}};
+    G.onpointerdown=e=>{if(x0!=null||e.button)return;x0=e.clientX;p0=but;gl=0;tenu=1;try{G.setPointerCapture(e.pointerId)}catch(y){}roule()};
+    G.onpointermove=e=>{if(x0==null)return;if(!gl){if(Math.abs(e.clientX-x0)<4)return;gl=1;x0=e.clientX;p0=x}but=Math.max(0,Math.min(1,p0+(e.clientX-x0)/(G.clientWidth/2-4)));G.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('sur',(but>.5?1:0)===k))};
+    const lache=e=>{if(x0==null)return;x0=null;tenu=0;const b=G.getBoundingClientRect(),k=gl?but+Math.max(-.3,Math.min(.3,vt*.12))>.5:e.type==='pointercancel'?but>.5:e.clientX>b.left+b.width/2;gl=0;va(k?'v':'e',1);roule()};G.onpointerup=G.onpointercancel=lache;
+    /* clavier et lecteur d'écran : le doigt, lui, est déjà traité au-dessus */
+    G.onclick=e=>{const b=e.target.closest('button');if(b&&!e.detail)va(b.dataset.g,1)};va(vx?'v':q('#nA').value.trim()?'e':ls.get('uziAvis','e'))}
   // on complète la fiche tout seul quand l'album a un lien Apple
   const dp=!old&&U.findable(a)?U.details(a).then(r=>{det=r;if(!tr.length&&r.tracklist.length){tr=r.tracklist;if(v.isConnected)draw()}}).catch(()=>{}):null;
   q('#nS').onclick=async()=>{
