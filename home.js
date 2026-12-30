@@ -113,7 +113,8 @@ function memory(){
   let a,k;for(const [d,l] of M){a=L.find(x=>ago(x)===d);if(a){k=l;break}}
   if(!a){const c=L.filter(x=>ago(x)>=2&&x.rating>=8);if(c.length){a=c[U.hash(today)%c.length];k=`Il y a ${ago(a)} jours`}}
   if(!a){S.hidden=true;return}S.hidden=false;
-  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,1000)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}${U.mus(a,{c:'b3',f:'Le remettre'})}</div>`;
+  $('mem').innerHTML=`<button class="memc" id="memB">${img(a,1000)}<span class="mk">${k}</span></button><div class="memt"><h3>${esc(a.title)}</h3><p>${esc(a.artist)}${a.rating!=null?`. Tu lui as mis ${U.fr(a.rating)}/10`:''}.</p>${a.note?`<blockquote>${esc(a.note)}</blockquote>`:''}<div class="vxs0"></div>${a.fav_track?`<p class="ft">Ton préféré : ${esc(a.fav_track)}</p>`:''}${U.mus(a,{c:'b3',f:'Le remettre'})}</div>`;
+  if(U.voix&&U.mode!=='visite')U.voix.pose($('mem').querySelector('.vxs0'),a);
   U.palette(a).then(p=>{S.style.setProperty('--m1',p.dom);S.style.setProperty('--m2',p.acc)});$('memB').onclick=()=>U.album(a);
 }
 /* l'écran d'ouverture s'en va quand l'accueil est vraiment prêt : pochette, couleurs et lettres en place, d'un seul coup */
