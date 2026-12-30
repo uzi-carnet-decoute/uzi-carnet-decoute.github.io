@@ -3,8 +3,6 @@
 const U=UZI,{ls,esc,img}=U,X='<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 let L=[];U.data.then(d=>{L=d.L});
 const sons=a=>a.recos&&a.recos.length?a.recos:a.fav_track?[a.fav_track]:[];
-/* sur une pochette du carnet : le sticker n'est là que si on l'a collé */
-U.colle=(a,x)=>a.recos&&a.recos.length?SAC.sticker(a.recos,x):'';
 const plur=(n,s)=>`${n} ${s}${n>1?'s':''}`;
 
 /* ---------- le sticker ---------- */
@@ -15,7 +13,7 @@ U.reco=(a,suite)=>{
   const q=s=>v.querySelector(s),st=x=>q('.ret').innerHTML=SAC.sticker(T,x);
   U.palette(a).then(p=>{v.style.setProperty('--h1',p.vdom||p.dom);v.style.setProperty('--h2',p.vacc||p.acc)});
   const li=()=>{const y=q('.rel').scrollTop;q('.rel').innerHTML=!tr?'<p class="none">Je cherche les titres…</p>':tr.length?`<ol>${tr.map((t,k)=>{const i=T.indexOf(t);return`<li><button type="button" data-k="${k}" aria-pressed="${i>=0}"><i>${k+1}</i><span>${esc(t)}</span></button></li>`}).join('')}</ol>`:[0,1,2].map(k=>`<input type="text" data-t="${k}" maxlength="120" autocomplete="off" value="${esc(T[k]||'')}" placeholder="${['Un premier son','Un deuxième','Un troisième'][k]}" aria-label="Son ${k+1}">`).join('');q('.rel').scrollTop=y;bas()};
-  const bas=()=>{q('.reb').innerHTML=ok?`<button class="b1 j" type="button" data-l="un">L'envoyer à un pote</button><button class="b3" type="button" data-l="sac">Le mettre dans ${sacPlein()?'le':'un'} sac</button>`:`<button class="b1" type="button" data-l="colle"${T.length?'':' disabled'}>${suite?'C\'est bon':'Coller le sticker'}</button>`};
+  const bas=()=>{q('.reb').innerHTML=ok?`<button class="b1 j" type="button" data-l="un">L'envoyer à un pote</button><button class="b3" type="button" data-l="sac">Le mettre dans ${sacPlein()?'le':'un'} sac</button>`:`<button class="b1" type="button" data-l="colle"${T.length?'':' disabled'}>C'est bon</button>`};
   st();li();
   U.titles(a).then(t=>{tr=t;T=T.map(x=>t.find(y=>y===x)||t.find(y=>U.nu(y)===U.nu(x))||x);if(v.isConnected){st();li()}}).catch(()=>{tr=[];if(v.isConnected)li()});
   v.addEventListener('input',e=>{if(e.target.dataset.t==null)return;T=[...v.querySelectorAll('[data-t]')].map(i=>i.value.trim()).filter(Boolean);st();bas()});
@@ -23,7 +21,7 @@ U.reco=(a,suite)=>{
     if(b.dataset.k!=null){const t=tr[+b.dataset.k];if(T.includes(t))T=T.filter(x=>x!==t);else if(T.length<3)T.push(t);else return U.toast('Trois sons, pas plus','Touche un son choisi pour l\'enlever.');st('pose');return li()}
     const l=b.dataset.l;
     if(l==='colle'){const p={recos:[...T],fav_track:a.fav_track||T[0]};try{if(U.db.local(a))U.db.edit(a,p)}catch(x){return U.toast('Pas enregistré',x.message)}Object.assign(a,p);const m=L.find(x=>U.same(x,a));if(m&&m!==a)Object.assign(m,p);U.homeOld=true;
-      if(suite){v.close();return suite()}ok=1;v.classList.add('ok');q('h2').innerHTML='Collé.';q('.rei').textContent='Il reste sur la pochette, dans ton carnet.';q('.rel').innerHTML=`<p class="ren"><b>${esc(a.title)}</b>${esc(a.artist)}${a.year?', '+esc(a.year):''}</p>`;st('pose');v.firstChild.scrollTop=0;return bas()}
+      if(suite){v.close();return suite()}ok=1;v.classList.add('ok');q('h2').innerHTML='C\'est choisi.';q('.rei').textContent='Le sticker part avec l\'album, dans le sac.';q('.rel').innerHTML=`<p class="ren"><b>${esc(a.title)}</b>${esc(a.artist)}${a.year?', '+esc(a.year):''}</p>`;st('pose');v.firstChild.scrollTop=0;return bas()}
     if(l==='un'){v.close();return U.sac(a,1)}
     if(l==='sac'){v.close();return U.sac(a)}});
 };
