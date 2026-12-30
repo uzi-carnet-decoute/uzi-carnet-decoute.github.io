@@ -31,7 +31,7 @@ U.reco=(a,suite)=>{
 /* ---------- le sac ---------- */
 const lu=()=>{const s=ls.get('uziSac',null);return s&&Array.isArray(s.l)?s:{nom:'',mot:'',l:[]}},sacPlein=()=>lu().l.length>0;
 const voit=x=>L.find(a=>U.same(a,{title:x.t,artist:x.a}));
-const enLigne=()=>!!(U.cloud&&U.cloud.on&&U.cloud.sac);
+const enLigne=()=>!!(U.cloud&&U.cloud.sac);
 /* plus = un album à y mettre ; seul = un sac neuf, rien que pour lui (celui en cours n'est pas touché) */
 U.sac=async(plus,seul)=>{
   if(U.mode==='visite')return U.invite('Prépare<br>le tien.','Dans ton carnet, tu mets des albums dans un sac et tu l\'envoies à un pote.');
@@ -44,7 +44,7 @@ U.sac=async(plus,seul)=>{
   <label class="fl" for="saM">Un mot sur le sac</label><textarea id="saM" maxlength="90" rows="2" placeholder="Si tu veux. Il s'écrit dessus, au marqueur.">${esc(S.mot)}</textarea>
   <h3>Dans le sac</h3><div class="sal"></div><button class="b3 sa+" type="button" data-l="plus">Ajouter un album</button>
   <label class="fl" for="saD">De la part de</label><input id="saD" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Ton prénom, si tu veux" value="${esc(de)}">
-  <p class="sai">${enLigne()?'Ton sac est mis en ligne sous un lien court. Seules les personnes qui ont ce lien peuvent l\'ouvrir, sans compte.':'Sans compte, le lien est très long, parce que tout est écrit dedans. Avec un compte gratuit, il tient en une ligne.'}</p></div>
+  <p class="sai">Ton sac s'ouvre sans compte et sans rien installer. Seules les personnes qui ont le lien peuvent le voir.</p></div>
   <div class="sab"><button class="b1" type="button" data-l="envoie">Envoyer le sac</button><button class="lk ink" type="button" data-l="voir">Voir comme ton pote</button></div>`,'full sacf');
   const q=s=>v.querySelector(s);
   const paquet=()=>({nom:S.nom.trim(),de:de.trim(),mot:S.mot.trim(),l:S.l.map(x=>{const a=voit(x);return{t:a.title,a:a.artist,y:a.year,u:a.apple,c:a.cover,s:sons(a),m:(x.m||'').trim(),min:a.minutes}})});
