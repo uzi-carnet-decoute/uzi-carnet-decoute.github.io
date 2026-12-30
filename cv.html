@@ -98,6 +98,16 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .ph.jn{background:var(--j)}
 .ph .ca{position:absolute;right:0;top:34px;width:92%;height:auto;object-fit:fill}
 
+/* le mur de téléphones : deux files qui glissent en sens inverse, arrêtées hors de l'écran */
+.ph.mu{height:min(172vw,720px);background:var(--n)}
+.mi{position:absolute;left:50%;top:50%;display:flex;gap:16px;--l:min(43vw,190px);transform:translate(-50%,-50%) rotate(-9deg)}
+.mi>div{height:max-content;animation:mi 80s linear infinite paused}.mi>div+div{animation-direction:reverse}
+.mu.vu .mi>div{animation-play-state:running}
+@keyframes mi{from{transform:translate3d(0,25%,0)}to{transform:translate3d(0,-25%,0)}}
+.ip{display:block;position:relative;width:var(--l);margin-bottom:16px;padding:calc(var(--l)*.034);border-radius:calc(var(--l)*.165);background:#050505;border:calc(var(--l)*.013) solid #96918a}
+.ip:before{content:"";position:absolute;z-index:1;left:50%;top:calc(var(--l)*.062);width:29%;height:calc(var(--l)*.078);margin-left:-14.5%;border-radius:99px;background:#050505}
+.ip:after{content:"";position:absolute;right:calc(var(--l)*-.026);top:31%;width:calc(var(--l)*.014);height:13%;border-radius:0 2px 2px 0;background:#96918a}
+.ph.mu .ip img{position:static;display:block;width:100%;height:auto;aspect-ratio:420/911;object-fit:cover;border-radius:calc(var(--l)*.125);transform:none}
 .pl{background:var(--j);padding-block:clamp(80px,10vw,140px)}
 .pl ul{list-style:none;padding:0;margin-top:clamp(32px,4vw,56px)}
 .pl li{padding:20px 0;border-top:3px solid var(--n)}
@@ -121,10 +131,11 @@ footer p{max-width:60em}footer p+p{margin-top:8px}footer a{color:inherit}
  .avi{left:50%;right:4%;font-size:clamp(28px,2.6vw,42px)}
  .mo{left:73%;top:calc(var(--h)*.54);width:min(42vw,calc(var(--v)*80));gap:12px}
  .ap ul{grid-template-columns:repeat(2,1fr);gap:64px 40px}.ph{height:520px}
+ .tt{grid-row:span 2;display:flex;flex-direction:column}.ph.mu{flex:1;height:auto;min-height:520px}.mi{--l:230px}
  .pl .w{display:grid;grid-template-columns:1fr 1.15fr;gap:60px}.pl ul{margin:0}
 }
 :root.petit{--D:min(76vw,calc(var(--v)*38))}.petit .mn{top:calc(100% + 22px);font-size:16px}
-@media(prefers-reduced-motion:reduce){.et.to u{animation:none}}
+@media(prefers-reduced-motion:reduce){.mi>div{animation:none}.et.to u{animation:none}}
 </style>
 </head>
 <body>
@@ -151,6 +162,7 @@ footer p{max-width:60em}footer p+p{margin-top:8px}footer a{color:inherit}
   <li><div class="ph jn"><div class="te"><img src="vitrine/tirer.webp?v=1" width="720" height="1561" loading="lazy" alt="Écran d'accueil de Bakus : « Quel album aujourd'hui ? »"></div></div><h3>L'album du jour</h3><p>Un bouton, et la soirée est choisie.</p></li>
   <li><div class="ph"><img src="vitrine/etagere.webp?v=1" width="1102" height="1640" loading="lazy" alt="Une étagère de vinyles aux tranches colorées"></div><h3>L'étagère</h3><p>Les albums écoutés se rangent ici, datés sur la tranche.</p></li>
   <li><div class="ph fe"><img src="vitrine/fermeture.webp?v=1" width="1080" height="600" loading="lazy" alt="Une fermeture éclair qui s'ouvre sur une cassette"></div><h3>Selon son temps</h3><p>40 minutes devant soi ? On ouvre la fermeture jusque-là, Bakus sort les albums qui tiennent dedans.</p></li>
+  <li class="tt"><div class="ph mu"><div class="mi"><div><span class="ip"><img src="vitrine/ecrans/bulle.webp?v=1" width="420" height="911" loading="lazy" alt="La bulle d'écoute, avec le temps qui passe autour du disque"></span><span class="ip"><img src="vitrine/ecrans/mur.webp?v=1" width="420" height="911" loading="lazy" alt="Le mur de pochettes"></span><span class="ip"><img src="vitrine/ecrans/releve.webp?v=1" width="420" height="911" loading="lazy" alt="Le relevé du mois, façon ticket de caisse"></span><span class="ip"><img src="vitrine/ecrans/quiz.webp?v=1" width="420" height="911" loading="lazy" alt="Le quiz, avec une pochette en gros pixels"></span><span class="ip"><img src="vitrine/ecrans/badge.webp?v=1" width="420" height="911" loading="lazy" alt="Le badge de l'album du jour"></span><span class="ip"><img src="vitrine/ecrans/trajet.webp?v=1" width="420" height="911" loading="lazy" alt="Le trajet, d'un artiste à l'autre"></span><span class="ip"><img src="vitrine/ecrans/classement.webp?v=1" width="420" height="911" loading="lazy" alt="Le classement et son podium"></span><span class="ip"><img src="vitrine/ecrans/calendrier.webp?v=1" width="420" height="911" loading="lazy" alt="Le calendrier des écoutes"></span></div><div><span class="ip"><img src="vitrine/ecrans/bac.webp?v=1" width="420" height="911" loading="lazy" alt="Le bac à disques"></span><span class="ip"><img src="vitrine/ecrans/lineup.webp?v=1" width="420" height="911" loading="lazy" alt="Le line-up du mois, façon affiche de concert"></span><span class="ip"><img src="vitrine/ecrans/fil.webp?v=1" width="420" height="911" loading="lazy" alt="Le fil, qui relie les artistes entre eux"></span><span class="ip"><img src="vitrine/ecrans/partage.webp?v=1" width="420" height="911" loading="lazy" alt="Les cartes à partager"></span><span class="ip"><img src="vitrine/ecrans/trace.webp?v=1" width="420" height="911" loading="lazy" alt="Ma trace, le nombre d'albums écoutés"></span><span class="ip"><img src="vitrine/ecrans/artiste.webp?v=1" width="420" height="911" loading="lazy" alt="La page d'un artiste"></span><span class="ip"><img src="vitrine/ecrans/duel.webp?v=1" width="420" height="911" loading="lazy" alt="Le duel entre deux albums"></span><span class="ip"><img src="vitrine/ecrans/faceb.webp?v=1" width="420" height="911" loading="lazy" alt="La face B du badge, avec la note et les titres"></span></div></div></div><h3>Et tout le reste</h3><p>Le mur, le bac, le fil, le quiz, le relevé du mois : il y a toujours un coin à ouvrir.</p></li>
   <li><div class="ph jn"><img class="ca" src="vitrine/carnet.webp?v=4" width="900" height="1472" loading="lazy" alt="Un carnet partagé, vu sur deux téléphones"></div><h3>Le carnet à partager</h3><p>Un lien, et les amis voient les albums et les notes.</p></li>
  </ul>
 </div></section>
@@ -227,6 +239,10 @@ addEventListener('resize',()=>{if(taille()){mesure();part()}});
 mesure();p=but();pose(p);appris();if(!vu&&!calme.matches)setTimeout(()=>vu||requestAnimationFrame(geste),1300);
 addEventListener('load',()=>{mesure();part()});
 })();
+/* le mur de téléphones : chaque file est doublée pour tourner sans couture */
+(()=>{const w=document.querySelector('.mu');if(!w||!('IntersectionObserver' in window))return;
+w.querySelectorAll('.mi>div').forEach(c=>[...c.children].forEach(e=>{const k=e.cloneNode(true);k.firstChild.alt='';k.setAttribute('aria-hidden','true');c.append(k)}));
+new IntersectionObserver(([e])=>w.classList.toggle('vu',e.isIntersecting)).observe(w)})();
 /* même compteur anonyme que l'appli, avec les mêmes refus */
 try{let non=0;try{non=JSON.parse(localStorage.getItem('uziNonCompte'))===1}catch(e){}
 if(/[?&]essai\b/.test(location.search))try{sessionStorage.setItem('uziEssai',1)}catch(e){}
