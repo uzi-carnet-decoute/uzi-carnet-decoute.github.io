@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="mur.css?v=1798302125">
 <link rel="stylesheet" href="fil.css?v=1798302125">
 <link rel="stylesheet" href="sac.css?v=1798649707">
-<link rel="stylesheet" href="uzi.css?v=1798705877">
+<link rel="stylesheet" href="uzi.css?v=1798706650">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&family=Shadows+Into+Light+Two&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script defer src="uzi.js?v=1798674436"></script>
 <script defer src="musique.js?v=1798302125"></script>
@@ -264,18 +264,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 26px}
 .tabs button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--ink);background:none}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.tk{position:relative;width:min(100%,360px);margin:6px auto 10px;background:#fbfaf5;color:#1b1b1b;font:15px/1.45 "Courier Prime",monospace;padding:26px 22px 30px;transform:rotate(-1.2deg);filter:drop-shadow(0 12px 18px #0003);--z:radial-gradient(circle at 50% 0,transparent 6px,#000 6.5px);-webkit-mask:linear-gradient(#000,#000) 0 10px/100% calc(100% - 20px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) top/14px 10px repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 10px repeat-x;mask:linear-gradient(#000,#000) 0 10px/100% calc(100% - 20px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) top/14px 10px repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 10px repeat-x;background-image:linear-gradient(90deg,#0000000a,transparent 8%,transparent 92%,#0000000a)}
-.tk .c{text-align:center}
-.tk .shop{font:400 50px/.8 Bakus,Archivo,sans-serif}
-.tk .sm{font-size:12.5px;opacity:.75}
-.tk hr{border:0;border-top:1.5px dashed #1b1b1b88;margin:12px 0}
-.tk .l{display:flex;align-items:baseline;gap:6px;text-transform:uppercase}
-.tk .l span:first-child{flex:none}
-.tk .l i{flex:1;border-bottom:2px dotted #1b1b1b66;transform:translateY(-4px)}
-.tk .l b{flex:none}
-.tk .tot{font-weight:700;font-size:19px;margin-top:4px}
-.tk .bc{display:flex;justify-content:center;height:44px;margin:14px 0 4px}
-.tk .bc i{background:#1b1b1b;height:100%}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink)}
 .kpis div{background:var(--bg);padding:14px 14px 12px}
 .kpis div:first-child{grid-column:1/-1}
@@ -360,7 +348,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
     <button data-p="y" aria-pressed="false">Cette année</button>
     <button data-p="a" aria-pressed="false">Depuis le début</button>
   </div>
-  <div class="tk" id="kpis"></div>
+  <div class="dm" id="kpis"></div>
   <div class="cols">
     <div id="lup"></div>
   </div>
@@ -382,7 +370,7 @@ m();addEventListener('resize',m);addEventListener('pageshow',m);addEventListener
 <span id="upd" hidden></span>
 
 <script defer src="doigt.js?v=1798705669"></script>
-<script defer src="carnet.js?v=1798674436"></script>
+<script defer src="carnet.js?v=1798706650"></script>
 <script defer src="app.js?v=1798673400"></script>
 <script defer src="voix.js?v=1798670392"></script>
 <script defer src="dos.js?v=1798674436"></script>
@@ -395,7 +383,7 @@ m();addEventListener('resize',m);addEventListener('pageshow',m);addEventListener
 <script defer src="quiz.js?v=1798302125"></script>
 <script defer src="explore.js?v=1798674436"></script>
 <script defer src="nouv.js?v=1798657365"></script>
-<script defer src="paliers.js?v=1798302125"></script>
+<script defer src="paliers.js?v=1798706650"></script>
 <script defer src="home.js?v=1798670215"></script>
 <script defer src="pile.js?v=1798302125"></script>
 <script defer src="guide.js?v=1798479656"></script>
@@ -405,7 +393,8 @@ m();addEventListener('resize',m);addEventListener('pageshow',m);addEventListener
 <script defer src="lineup.js?v=1798460916"></script>
 <script defer src="classement.js?v=1798302125"></script>
 <script defer src="moi.js?v=1798705669"></script>
-<script defer src="emp.js?v=1798674436"></script>
+<script defer src="emp.js?v=1798706650"></script>
+<script defer src="releve.js?v=1798706650"></script>
 <script defer src="sauve.js?v=1798705877"></script>
 <script defer src="infos.js?v=1798705669"></script>
 <script defer src="rappel.js?v=1798304036"></script>

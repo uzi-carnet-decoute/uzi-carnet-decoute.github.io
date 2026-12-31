@@ -1,4 +1,4 @@
-/* Bakus · badge, calendrier, relevé, grille et mur de pochettes */
+/* Bakus · badge, calendrier, grille et mur de pochettes */
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -122,21 +122,8 @@ function cal(){
 UZI.recal=()=>{if($('cal').innerHTML)cal()};
 
 /* ---------- récap ---------- */
-const streaks=L=>UZI.record(L.flatMap(UZI.jours));
-function barsHTML(m,lab){const e=Object.entries(m).sort((p,q)=>q[1]-p[1]).slice(0,5);if(!e.length)return '<p class="none">Rien encore.</p>';const mx=e[0][1];return e.map(([k,v])=>`<div class="bar"><em>${esc(lab?lab(k):k)}</em><span><i style="width:${v/mx*100}%"></i></span><b>${v}</b></div>`).join('')}
 function recap(){
-  const now=new Date(),L=A.filter(a=>{const d=pd(a.date);return per==='a'||(d.getFullYear()===now.getFullYear()&&(per==='y'||d.getMonth()===now.getMonth()))});
-  const min=L.reduce((s,a)=>s+(a.minutes||Math.round(secs(a.duration)/60)||0),0),R=L.filter(a=>a.rating!=null);
-  const art={},gen={},day={};L.forEach(a=>{art[a.artist]=(art[a.artist]||0)+1;if(a.genre)gen[a.genre]=(gen[a.genre]||0)+1;const w=(pd(a.date).getDay()+6)%7;day[w]=(day[w]||0)+1});
-  const k=[[L.length,'albums écoutés',1],[min>=120?(min/60).toFixed(1).replace('.',','):min,min>=120?'heures':'minutes'],[Object.keys(art).length,'artistes différents'],[R.length?(R.reduce((s,a)=>s+ +a.rating,0)/R.length).toFixed(1).replace('.',','):'–','note moyenne'],[streaks(L),'meilleure série (jours)']];
-  const now2=new Date(),hh=String(now2.getHours()).padStart(2,'0')+':'+String(now2.getMinutes()).padStart(2,'0');
-  const ln=(l,v)=>`<div class="l"><span>${l}</span><i></i><b>${esc(v)}</b></div>`;
-  const tm=min>=60?`${Math.floor(min/60)} h ${String(min%60).padStart(2,'0')}`:`${min} min`;
-  const avg=R.length?(R.reduce((s,a)=>s+ +a.rating,0)/R.length).toFixed(1).replace('.',',')+'/10':'—';
-  $('kpis').innerHTML=`<div class="c"><div class="shop">Bakus</div><div class="sm">${esc({m:'Relevé du mois',y:'Relevé de l\'année',a:'Relevé complet'}[per])} — ${esc(fdate(key(now2)))} ${hh}</div></div><hr>
-  ${ln('Albums écoutés',L.length)}${ln('Temps d\'écoute',tm)}${ln('Artistes',new Set(L.flatMap(a=>UZI.names(a.artist))).size)}${ln('Note moyenne',avg)}${ln('Meilleure série',streaks(L)+' j')}<hr>
-  <div class="l tot"><span>Total</span><i></i><b>${L.length} album${L.length>1?'s':''}</b></div><div class="l sm"><span>Payé en</span><i></i><b>oreilles</b></div><hr>
-  <div class="c sm">Merci de votre visite<br>À la prochaine écoute</div><div class="tks">${DOIGT.encre(A)}</div><div class="c sm">N° ${String(L.length).padStart(6,'0')}</div>`;
+  if(UZI.disque)UZI.disque(A,per);else UZI._disque=[A,per];
   UZI.lineup&&UZI.lineup(A,per);
   UZI.classe&&UZI.classe(A);
 }
