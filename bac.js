@@ -19,6 +19,8 @@ function quad(w,h,[a,b,c,d]){
 function place(d,u){
   if(u<0){const t=-u;return{y:d.y0-.35*t,z:d.z0-3.5*Math.pow(t,1.45),l:d.l0-24*Math.min(1,t*1.6),o:1}}
   const a=Math.min(1,u);return{y:d.y0+a*d.g0+Math.max(0,u-1)*d.g,z:d.z0+(d.z1-d.z0)*a,l:d.l0+(d.l1-d.l0)*a,o:u>d.n-1?Math.max(0,d.n-u):1}}
+/* des disques posés à leur place dans la rangée (0 devant) : pour l'ampoule (scenes.js) */
+U.bacPose=l=>l.map(u=>{const d=DEC.c,q=place(d,u);return{t:quad(260,260,coins(d,0,q.y,q.z,q.l)),o:q.o,n:Math.min(.42,d.om+u*.028)}});
 /* ---------- ce qu'il y a dans le bac ---------- */
 let D=null,no=0;
 function remplis(j){

@@ -83,5 +83,7 @@ function podium(s,pod,titre,ouvert){
   d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fin()}};
   const place=()=>{const a=s.getBoundingClientRect(),b=pod.getBoundingClientRect();if(!b.height)return;d.style.top=b.top-a.top-14+'px';d.style.height=b.height+25+'px';if(z.taille()){z.o.A=z.W*.86;z.o.L=z.H*1.1}pose(x)},o=new ResizeObserver(()=>{if(d.isConnected)place();else o.disconnect()});o.observe(pod);o.observe(s);place();
   pres(d,()=>images().then(I=>{z.I=I;d.classList.add('pret');pose(x)}).catch(()=>fin()))}
-U.ferm={minutes,podium};
+/* la même, dessinée seule pour l'ampoule (scenes.js) : rend une fonction qui la tire jusqu'à m minutes (60 au bout) */
+const dessin=async c=>{const I=await images(),z=new Zip(c,{u:33,A:215,L:262,nez:.95});if(!z.taille())return null;z.I=I;return m=>{z.s=40+(m-MIN)*7.5;z.dessine()}};
+U.ferm={minutes,podium,dessin};
 })();
