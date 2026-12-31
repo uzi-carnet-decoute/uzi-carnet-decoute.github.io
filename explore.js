@@ -29,7 +29,7 @@ const outQ=a=>{for(let i=Q.length-1;i>=0;i--)if(Q[i]===a||U.same(Q[i],a))Q.splic
 /* le carnet a changé : on remet tout à jour sans bouger de place */
 function soft(){
   index();prevoir(1500);U.etagere&&U.etagere();U.homeOld=U.filOld=true;if(U.tab()==='today')U.homeFresh();U.moiFresh&&U.moiFresh();
-  if(!built)return;const y=scrollY,n=shown;U.pourtoi&&U.pourtoi();U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
+  if(!built)return;const y=scrollY,n=shown;U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<n&&!$('exP').hidden)draw(true);if(U.tab()==='explore')scrollTo(0,y);
 }
 
 U.soft=soft;
@@ -242,7 +242,7 @@ function door(){
   U.load('fil.js').then(()=>ICEfil.preview($('fdC'))).then(r=>{if(r)$('fdN').textContent=`${r.n} artistes, ${r.e} connexions. Qui a fait un son avec qui ?`}).catch(()=>{});
 }
 function build(){
-  if(built)return;built=true;brancheAz();U.pourtoi&&U.pourtoi();U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
+  if(built)return;built=true;brancheAz();U.bac&&U.bac();U.trajet&&U.trajet();U.quiz&&U.quiz();draw();while(view==='albums'&&shown<back0&&!$('exP').hidden)draw(true);
   door();
   $('exQ').oninput=()=>draw();$('exP').onclick=()=>draw(true);$('exAdd').onclick=()=>U.add();$('exFill').onclick=()=>U.fill();$('exQ').onfocus=()=>setTimeout(()=>$('exQ').scrollIntoView({behavior:'smooth',block:'start'}),250);
   $('exM').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;draw()};

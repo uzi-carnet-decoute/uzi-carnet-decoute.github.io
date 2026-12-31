@@ -46,12 +46,12 @@ function dessine(){
   const du=k=>O.filter(a=>a.date.slice(0,7)===k);
   cur={l,t,moy};
   e.innerHTML=`<button type="button" class="dmp" ${n?'':'disabled'} aria-label="${n?`${esc(t)} : voir le relevé`:esc(t)}">${face(l,t)}</button>
-  ${n?`<button type="button" class="dmo">Voir le relevé</button><p class="dms">${pl(n,'album')}, ${h(som(l))}</p>`:`<p class="dms">${per==='m'&&!mo?`Le premier album que tu notes en ${nomM(K)} ouvre ce disque.`:'Rien sur ce disque pour l\'instant.'}</p>`}
+  ${n?`<button type="button" class="dvo">Voir le relevé</button><p class="dms">${pl(n,'album')}, ${h(som(l))}</p>`:`<p class="dms">${per==='m'&&!mo?`Le premier album que tu notes en ${nomM(K)} ouvre ce disque.`:'Rien sur ce disque pour l\'instant.'}</p>`}
   ${D.length>1?`<div class="dmr" role="group" aria-label="Tes disques">${D.map(k=>{const s=per==='m'&&k===K;return`<button type="button" data-mo="${k}" aria-pressed="${s}"><span><i>${pochette(du(k),1)}</i><b>${maj(nomM(k))}</b></span><small>${du(k).length?pl(du(k).length,'album'):'Vide'}${k.slice(0,4)===an?'':`, ${k.slice(0,4)}`}</small></button>`}).join('')}</div>`:''}`;
   if(U.empCo)U.empCo.couleurs(O,()=>{const z=e.querySelector('.dmp>div');if(z)z.innerHTML=pochette(l);e.querySelectorAll('.dmr button').forEach(b=>{b.querySelector('i').innerHTML=pochette(du(b.dataset.mo),1)})});
 }
 $('kpis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.matches('.dmp,.dmo'))return retourne();
+  if(b.matches('.dmp,.dvo'))return retourne();
   if(b.dataset.mo){const x=e.currentTarget.querySelector('.dmr'),s=x?x.scrollLeft:0,now=new Date();per='m';mo=b.dataset.mo===cle(now.getFullYear(),now.getMonth())?null:b.dataset.mo;document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.p==='m'&&!mo));dessine();const y=e.currentTarget.querySelector('.dmr');if(y)y.scrollLeft=s;const r=e.currentTarget.getBoundingClientRect();if(r.top<0)scrollTo({top:scrollY+r.top-20,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 U.disque=(l,p)=>{A=l;per=p;mo=null;dessine()};
 if(U._disque)U.disque(...U._disque);
