@@ -9,11 +9,11 @@ function pochette(l,mi){const G=DOIGT.annees(A),g=G.find(x=>x.l.includes(l[l.len
   return`<svg${mi?' class="mi"':''} viewBox="12 2 176 208" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${DOIGT.dess(T,co,i=>S.has(T[i].a)?'':` opacity="${mi?.22:.34}"`)}</svg>`}
 const face=(l,t)=>`<div>${pochette(l)}</div><b class="${t.length>10?'lg':''}">${esc(t)}</b><em>Bakus</em>`;
 /* ---------- le dos : papier crème, face A et face B, dans l'ordre d'écoute ---------- */
-const tete=()=>{const l=cur.l,m=som(l),n=l.length,ar=U.croises?U.croises(l):new Set(l.flatMap(a=>U.names(a.artist))).size,c=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
-  return`<div class="dvh"><h2>${esc(cur.t)}</h2><div class="dvt">${c(n,n>1?'albums':'album')}${c(m>=6000?Math.round(m/60)+' h':h(m),"d'écoute")}${c(ar,ar>1?'artistes rencontrés':'artiste rencontré')}</div></div>`};
+const tete=()=>{const l=cur.l,m=som(l),n=l.length,ar=U.croises?U.croises(l):new Set(l.flatMap(a=>U.names(a.artist))).size,c=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`;
+  return`<div class="dvh"><h2>${esc(cur.t)}</h2><dl class="dvt">${c(n>1?'Albums écoutés':'Album écouté',n)}${c("Temps d'écoute",m>=60000?Math.round(m/60)+' h':h(m))}${c(ar>1?'Artistes rencontrés':'Artiste rencontré',ar)}</dl></div>`};
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function dos(){
-  const l=cur.l,m=Math.ceil(l.length/2),ans=new Set(l.map(a=>a.date.slice(0,4))).size>1,d=a=>{const[y,mm,j]=a.date.split('-');return`${+j===1?'1er':+j} ${MC[mm-1]}${ans?' '+y:''}`};
+  const l=cur.l,m=Math.ceil(l.length/2),ans=new Set(l.map(a=>a.date.slice(0,4))).size>1,d=a=>{const[y,mm,j]=a.date.split('-');return`${+j===1?'1er':+j}\u00a0${MC[mm-1]}${ans?'\u00a0'+y:''}`};
   const f=(n,x,o)=>x.length?`<h3 class="dvl">Face ${n}</h3>${x.map((a,i)=>`<button type="button" class="dvl dvr" data-al="${o+i}"><i>${n}${i+1}</i>${U.img(a,150,o+i>14?'loading="lazy" decoding="async"':'')}<span><b>${esc(a.title)}</b><small>${esc(a.artist)}, ${d(a)}</small></span><u>${a.rating==null?'–':esc(U.fr(a.rating))}</u></button>`).join('')}`:'';
   return`<div class="dvp">${tete()}<button class="ic x" data-x aria-label="Refermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${f('A',l.slice(0,m),0)}${f('B',l.slice(m),m)}<div class="dvf"><em>Bakus</em>${DOIGT.encre(A)}</div></div>`}
 /* ---------- la pochette s'approche, se retourne et grandit. Rien que des déplacements calculés d'avance et confiés à la puce graphique : la page n'est jamais redessinée pendant le mouvement ---------- */
