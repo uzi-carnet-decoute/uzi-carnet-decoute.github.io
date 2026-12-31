@@ -171,6 +171,30 @@ UZI.pick20=save=>{
   artists();
 };
 
+/* ---------- « Pour toi » : trois albums, chacun tiré d'un album bien noté. On part toujours d'un album précis chez Deezer, jamais d'un nom seul : pas d'homonyme ---------- */
+U.trois=async(nb=3)=>{
+  const d=await U.data,keep=await free(),R=d.L.filter(a=>+a.rating>=7),out=[],pris=new Set(),T=[...d.L,...d.Q];if(!R.length)return[];
+  const la=a=>T.some(x=>bare(x.title)===bare(a.title)&&U.names(x.artist).some(n=>sq(n)===sq(a.artist))),deja=new Set(T.flatMap(a=>U.names(a.artist).map(sq)));
+  const src=[...mix(R.filter(a=>a.rating>=9)),...mix(R.filter(a=>a.rating>=8&&a.rating<9)),...mix(R.filter(a=>a.rating<8))].slice(0,12);
+  /* un album parmi les trois plus aimés de l'artiste, avec le nom de tous ceux qui le signent */
+  const un=async(id,name)=>{if(pris.has(sq(name))||!libre(name))return null;const non=await U.ecartes(name),l=mix((await albums(id,name)).filter(a=>a.cover&&!PASV.test(sobre(a.title))&&!non.includes(nq(a.title))&&keep(a)&&!la(a)).sort((p,q)=>q.fans-p.fans).slice(0,3));
+    for(const a of l){const c=await dz('album/'+a.dz).catch(()=>null);if(!c||(c.nb_tracks||9)<5)continue;const N=(c.contributors||[]).map(x=>x.name).filter(Boolean);if(N.some(n=>!libre(n)||pris.has(sq(n))))continue;
+      if(N.length>1&&N.length<4&&N.some(n=>sq(n)===sq(name)))a.artist=N.slice(0,-1).join(', ')+' & '+N[N.length-1];return a}return null};
+  const voies={
+    async meme(a,P){for(const p of mix(P)){const x=await un(p.id,p.name);if(x)return[x,P.length>1?`On y retrouve ${p.name}.`:`Un autre album de ${p.name}.`]}},
+    async feat(a,P,z){const S=mix((d.F[a.title]||U.featsOf(a)).flatMap(([t,g])=>g.map(n=>[t,n]))).filter(([t,n])=>!pris.has(sq(n))&&libre(n)).slice(0,3);if(!S.length)return;const L=((await dz(`album/${z}/tracks?limit=200`)).data)||[];
+      for(const[t,n]of S){const s=L.find(x=>U.nu(x.title)===U.nu(t)),c=s&&((await dz('track/'+s.id)).contributors||[]).find(c=>sq(c.name)===sq(n));if(!c)continue;const x=await un(c.id,c.name);if(x)return[x,`${c.name}, tu l'as entendu sur « ${t} ».`]}},
+    async voisin(a,P){const p=P[0],l=mix(((await dz(`artist/${p.id}/related?limit=20`)).data||[]).filter(r=>r.nb_album>1&&r.nb_fan>800&&!deja.has(sq(r.name))).slice(0,9)).slice(0,3);
+      for(const r of l){const x=await un(r.id,r.name);if(x)return[x,`${r.name}, dans le même univers que ${p.name}.`]}}};
+  for(const a of src){if(out.length>=nb)break;
+    try{const z=await U.chezDeezer(a);if(!z)continue;const c=await dz('album/'+z),N=U.names(a.artist).map(sq),P=(c.contributors||[c.artist]).filter(p=>p&&N.includes(sq(p.name)));if(!P.length)continue;
+      const o=['meme','feat','voisin'],k=out.length%3;let r=null;for(const v of[...o.slice(k),...o.slice(0,k)]){r=await voies[v](a,P,z).catch(()=>null);if(r)break}
+      if(!r)continue;U.names(r[0].artist).forEach(n=>pris.add(sq(n)));out.push({...r[0],de:{title:a.title,rating:+a.rating},pk:r[1]})}catch(e){}}
+  await within(complete(out),8000);return out.map(a=>({...tidy(a),...(a.dz?{dz:a.dz}:{}),de:a.de,pk:a.pk}))};
+/* « pas pour moi » : plus jamais proposé */
+U.pasMoi=a=>ls.set('uziNon',[...new Set([...ls.get('uziNon',[]),K(a)])].slice(-400));
+U.encoreLibre=async()=>{const k=await free();return a=>k(a)&&libre(a.artist)};
+
 /* ---------- remplir ma pile, à la demande ---------- */
 UZI.fill=async()=>{
   if(U.mode==='visite')return U.invite('Remplis<br>la tienne.','Dans ton carnet, tu dis ce que tu veux écouter et Bakus te propose 10 ou 20 albums.');
