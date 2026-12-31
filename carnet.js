@@ -124,7 +124,6 @@ UZI.recal=()=>{if($('cal').innerHTML)cal()};
 /* ---------- récap ---------- */
 function recap(){
   if(UZI.disque)UZI.disque(A,per);else UZI._disque=[A,per];
-  UZI.lineup&&UZI.lineup(A,per);
   UZI.classe&&UZI.classe(A);
 }
 

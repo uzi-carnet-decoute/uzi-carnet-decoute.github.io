@@ -25,7 +25,7 @@ const VN=5,NV=[
  ['Parcours<br>ton étagère.','Dans Carnet, tous tes albums sont rangés comme des vinyles. Une étiquette avec la date ? Tu l\'as écouté. Touche-le pour sortir sa fiche.',13],
  ['Tapisse<br>ton mur.','Tes pochettes, collées sur un mur de briques. Plus ta note est haute, plus la pochette est grande. Trois styles à essayer.',16,3],
  ['File à<br>la bonne lettre.','Dans « Tout ton carnet », glisse ton doigt sur l\'alphabet à droite. Ça marche pour les albums et pour les artistes.',14],
- ['Fais ton<br>classement.','Deux albums à égalité ? Tranche en duel. Juste au-dessus, dans Moi : ton relevé du mois et ton affiche de festival.',19,5],
+ ['Fais ton<br>classement.','Deux albums à égalité ? Tranche en duel. Juste au-dessus, dans Moi : ton mois pressé en disque.',19,5],
  ['Tire<br>le fil.','Qui a fait un son avec qui ? Tes artistes reliés les uns aux autres. Touche une photo pour suivre ses connexions.',15,10],
  ['Partage<br>ton écoute.','Cinq styles d\'image à envoyer ou à mettre en story. Touche « Partager » sous un badge.',18]];
 const vus=()=>ls.get('uziGuideN',0)>=VN;

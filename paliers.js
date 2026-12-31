@@ -4,7 +4,7 @@
 const U=UZI,$=id=>document.getElementById(id);
 const P=[
  {n:3,id:'wall',t:'Le mur.',p:'Tes pochettes, collées sur un mur. Plus ta note est haute, plus la pochette est grande.',v(){ICEtab('carnet');setTimeout(()=>$('wall').scrollIntoView({behavior:'smooth'}),700)}},
- {n:5,id:'recap',t:'Le relevé.',p:'Ton mois pressé en disque, ton affiche de festival et ton classement en duels, rien qu\'avec tes albums.',v(){ICEtab('recap');setTimeout(()=>$('recap').scrollIntoView({behavior:'smooth'}),350)}},
+ {n:5,id:'recap',t:'Le relevé.',p:'Ton mois pressé en disque et ton classement en duels, rien qu\'avec tes albums.',v(){ICEtab('recap');setTimeout(()=>$('recap').scrollIntoView({behavior:'smooth'}),350)}},
  {n:10,id:'exFil',t:'Le fil.',p:'Qui a fait un son avec qui ? Tous tes artistes, reliés les uns aux autres.',v(){ICEtab('fil')}},
  {n:20,id:'exQz',t:'Le quiz.',p:'Chaque jour, trois albums que tu as écoutés, en gros pixels. Retrouve l\'artiste, le nom, l\'année et un son.',v(){ICEtab('explore');setTimeout(()=>$('exQz').scrollIntoView({behavior:'smooth',block:'center'}),700)}}];
 const reste=n=>`${n} album${n>1?'s':''}`;
