@@ -159,7 +159,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&i<A.length-1)show(i+1);if(e.key==='ArrowRight'&&i>0)show(i-1)});
 $('prev').onclick=()=>show(i+1);$('next').onclick=()=>show(i-1);
 $('mp').onclick=()=>{cm.setMonth(cm.getMonth()-1);cal()};$('mn').onclick=()=>{cm.setMonth(cm.getMonth()+1);cal()};
-let ly=scrollY,lt=0;addEventListener('scroll',()=>{const now=Date.now();if(Math.abs(scrollY-ly)>140&&now-lt>1800&&scrollY<900){kick();lt=now}ly=scrollY},{passive:true});
+let ly=scrollY,lt=0;addEventListener('scroll',()=>{const now=Date.now();if(Math.abs(scrollY-ly)>140&&now-lt>1800&&scrollY<900&&scrollY>=0){kick();lt=now}ly=scrollY},{passive:true});
 addEventListener('claude:export',e=>e.detail.setRows('#grid',A.map(a=>({Date:a.date,Album:a.title,Artiste:a.artist,Année:String(a.year),Note:a.rating??''}))));
 
 fetch('data/albums.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
