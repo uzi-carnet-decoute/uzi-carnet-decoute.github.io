@@ -120,7 +120,7 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .fi .ob{position:relative;width:min(80vw,460px);height:min(82vw,470px);margin:clamp(44px,6vw,70px) auto 0;--D:min(80vw,460px)}
 .fi .ob .d{top:50%}.fi .ob .po{top:92%}.fi .ob .ba{top:92%}
 footer{background:var(--n);color:#cfcabf;font-size:14px;position:relative;z-index:4;padding-block:30px calc(34px + env(safe-area-inset-bottom))}
-.emd{display:block;margin:4px 0 24px;transform:rotate(-6deg)}footer p{max-width:60em}footer p+p{margin-top:8px}footer a{color:inherit}
+.emd{display:block;margin:4px 0 24px}footer p{max-width:60em}footer p+p{margin-top:8px}footer a{color:inherit}
 
 @media(min-width:820px) and (min-aspect-ratio:1/1){
  :root{--D:min(40vw,calc(var(--v)*66))}
@@ -249,6 +249,13 @@ if(/[?&]essai\b/.test(location.search))try{sessionStorage.setItem('uziEssai',1)}
 try{non=non||!!sessionStorage.getItem('uziEssai')}catch(e){}
 non=non||/[?&]essai\b/.test(location.search)||navigator.webdriver===true||/claude|headless|\bbot|bot\/|crawler|spider|facebookexternalhit/i.test(navigator.userAgent);
 if(/(^|\.)bakus\.app$/.test(location.hostname)&&!non&&navigator.globalPrivacyControl!==true&&navigator.doNotTrack!=='1')fetch('https://uzi-carnet.goatcounter.com/count?'+new URLSearchParams({p:'/scan',rnd:Math.random().toString(36).slice(2,9)}),{mode:'no-cors',credentials:'omit',keepalive:true}).catch(()=>{})}catch(e){}
+</script>
+<script defer src="doigt.js?v=1798705669"></script>
+<script>
+/* l'empreinte du bas est celle du premier carnet Bakus, dessinée avec ses albums du moment : quand il grandit, elle grandit. L'image fixe reste en secours */
+addEventListener('load',()=>{const e=document.querySelector('.emd');if(!e||!window.IntersectionObserver||!window.DOIGT)return;const o=new IntersectionObserver(async x=>{if(!x.some(y=>y.isIntersecting))return;o.disconnect();
+try{const A=await(await fetch('data/albums.json',{cache:'no-cache'})).json(),G=DOIGT.annees(A),l=G[G.length-1].l,C=new Map();for(let i=0;i<l.length;i+=8)await Promise.all(l.slice(i,i+8).map(a=>DOIGT.teinte(a.cover).then(c=>C.set(a,c)).catch(()=>{})));
+const d=document.createElement('div');d.innerHTML='<svg class="emd" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" width="92" height="97" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">'+DOIGT.dess(DOIGT.traits(l,DOIGT.taille(l.length,88),100),a=>C.get(a)||'#b84a72')+'</svg>';e.replaceWith(d.firstChild)}catch(x){}},{rootMargin:'600px'});o.observe(e)});
 </script>
 </body>
 </html>

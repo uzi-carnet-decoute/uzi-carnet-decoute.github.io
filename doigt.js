@@ -26,9 +26,9 @@ function traits(l,R,c){
 const taille=(n,M)=>M*Math.min(1,.2+.8*Math.sqrt(n/22));
 /* co(album) : la couleur du trait ; x(i) : ce qu'on ajoute au trait */
 const dess=(T,co,x)=>T.map((t,i)=>`<path d="${t.s.map(p=>'M'+p.map(z=>z[0].toFixed(1)+' '+z[1].toFixed(1)).join('L')).join('')}" stroke="${co(t.a)}" stroke-width="${t.w.toFixed(2)}"${x?x(i,T.length):''}/>`).join('');
-/* à l'encre, d'une seule couleur, telle qu'elle était le jour de cet album (ou aujourd'hui). Le trait de l'album ressort un peu */
-function encre(L,a,coul='currentColor'){const G=annees(L);if(!G.length)return'';let l=G[G.length-1].l;if(a){const g=G.find(g=>g.l.includes(a));if(!g)return'';l=g.l.slice(0,g.l.indexOf(a)+1)}
-  return`<svg class="empi" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${dess(traits(l,taille(l.length,88),100),()=>coul,a?i=>i<l.length-1?' opacity=".62"':'':null)}</svg>`}
+/* à l'encre, d'une seule couleur. C'est toujours celle d'aujourd'hui : quand elle grandit, elle grandit partout. Avec `a`, le trait de cet album ressort un peu */
+function encre(L,a,coul='currentColor'){const G=annees(L);if(!G.length)return'';const l=G[G.length-1].l,k=a?l.indexOf(a):-1;
+  return`<svg class="empi" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${dess(traits(l,taille(l.length,88),100),()=>coul,k<0?null:i=>i===k?'':' opacity=".62"')}</svg>`}
 /* la couleur la plus franche d'une pochette (la médiane de ses points les plus vifs). Jamais trop sombre : elle se perdrait sur le noir */
 const teinte=(u,u2)=>new Promise((y,n)=>{if(!u)return n();const im=new Image(),va=x=>{if(/^https?:/.test(x))im.crossOrigin='anonymous';else im.removeAttribute('crossorigin');im.src=x};let d2=0;im.dataset.ko=1;im.onerror=()=>{if(d2||!u2||u2===u)return n();d2=1;va(u2)};im.onload=()=>{try{
   const N=36,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data,P=[];

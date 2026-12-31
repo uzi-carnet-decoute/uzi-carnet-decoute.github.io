@@ -3,7 +3,7 @@
 const U=UZI,{ls}=U;
 const MAIL='contact@bakus.app'; // adresse de contact. Vide : la page publique ci-dessous prend le relais
 const COMPTE='uzi-carnet';         // code GoatCounter (le « xxx » de xxx.goatcounter.com). Vide : rien n'est compté
-const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/issues',MAJ='30 décembre 2026';
+const PAGE='https://github.com/uzi-carnet-decoute/uzi-carnet-decoute.github.io/issues',MAJ='31 décembre 2026';
 
 /* ---------- compteur : anonyme, sans cookie, et chacun peut le couper ---------- */
 /* ni les robots, ni les vérifications, ni une visite ouverte avec ?essai (jusqu'à la fermeture de l'onglet) */
@@ -31,6 +31,7 @@ U.infos=()=>{
   const v=U.sheet(`<div class="nt0 leg">${X}<h2 class="hh">Tes données,<br>en clair</h2>
   <p>Pas de pub, pas de revente, pas de cookie publicitaire. Voici ce que Bakus garde, et pourquoi.</p>
   ${B('Sans compte','Ton carnet reste dans ce navigateur, sur cet appareil. Personne d\'autre ne le voit. Il disparaît si tu effaces les données du navigateur, et certains navigateurs les effacent d\'eux-mêmes quand tu ne viens plus.')}
+  ${B('Les sauvegardes','Bakus garde sur ton appareil une copie de ton carnet par jour, pendant 14 jours, puis une par mois pendant un an. Elles ne sont pas mises en ligne. Elles sont effacées si tu te déconnectes ou si tu effaces ton carnet.')}
   ${B('Si tu laisses un avis vocal','Ta voix est enregistrée seulement après avoir touché le bouton, dix secondes au plus, et elle reste sur ton appareil. Elle n\'est ni mise en ligne, ni partagée, ni dans la copie de secours : elle ne te suit pas si tu changes de téléphone. Elle est effacée si tu la refais, si tu supprimes l\'album ou si tu effaces ton carnet. Avec un compte, Bakus garde en ligne sa durée et sa date, pas le son.')}
   ${B('Avec un compte','Bakus garde ton adresse mail, ton mot de passe sous une forme protégée que personne ne peut lire, et ton carnet : ton nom ou ton surnom, tes albums, tes notes, tes avis, ta pile, les mots écrits au dos des pochettes et les vidéos que tu as regardées.','Ça sert à une seule chose : sauvegarder ton carnet et te le rendre sur tes autres appareils. Le tout est gardé chez Google (service Firebase), qui peut le traiter hors d\'Europe, notamment aux États-Unis.','Seuls toi et la personne qui gère Bakus pouvez y accéder. Tout est gardé tant que ton compte existe.')}
   ${B('Si tu envoies un sac','Le sac est mis en ligne sous un lien court et impossible à deviner : les albums, les sons, les petits mots et les prénoms que tu as écrits. Toute personne qui a ce lien peut l\'ouvrir. Il est effacé si tu supprimes ton compte ou, sans compte, si tu effaces ton carnet dans les réglages.','Sans compte, Bakus crée un passe anonyme sur ton appareil au moment de l\'envoi, sans nom ni mail : il sert seulement à ranger et à effacer tes sacs. Si la mise en ligne échoue, le contenu est écrit dans le lien lui-même. Si la personne qui l\'ouvre touche un son, son appli de musique s\'ouvre.')}
