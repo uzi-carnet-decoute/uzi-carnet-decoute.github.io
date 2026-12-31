@@ -76,6 +76,8 @@ function album(a,sty,m,k=1){
     rond(172,v.c);rond(13,'#161414');cov(80,330,640);if(R)chif(1002,1390,196,CR,1);
     const y=nom(80,1254,R?870-nw(196):920,note?180:270,100,CR,.82);mot(80,y+52,920,fav?1700:1800,64,CR);pref(82,1760,916,CR)}
   U.coins(x);return c}
+/* les cinq vraies images en petit, une par une : pour l'ampoule (scenes.js) */
+U.partApercu=async(a,k,pose)=>{const m=await matiere(a);for(const[i,[s]]of STY.entries()){pose(i,album(a,s,m,k));await new Promise(r=>setTimeout(r,30))}};
 UZI.share=async a=>{
   const S=STY.filter(([s])=>s==='note'?a.rating!=null:s==='avis'?(a.note||'').trim():true);
   const v=U.sheet(`<div class="nt0 shr alb5">${X}<div class="cari" aria-live="polite"><p class="none">Je prépare ton image…</p></div><div class="sty" role="group" aria-label="Style de l'image">${S.map(([s,t],i)=>`<button type="button" data-sty="${s}" aria-pressed="${!i}"><span></span>${t}</button>`).join('')}</div><button class="b1 w" id="sG" hidden>Partager</button><p class="none">Tu peux aussi rester appuyé sur l'image pour l'enregistrer.</p></div>`,'paper');

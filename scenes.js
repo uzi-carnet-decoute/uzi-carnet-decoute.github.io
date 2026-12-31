@@ -58,7 +58,7 @@ releve:['#d8d3c6',()=>`<div class="lzrl"><div class="r"><div class="a">${emp()}<
 classement:[P0,()=>`<div class="lzcl"><b>Lequel tu gardes ?</b><div>${im(0,'',300)}${im(1,'',300)}</div></div>`],
 carnet:[J,()=>`<div class="lzcr"><b>Le carnet ${/^[aeiouyhéèê]/i.test(U.name&&U.name()||'')?'d\'':'de '}${esc((U.name&&U.name()||'Léo').slice(0,12))}</b><u>${L.length||34}</u><div>${[0,1,2,3,4,5].map(i=>im(i)).join('')}</div></div>`],
 sac:[C,()=>`<div class="lzsa"><i>${im(2,'',300)}</i><i>${im(0,'',300)}</i><img src="sac/devant.webp" alt="" data-ko="1"></div>`],
-image:[O,()=>`<div class="lzim">${[[1,P0,C],[2,C,N],[0,N,C]].map(([i,f,c],k)=>`<div style="background:${f};color:${c};--k:${k}">${im(i,'',300)}<b>${t(i)}</b><u>${nt(i)}</u></div>`).join('')}</div>`],
+image:['#2b2624',()=>`<div class="lzim" data-part>${[0,1,2,3,4].map(i=>`<div style="--k:${[-1,0,1,-2,2][i]};z-index:${[4,5,3,2,1][i]}"></div>`).join('')}</div>`],
 rappels:[B,()=>`<div class="lzra"><b>20:00</b><div><img src="logo-192.png?v=5" alt="" data-ko="1"><p><b>Ta bulle t'attend</b>${t(1)}, ${ar(1)}.</p></div></div>`],
 sauve:[G0,()=>`<div class="lzsv">${['Lundi','Mardi','Aujourd\'hui'].map((j,k)=>`<div style="--k:${k}"><b>${j}</b><span>${Math.max(1,(L.length||3)-2+k)} albums</span></div>`).join('')}</div>`],
 compte:[C,()=>`<div class="lzco"><div class="g"><i>${im(0)}${im(1)}${im(2)}${im(3)}</i></div><div class="p"><i>${im(0)}${im(1)}${im(2)}${im(3)}</i></div></div>`],
@@ -79,5 +79,9 @@ function zip(z){z.querySelectorAll('canvas[data-zip]').forEach(async c=>{delete 
   let t0=0,vu=0;const pas=t=>{if(!c.isConnected)return;const on=S.closest('.on');if(!on){t0=0;vu=0;setTimeout(()=>requestAnimationFrame(pas),200);return}if(!vu){vu=1;t0=t}
     /* elle part de 42, va jusqu'au bout, revient, avec une pause à chaque fois */
     const T=[[42,M1,1500],[M1,M1,700],[M1,M0+7,2300],[M0+7,M0+7,500],[M0+7,42,1300],[42,42,1500]];let x=(t-t0)%7800;for(const[a,b,d]of T){if(x<d){if(a!==b){const e=x/d;va(a+(b-a)*(e<.5?2*e*e:1-2*(1-e)*(1-e)))}else if(lu!==Math.round(a))va(a);break}x-=d}requestAnimationFrame(pas)};requestAnimationFrame(pas)})}
-U.scenesPretes=pret;U.scenePose=z=>{taille(z);pixels(z);zip(z)};U.sceneCles=()=>Object.keys(S);
+/* le partage : les cinq images que Bakus crée vraiment, avec un album noté et commenté (un exemple quand le carnet est vide) */
+const part=z=>z.querySelectorAll('[data-part]').forEach(async e=>{delete e.dataset.part;if(!U.partApercu)return;const x=L.find(x=>x.rating>=8&&x.note&&x.fav_track)||L.find(x=>x.rating!=null&&x.note)||L[0]||a(0),d=new Date();
+  const ab={...x,rating:x.rating!=null?x.rating:9,note:(x.note||'').trim()||'Une claque, du premier au dernier son.',date:x.date||[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+  try{await U.partApercu(ab,e.closest('.g')?.5:.28,(i,c)=>{if(e.isConnected)e.children[i].appendChild(c)})}catch(q){}});
+U.scenesPretes=pret;U.scenePose=z=>{taille(z);pixels(z);zip(z);part(z)};U.sceneCles=()=>Object.keys(S);
 })();
