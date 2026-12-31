@@ -9,7 +9,8 @@ function pochette(l,mi){const G=DOIGT.annees(A),g=G.find(x=>x.l.includes(l[l.len
   return`<svg${mi?' class="mi"':''} viewBox="12 2 176 208" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${DOIGT.dess(T,co,i=>S.has(T[i].a)?'':` opacity="${mi?.22:.34}"`)}</svg>`}
 const face=(l,t)=>`<div>${pochette(l)}</div><b class="${t.length>10?'lg':''}">${esc(t)}</b><em>Bakus</em>`;
 /* ---------- le dos : papier crème, face A et face B, dans l'ordre d'écoute ---------- */
-const tete=()=>`<div class="dvh"><h2>${esc(cur.t)}</h2><p>${pl(cur.l.length,'album')}, ${h(som(cur.l))}${cur.moy?`, ${cur.moy} de moyenne`:''}</p></div>`;
+const tete=()=>{const l=cur.l,m=som(l),n=l.length,ar=U.croises?U.croises(l):new Set(l.flatMap(a=>U.names(a.artist))).size,c=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+  return`<div class="dvh"><h2>${esc(cur.t)}</h2><div class="dvt">${c(n,n>1?'albums':'album')}${c(m>=6000?Math.round(m/60)+' h':h(m),"d'écoute")}${c(ar,ar>1?'artistes rencontrés':'artiste rencontré')}</div></div>`};
 const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function dos(){
   const l=cur.l,m=Math.ceil(l.length/2),ans=new Set(l.map(a=>a.date.slice(0,4))).size>1,d=a=>{const[y,mm,j]=a.date.split('-');return`${+j===1?'1er':+j} ${MC[mm-1]}${ans?' '+y:''}`};
@@ -39,14 +40,13 @@ function retourne(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{src.style.visibility='hidden';c.V.forEach(x=>x.play());c.V[0].finished.then(ouvre)}))}
 function dessine(){
   const e=$('kpis');if(!e)return;const now=new Date(),ici=cle(now.getFullYear(),now.getMonth()),an=String(now.getFullYear()),K=mo||ici,O=DOIGT.ordre(A.filter(ok));
-  const l=O.filter(a=>per==='a'||(per==='y'?a.date.slice(0,4)===an:a.date.slice(0,7)===K)),t=per==='a'?'Depuis le début':per==='y'?an:maj(nomM(K)),R=l.filter(a=>a.rating!=null),n=l.length;
-  const moy=R.length?(R.reduce((s,a)=>s+ +a.rating,0)/R.length).toFixed(1).replace('.',','):'';
+  const l=O.filter(a=>per==='a'||(per==='y'?a.date.slice(0,4)===an:a.date.slice(0,7)===K)),t=per==='a'?'Depuis le début':per==='y'?an:maj(nomM(K)),n=l.length;
   /* les autres disques : tous les mois où il s'est passé quelque chose */
   const D=[...new Set(O.map(a=>a.date.slice(0,7)))].filter(k=>k<=ici);if(!D.includes(ici))D.push(ici);D.sort().reverse();
   const du=k=>O.filter(a=>a.date.slice(0,7)===k);
-  cur={l,t,moy};
+  cur={l,t};
   e.innerHTML=`<button type="button" class="dmp" ${n?'':'disabled'} aria-label="${n?`${esc(t)} : voir le relevé`:esc(t)}">${face(l,t)}</button>
-  ${n?`<button type="button" class="dvo">Voir le relevé</button><p class="dms">${pl(n,'album')}, ${h(som(l))}</p>`:`<p class="dms">${per==='m'&&!mo?`Le premier album que tu notes en ${nomM(K)} ouvre ce disque.`:'Rien sur ce disque pour l\'instant.'}</p>`}
+  ${n?`<button type="button" class="dvo">Voir le relevé</button>`:`<p class="dms">${per==='m'&&!mo?`Le premier album que tu notes en ${nomM(K)} ouvre ce disque.`:'Rien sur ce disque pour l\'instant.'}</p>`}
   ${D.length>1?`<div class="dmr" role="group" aria-label="Tes disques">${D.map(k=>{const s=per==='m'&&k===K;return`<button type="button" data-mo="${k}" aria-pressed="${s}"><span><i>${pochette(du(k),1)}</i><b>${maj(nomM(k))}</b></span><small>${du(k).length?pl(du(k).length,'album'):'Vide'}${k.slice(0,4)===an?'':`, ${k.slice(0,4)}`}</small></button>`}).join('')}</div>`:''}`;
   if(U.empCo)U.empCo.couleurs(O,()=>{const z=e.querySelector('.dmp>div');if(z)z.innerHTML=pochette(l);e.querySelectorAll('.dmr button').forEach(b=>{b.querySelector('i').innerHTML=pochette(du(b.dataset.mo),1)})});
 }

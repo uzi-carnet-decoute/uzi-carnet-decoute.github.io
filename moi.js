@@ -18,13 +18,14 @@ function trav(){
     if(Q.length){const f=q=>{const d=new Date();d.setDate(d.getDate()+Math.ceil(Q.length/q));return d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
       o.push(`<li><b>Un par jour</b> et tu arrives au bout en ${f(1)}.</li>`);if(days>=7&&Math.abs(r-1)>.15)o.push(`<li><b>À ton rythme</b>, ce sera en ${f(r)}.</li>`)}
     /* tous ceux qu'on a entendus : les artistes des albums, et leurs invités son par son */
-    const vus=new Set();L.forEach(a=>{const f=[F[a.title],a.feats,U.featsOf(a)].flatMap(l=>(l||[]).flatMap(([,g])=>g||[]));[...U.names(a.artist),...f].forEach(x=>{const k=U.nq(x);if(k)vus.add(k)})});const ar=vus.size;
+    const ar=U.croises(L);
     o.push(`<li><b>${ar}</b> artiste${ar>1?'s':''} rencontré${ar>1?'s':''} en ${n} album${n>1?'s':''}, feats compris.</li>`)}
   $('trL').innerHTML=o.join('');
 }
 
 /* ---------- réglages ---------- */
 function setTitle(){const n=U.name();$('moT').textContent=U.mode==='mien'&&n?n+'.':U.mode==='visite'?'La trace.':'Ma trace.'}
+U.croises=l=>{const vus=new Set();l.forEach(a=>{const f=[F[a.title],a.feats,U.featsOf(a)].flatMap(x=>(x||[]).flatMap(([,g])=>g||[]));[...U.names(a.artist),...f].forEach(x=>{const k=U.nq(x);if(k)vus.add(k)})});return vus.size};
 function count(){const c=U.changes();return c.P.length+c.R.length+c.A.length+c.D.length}
 UZI.settings=()=>{
   const m=U.mode,c=m==='origine'?count():0;
