@@ -25,7 +25,7 @@ async function frais(key){
 async function cacheFirst(req,name,max){
   const c=await caches.open(name),h=await c.match(req);if(h)return h;
   const r=await fetch(req);if(r&&(r.ok||r.type==='opaque')){c.put(req,r.clone());if(max)c.keys().then(k=>k.slice(0,Math.max(0,k.length-max)).forEach(x=>c.delete(x)));
-    /* une image du guide refaite : l'ancienne s'en va (le code, lui, est rangé par nouvelle()) */
+    /* une image refaite : l'ancienne s'en va (le code, lui, est rangé par nouvelle()) */
     else if(/\.\w+\?v=/.test(req.url)&&!/\.(js|css)\?/.test(req.url))c.keys().then(k=>k.forEach(x=>{if(x.url!==req.url&&x.url.split('?')[0]===req.url.split('?')[0])c.delete(x)}))}return r;
 }
 /* pas de réseau : la même pochette, gardée dans une autre taille, vaut mieux que rien */

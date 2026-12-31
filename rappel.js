@@ -9,7 +9,7 @@ const R=[
  ['sortie','Vient de sortir','Le jour même, chez tes artistes.','08:00',1,'Le jour d\'une sortie, avant ton trajet'],
  ['retro','Retrouvailles','Un album adoré, un mois, six mois ou un an après.','10:30'],
  ['quiz','Le quiz du jour','Trois pochettes en pixels.','12:30'],
- ['mois','Le relevé du mois','Ton affiche et tes chiffres, le 1er.','18:00'],
+ ['mois','Le relevé du mois','Ton mois pressé en disque, le 1er.','18:00'],
  ['soir','L\'album du soir','Celui qui t\'attend, tiré ou non.','20:00',1,'Quand la soirée commence'],
  ['serie','Ta série','Seulement si elle est en danger.','22:00',1,'Si elle est en danger, il reste 2 heures']];
 const DEF=Object.fromEntries(R.map(r=>[r[0],r[3]])),NB=()=>{const q=document.getElementById('exQz');return !!q&&!q.classList.contains('ferme')};

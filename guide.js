@@ -1,69 +1,109 @@
-/* UZI · l'ampoule : des cartes pour comprendre l'appli et l'installer */
+/* Bakus · l'ampoule : tout ce que Bakus sait faire, expliqué avec les albums de la personne (scenes.js), et la rubrique des nouveautés.
+   Ajouter une fonctionnalité : une ligne dans F et sa scène dans scenes.js. En faire une nouveauté : sa clé et sa date en tête de NEUF.
+   Une nouveauté s'en va après avoir été vue trois jours différents : dix ouvertures le même jour comptent pour une */
 (()=>{
-const U=UZI,{ls}=U,ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),AND=/Android/.test(ua),APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const U=UZI,{ls,esc}=U,$=i=>document.getElementById(i),ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),AND=/Android/.test(ua),APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
-const I={share:'<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M7 11H5.5v9.5h13V11H17"/></svg>',dots:'<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg>'};
-const C=[
- ['Un album<br>par jour.','Pas de playlist, pas de zapping. Tu écoutes un album en entier et tu gardes une trace de ce qu\'il t\'a fait.',1],
- ['Tire<br>ton album.','Touche « Tirer un album » : ça défile, ça s\'arrête, et Bakus a choisi pour toi dans ta pile. C\'est ton album du jour.',2],
- ['Remplis<br>ta pile.','Dans Fouille, touche « Ajouter des albums », cherche un artiste, puis touche les + que tu veux. Pas d\'idée ? « Remplir ma pile pour moi » t\'en propose 10 ou 20 selon tes envies.',3],
- ['Complète<br>tes artistes.','Dans Fouille, touche « Artistes » et ouvre une page. En bas, tu trouves ses albums et EP qui ne sont pas encore dans ton carnet, avec un + pour chacun. « !! » à côté d\'un nom ? Il reste des projets, ou une version plus longue.',4],
- ['Ne rate<br>rien.','Sur Aujourd\'hui, « Vient de sortir » te montre les nouveaux albums et clips de tes artistes. Leurs clips et interviews sont aussi sur leur page. Rien ne se lance tant que tu n\'as pas dit oui.',8],
- ['Entre dans<br>ta bulle.','Touche « Entrer dans ma bulle », puis lance l\'album dans ton appli de musique. Le cercle avance avec toi, et tu notes tes impressions à chaud.',5],
- ['Note ce que<br>ça t\'a fait.','Une note, ton son préféré, quelques mots. Un album écouté ailleurs ? Le bouton rouge « Noter » est toujours là.',6],
- ['Garde<br>ta trace.','Calendrier et archives se remplissent au fur et à mesure, et de nouvelles fonctionnalités se débloquent à 3, 5, 10 et 20 albums notés. Un jour raté par semaine ne casse pas ta série.',7]];
-/* les nouveautés : titre, texte, image, et à combien d'albums ça s'ouvre dans un carnet perso. VN monte à chaque nouvelle fournée : l'ampoule se rallume */
-const VN=5,NV=[
- ['Retiens<br>bakus.app.','C\'est la nouvelle adresse de Bakus. Tu viens de l\'ancienne ? Connecte-toi avec le même compte, ajoute Bakus à ton écran d\'accueil et réactive tes rappels. Tu peux ensuite supprimer l\'ancienne icône.',24],
- ['Envoie<br>ton carnet.','Dans Moi, touche « Partager mon carnet ». Tes amis voient tes albums et tes notes, sans compte et sans rien installer. En dessous, un QR code leur ouvre Bakus.',23,1],
- ['Tire selon<br>ton temps.','Dans « J\'ai … minutes », tire la fermeture jusqu\'au temps que tu as. Les albums de ta pile qui tiennent dedans s\'affichent en direct.',21],
- ['Découvre<br>ton podium.','Quand ton top 3 change, il se referme. Va dans Moi, tire la fermeture, et le numéro 1 apparaît en dernier.',22,3],
- ['Fouille dans<br>le bac.','Une vingtaine de disques de ta pile, rangés par envie. Glisse pour feuilleter, puis touche « Je sors celui-là » : c\'est ton album du jour.',9],
- ['Suis<br>le trajet.','Trois albums reliés par un artiste qu\'ils ont en commun. Il change chaque jour. Il te plaît ? Garde-le jusqu\'au bout.',10],
- ['Joue<br>au quiz.','Trois pochettes que tu as déjà écoutées, en gros pixels. Retrouve l\'artiste, le nom, l\'année et un son. Un indice coûte un point.',11,20],
- ['Retourne<br>ton badge.','Chaque écoute a sa fiche sous plastique, en bas d\'Aujourd\'hui. Touche-la : au dos, il y a ta note, ton avis et tous les titres.',12],
- ['Parcours<br>ton étagère.','Dans Carnet, tous tes albums sont rangés comme des vinyles. Une étiquette avec la date ? Tu l\'as écouté. Touche-le pour sortir sa fiche.',13],
- ['Tapisse<br>ton mur.','Tes pochettes, collées sur un mur de briques. Plus ta note est haute, plus la pochette est grande. Trois styles à essayer.',16,3],
- ['File à<br>la bonne lettre.','Dans « Tout ton carnet », glisse ton doigt sur l\'alphabet à droite. Ça marche pour les albums et pour les artistes.',14],
- ['Fais ton<br>classement.','Deux albums à égalité ? Tranche en duel. Juste au-dessus, dans Moi : ton mois pressé en disque.',19,5],
- ['Tire<br>le fil.','Qui a fait un son avec qui ? Tes artistes reliés les uns aux autres. Touche une photo pour suivre ses connexions.',15,10],
- ['Partage<br>ton écoute.','Cinq styles d\'image à envoyer ou à mettre en story. Touche « Partager » sous un badge.',18]];
-const vus=()=>ls.get('uziGuideN',0)>=VN;
-/* N : la carte « installer » ; E : la dernière */
-const N=C.length,E=N+1;
-const steps=k=>k==='ios'?[`Ouvre cette page dans <b>Safari</b>.`,`Touche <b>Partager</b> ${I.share} en bas de l'écran. Tu ne le vois pas ? Il est derrière les trois points.`,`Descends et touche <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.`]:[`Ouvre cette page dans <b>Chrome</b>.`,`Touche les <b>trois points</b> ${I.dots} en haut à droite.`,`Touche <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>, puis confirme.`];
-UZI.guide=(at=0,quoi)=>{if(at<0)at=N;
-  /* déjà lu ? l'ampoule ouvre directement ce qui est nouveau */
-  let neuf=quoi?quoi==='neuf':!at&&!!ls.get('uziGuide',0)&&!vus();
-  ls.set('uziGuide',1);if(neuf)ls.set('uziGuideN',VN);bulbs();let k=AND?'and':'ios',i=0,E=0;const nb=U.mode==='mien'?ls.get('uziAlbums',[]).length:1e9;
-  const BASE=()=>`${C.map(([h,p,n])=>`<section class="gc"><img src="guide/${n}.webp?v=1798462000" alt="" ${n>2?'loading="lazy"':''} width="585" height="720"><h2>${h}</h2><p>${p}</p></section>`).join('')}<section class="gc in"><h2>Mets Bakus sur<br>ton téléphone.</h2><p>${APP?'C\'est déjà fait ici. Pour un autre téléphone :':'Une icône sur ton écran d\'accueil, et Bakus s\'ouvre en plein écran comme une appli.'}</p><div class="gs" role="group" aria-label="Ton téléphone"><button type="button" data-k="ios">iPhone</button><button type="button" data-k="and">Android</button></div><ol id="gO"></ol><button type="button" class="b1" id="gI" hidden>Installer Bakus</button>${U.mode==='mien'&&U.cloud&&!U.cloud.on?'<p class="gn"><b>Crée ton compte avant.</b> Sans lui, l\'icône peut s\'ouvrir sur un carnet vide. <button class="lk" type="button" id="gC">Créer mon compte</button></p>':''}<p class="gn">À la première ouverture depuis l'icône, reconnecte-toi avec « J'ai déjà un compte » si on te le demande.</p></section><section class="gc in why"><p class="uzi" aria-hidden="true">Bakus</p><h2>Pourquoi<br>Bakus ?</h2><p>Bacchus, dieu du vin et de l'ivresse. Pour Nietzsche (philosophe), cette ivresse-là, c'était la musique.</p><p>Ici, on se sert un album par jour.</p></section>`;
-  const NEUF=()=>[NV[0],...(U.rapBox&&U.rapBox()?[['Laisse Bakus<br>te faire signe.','Ton album du soir, ta série, les sorties du jour : chaque rappel arrive au bon moment. Tu choisis lesquels, et l\'heure, dans les réglages.',20]]:[]),...NV.slice(1)].map(([h,p,n,m])=>`<section class="gc"><img src="guide/${n}.webp?v=1798462000" alt="" loading="lazy" width="585" height="720"><h2>${h}</h2><p>${p}${m&&nb<m?` <b>S'ouvre à ${m} albums notés.</b>`:''}</p></section>`).join('');
-  const v=U.sheet(`<div class="gd"><div class="gh"><div class="gsw" role="group" aria-label="Que veux-tu voir ?"><button type="button" data-q="base">Le guide</button><button type="button" data-q="neuf">Nouveautés</button></div><button class="lk" type="button" data-x>Fermer</button></div><div class="gt" tabindex="0"></div><div class="gf"><div class="gp" aria-hidden="true"></div><button type="button" class="b1" id="gN">Suivant</button></div></div>`,'full guide');
-  const q=s=>v.querySelector(s),T=q('.gt');let P=[],S=[];
-  const os=()=>{if(neuf)return;q('#gO').innerHTML=steps(k).map(x=>`<li><span>${x}</span></li>`).join('');q('.gs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));q('#gI').hidden=!(ask&&k==='and')};
-  const set=n=>{i=n;P.forEach((p,x)=>p.classList.toggle('on',x===n));q('#gN').textContent=n<E?'Suivant':!neuf&&!vus()?'Voir les nouveautés':'C\'est parti';S.forEach((s,x)=>{s.inert=x!==n})};
-  const go=(n,b)=>T.scrollTo({left:n*T.clientWidth,behavior:b||(matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});
-  T.onscroll=()=>{const n=Math.max(0,Math.min(E,Math.round(T.scrollLeft/T.clientWidth)));if(n!==i)set(n)};
-  T.onkeydown=e=>{if(e.key==='ArrowRight')go(Math.min(E,i+1));if(e.key==='ArrowLeft')go(Math.max(0,i-1))};
-  q('#gN').onclick=()=>i<E?go(i+1):!neuf&&!vus()?monte(true):v.close();
-  T.onclick=e=>{const b=e.target.closest('[data-k]');if(b){k=b.dataset.k;os()}};
-  const brancher=()=>{q('#gI').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice.catch(()=>{});ask=null;os()};
-  if(q('#gC'))q('#gC').onclick=()=>{v.close();U.cloud.login('new')}};
-  function monte(n,a=0){neuf=n;if(n){ls.set('uziGuideN',VN);bulbs()}T.innerHTML=n?NEUF():BASE();S=[...T.children];E=S.length-1;T.setAttribute('aria-label',`${n?'Les nouveautés':'Le guide'}, ${E+1} cartes`);q('.gp').innerHTML='<i></i>'.repeat(E+1);P=[...q('.gp').children];
-    q('.gsw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.q==='neuf')===n));if(!n){brancher();os()}T.scrollLeft=0;set(a);if(a)requestAnimationFrame(()=>go(a,'auto'))}
-  q('.gsw').onclick=e=>{const b=e.target.closest('[data-q]');if(b&&(b.dataset.q==='neuf')!==neuf)monte(b.dataset.q==='neuf')};
-  monte(neuf,at);
-};
-/* tant que le guide n'a pas été ouvert, une bulle montre l'ampoule. La croix la range pour de bon ; l'ampoule, elle, continue de briller */
-function bulbs(){const n=!ls.get('uziGuide',0)||!vus();document.querySelectorAll('.bulb').forEach(b=>b.classList.toggle('new',n));if(!n||rangee())document.querySelectorAll('.ampb').forEach(x=>x.remove())}
-const rangee=()=>ls.get('uziGuide',0)?ls.get('uziAmpN',0)>=VN:ls.get('uziAmp',0);
+const X='<button class="ic x" data-x aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+const PART='<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.8L16 7M7 11H5.5v9.5h13V11H17"/></svg>',PTS='<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg>';
+let L=[],Q=[];U.data.then(d=>{L=d.L;Q=d.Q});
+const der=()=>window.DOIGT?DOIGT.ordre(L).pop():L[0];
+/* aller à un endroit de l'appli */
+const la=(tab,id,bloc='start')=>()=>{if(!U.tab||U.tab()!==tab)window.ICEtab(tab,1);const v=(n=0)=>{const e=id&&$(id);if(!id)return scrollTo({top:0,behavior:'smooth'});if(e&&!e.hidden&&e.offsetHeight)return scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-(bloc==='center'?(innerHeight-e.offsetHeight)/2:14)),behavior:'smooth'});if(n<8)setTimeout(()=>v(n+1),250);else U.toast('Rien ici pour l\'instant','Ça arrive tout seul, repasse plus tard.')};setTimeout(v,tab==='carnet'?700:260)};
+/* clé : rubrique, nom, en deux mots, l'explication, où c'est, le bouton, ce qu'il fait, à combien d'albums ça s'ouvre */
+const F={
+tirer:['today','Tire ton album','Bakus choisit pour toi','Touche « Tirer un album ». Ça défile, ça ralentit, ça s\'arrête : c\'est ton album du jour. Il vient toujours de ta pile.','Aujourd\'hui, tout en haut','Tirer un album',la('today')],
+bulle:['today','Entre dans ta bulle','L\'écoute, sans rien autour','Lance l\'album dans ton appli de musique : le cercle avance avec toi. Tu peux noter tes impressions à chaud, elles t\'attendront à la fin.','Aujourd\'hui, une fois l\'album tiré','Aller voir',la('today')],
+film:['today','Retire le film','Un disque neuf, ça s\'ouvre','La première fois que tu écoutes un album de ta pile, il est encore sous plastique. Glisse ton doigt le long du bord droit : le film se fend et le disque sort.','Quand tu entres dans ta bulle','Aller voir',la('today')],
+minutes:['today','Tire selon ton temps','20 minutes ou 2 heures','Tire la fermeture jusqu\'au temps que tu as devant toi. Les albums de ta pile qui tiennent dedans s\'affichent en direct.','Aujourd\'hui, sous l\'album','Essayer',la('today','timeS')],
+sorties:['today','Vient de sortir','Tes artistes, sans rien rater','Les nouveaux albums et les nouveaux clips de tes artistes arrivent ici. Rien ne se lance tant que tu n\'as pas dit oui.','Aujourd\'hui, en descendant','Aller voir',la('today','neuS')],
+retro:['today','Retrouvailles','Un album d\'avant revient','Une semaine, un mois ou un an après, Bakus te remet sous les yeux un album que tu as écouté, avec ce que tu en disais.','Aujourd\'hui, en descendant','Aller voir',la('today','memS')],
+badge:['today','Retourne ton badge','Ta fiche, recto verso','Chaque album écouté a sa fiche sous plastique. Touche-la, elle se retourne : ta note, ton avis et tous les titres sont au dos.','Aujourd\'hui, tout en bas','Aller voir',la('today','stage')],
+serie:['today','Garde ta série','Un jour raté, ça passe','Chaque jour avec un album fait monter ta série. Un jour raté par semaine ne la casse pas : c\'est ton joker.','Aujourd\'hui, en haut à droite','Aller voir',la('today')],
+note:['noter','Note ce que ça t\'a fait','Une note et quelques mots','Une note sur 10, tes sons préférés, et ce que tu en as pensé. Un album écouté ailleurs ? Le bouton rouge est là sur toutes les pages.','Le bouton rouge, en bas','Noter un album',()=>$('sendbtn').click()],
+vocal:['noter','Laisse un vocal','Dix secondes, ta voix','Pas envie d\'écrire ? Passe sur « Vocal » et dis-le en dix secondes. Ta voix reste sur ton téléphone.','Quand tu notes un album','Noter un album',()=>$('sendbtn').click()],
+dos:['noter','Écris au dos','Un souvenir rien qu\'à toi','Retourne la pochette d\'un album écouté et écris au dos : où tu étais, avec qui. Personne d\'autre ne le voit, même si tu partages ton carnet.','Sur la fiche d\'un album écouté','Ouvrir ma dernière fiche',()=>{const a=der();a?U.album(a):$('sendbtn').click()}],
+calendrier:['carnet','Ton calendrier','Un jour, une pochette','Chaque jour d\'écoute se remplit avec sa pochette. Touche un jour pour revoir ce que tu écoutais.','Carnet, tout en haut','Aller voir',la('carnet')],
+etagere:['carnet','Ton étagère','Tes albums sur la tranche','Tout ton carnet, rangé comme des vinyles. Touche un disque pour le sortir. Une étiquette avec une date ? Tu l\'as déjà écouté.','Carnet, sous le calendrier','Aller voir',la('carnet','rack','center')],
+mur:['carnet','Ton mur','Plus t\'aimes, plus c\'est grand','Tes pochettes collées sur un mur de briques. La taille dépend de ta note, et tu as trois styles à essayer.','Carnet, tout en bas','Aller voir',la('carnet','wall'),3],
+pile:['explore','Remplis ta pile','Tout ce que tu veux écouter','Touche « Ajouter des albums », cherche un artiste, puis touche les + que tu veux. C\'est dans cette pile que Bakus pioche.','Fouille, tout en haut','Ajouter des albums',()=>U.add()],
+remplir:['explore','Pas d\'idée ?','Bakus remplit pour toi','Choisis un style, une époque, une envie : Bakus te propose 10 ou 20 albums, et tu retires ceux qui ne te disent rien.','Fouille, sous le premier bouton','Remplir ma pile',()=>U.fill()],
+bac:['explore','Fouille dans le bac','Comme chez le disquaire','Une vingtaine de disques de ta pile, rangés par envie. Glisse pour feuilleter, et sors celui qui te parle.','Fouille, en descendant','Aller fouiller',la('explore','exB')],
+trajet:['explore','Suis le trajet','Trois albums, un lien','Trois albums reliés par un artiste qu\'ils ont en commun. Il change chaque jour. S\'il te plaît, garde-le jusqu\'au bout.','Fouille, sous le bac','Aller voir',la('explore','exT')],
+fil:['explore','Tire le fil','Qui a fait un son avec qui ?','Tous tes artistes, reliés les uns aux autres. Touche une photo pour suivre ses connexions.','Fouille, sous les boutons','Dérouler le fil',()=>window.ICEtab('fil'),10],
+quiz:['explore','Joue au quiz','Trois pochettes en gros pixels','Trois albums que tu as déjà écoutés. Retrouve l\'artiste, le nom, l\'année et un son. Un indice coûte un point.','Fouille, en descendant','Jouer',la('explore','exQz','center'),20],
+artiste:['explore','Complète tes artistes','Ce qu\'il te reste à écouter','Ouvre la page d\'un artiste : tu vois ce que tu as écouté, ses clips, et les projets qui te manquent, avec un + pour chacun.','Touche un nom d\'artiste, partout','Voir un artiste',()=>{const a=der()||Q[0];a?U.artist(U.names(a.artist)[0]):U.add()}],
+alphabet:['explore','File à la bonne lettre','Retrouve un album en une seconde','Tout ton carnet, de A à Z. Glisse ton doigt sur l\'alphabet à droite, ou tape un nom.','Fouille, tout en bas','Aller voir',la('explore','exQ')],
+releve:['recap','Retourne ton mois','Chaque mois est un disque','Touche la pochette : elle s\'approche et se retourne. Au dos, tous tes albums du mois, le temps d\'écoute et les artistes rencontrés. Tes mois passés sont rangés dessous.','Moi, en descendant','Voir mon mois',la('recap','kpis'),5],
+empreinte:['recap','Ton empreinte','Elle grandit avec toi','Un trait par album, à la couleur de sa pochette. Plus tu as aimé, plus il est épais. Personne n\'a la même que toi.','Moi, à côté du titre','Voir mon empreinte',()=>L.length&&U.empreinte?U.empreinte():la('recap')()],
+classement:['recap','Fais ton classement','Deux albums, un seul gagne','Deux albums à égalité ? Départage-les en duel. Ton podium, lui, se cache derrière la fermeture : tire pour le voir.','Moi, tout en bas','Aller voir',la('recap','clst'),5],
+carnet:['potes','Partage ton carnet','Un lien, et ils voient tout','Tes potes voient tes albums et tes notes, sans compte et sans rien installer. Tu choisis si tes avis sont dedans.','Moi, sur le billet','Partager mon carnet',()=>U.carnet()],
+sac:['potes','Prépare un sac','Pour un pote','Mets quelques albums dans un sac, colle dessus les sons à écouter, et envoie. Il l\'ouvre, il fouille, et il garde ce qui lui plaît.','« Recommander », sur une fiche','Ouvrir ma dernière fiche',()=>{const a=der();a?U.album(a):$('sendbtn').click()}],
+image:['potes','Partage ton écoute','Cinq images au choix','Ta pochette, ta note, ton avis : choisis le style, puis envoie l\'image ou mets-la en story.','« Partager », sur une fiche','Partager ma dernière écoute',()=>{const a=der();a?U.share(a):$('sendbtn').click()}],
+rappels:['tranquille','Laisse Bakus te faire signe','Au bon moment, jamais plus','Ton album du soir, ta série en danger, les sorties du jour. Tu choisis lesquels, et à quelle heure.','Dans les réglages','Choisir mes rappels',()=>U.rappels()],
+sauve:['tranquille','Visite tes sauvegardes','Une copie chaque jour','Bakus garde une copie de ton carnet chaque jour où tu l\'ouvres. Il manque quelque chose ? Va le rechercher dans une copie d\'avant.','Dans les réglages','Voir mes sauvegardes',()=>U.sauve.liste()],
+compte:['tranquille','Ton compte','Ton carnet te suit','Avec un compte gratuit, ton carnet est gardé en ligne et tu le retrouves sur tous tes appareils.','Dans les réglages','Aller voir',()=>U.cloud&&!U.cloud.on&&U.mode==='mien'?U.cloud.login('new'):U.settings()],
+installer:['tranquille','Bakus sur ton écran','Comme une vraie appli','Une icône à côté de tes autres applis, et Bakus s\'ouvre en plein écran.','','',null]};
+const R=[['today','Aujourd\'hui','Ton album du jour, et ce qui bouge autour.'],['noter','Noter','Le bouton rouge, au milieu.'],['carnet','Carnet','Tout ce que tu as écouté.'],['explore','Fouille','Ta pile, tes artistes, et de quoi creuser.'],['recap','Moi','Ce que tes écoutes disent de toi.'],['potes','Avec tes potes','Partager, recommander.'],['tranquille','L\'esprit tranquille','Rappels, compte, sauvegardes.']];
+/* les nouveautés, la plus récente d'abord */
+const NEUF=[['releve','2026-12-31'],['empreinte','2026-12-31'],['vocal','2026-12-31'],['dos','2026-12-31'],['film','2026-12-31'],['sac','2026-12-30'],['sauve','2026-12-31']];
+const VN=NEUF[0][0]+NEUF[0][1],JOURS=3,KN='uziNeufs';
+const peut=k=>k==='rappels'?!!(U.rapBox&&U.rapBox()):k==='sauve'?!!U.sauve&&U.mode!=='visite':k==='vocal'?!U.voix||U.voix.ok:k==='compte'?!!U.cloud:!(U.mode==='visite'&&/^(carnet|sac|image|dos|note)$/.test(k));
+/* une nouveauté reste tant qu'elle n'a pas été vue trois jours différents, et encore toute la journée du troisième.
+   Quelqu'un qui arrive ne voit que ce qui est sorti après son premier jour : pour lui, tout est déjà neuf */
+const vues=()=>{const o=ls.get(KN,{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}},jour=()=>U.dkey();
+const neufs=()=>{const o=vues(),d0=ls.get('uziNeufD',''),j=jour();return NEUF.filter(([k,d])=>{const v=o[k+d]||[];return F[k]&&peut(k)&&d>d0&&(v.length<JOURS||v.includes(j))})};
+const marque=()=>{const o=vues(),j=jour();neufs().forEach(([k,d])=>{const v=o[k+d]=o[k+d]||[];if(!v.includes(j)&&v.length<JOURS)v.push(j)});const g=new Set(NEUF.map(([k,d])=>k+d));Object.keys(o).forEach(k=>{if(!g.has(k))delete o[k]});ls.set(KN,o)};
+const inedit=()=>{const o=vues();return neufs().filter(([k,d])=>!(o[k+d]||[]).length)};
+const nb=()=>U.mode==='mien'?L.length:1e9,ferme=k=>F[k][7]&&nb()<F[k][7];
+const onglet=k=>{const t={today:'today',carnet:'carnet',explore:'explore',recap:'recap'}[F[k][0]],b=t?document.querySelector(`.tab[data-t="${t}"] svg`):/^(note|vocal)$/.test(k)?document.querySelector('.send .bt svg'):null;return b?b.outerHTML:''};
+/* ---------- installer Bakus ---------- */
+const etapes=k=>k==='ios'?['Ouvre cette page dans <b>Safari</b>.',`Touche <b>Partager</b> ${PART} en bas de l'écran. Tu ne le vois pas ? Il est derrière les trois points.`,'Descends et touche <b>Sur l\'écran d\'accueil</b>, puis <b>Ajouter</b>.']:['Ouvre cette page dans <b>Chrome</b>.',`Touche les <b>trois points</b> ${PTS} en haut à droite.`,'Touche <b>Ajouter à l\'écran d\'accueil</b> ou <b>Installer l\'application</b>, puis confirme.'];
+/* ---------- la fiche d'une fonctionnalité ---------- */
+async function fiche(k,page){
+  await U.scenesPretes();const f=F[k],inst=k==='installer',fe=ferme(k),ic=onglet(k);
+  const v=U.sheet(`<div class="amd">${X}<div class="on">${U.scene(k,1)}</div><div class="aw"><h2>${esc(f[1])}${/[?!.]$/.test(f[1])?'':'.'}</h2><p>${esc(f[3])}</p>${inst?`${APP?'<p>C\'est déjà fait ici. Pour un autre téléphone :</p>':''}<div class="gs" role="group" aria-label="Ton téléphone"><button type="button" data-k="ios">iPhone</button><button type="button" data-k="and">Android</button></div><ol></ol><button type="button" class="b1" data-i hidden>Installer Bakus</button>${U.mode==='mien'&&U.cloud&&!U.cloud.on?'<p class="gn"><b>Crée ton compte avant.</b> Sans lui, l\'icône peut s\'ouvrir sur un carnet vide. <button class="lk" type="button" data-c>Créer mon compte</button></p>':''}<p class="gn">À la première ouverture depuis l'icône, reconnecte-toi avec « J'ai déjà un compte » si on te le demande.</p>`:`<p class="amw">${ic}<span>${esc(f[4])}</span></p>${fe?`<button type="button" class="b1" disabled>S'ouvre à ${f[7]} albums notés</button><p class="gn">${nb()?`Encore ${f[7]-nb()} à noter.`:'Note ton premier album pour commencer.'}</p>`:`<button type="button" class="b1" data-go>${esc(f[5])}</button>`}`}</div></div>`,'paper');
+  U.scenePose(v);const q=s=>v.querySelector(s);
+  if(q('[data-go]'))q('[data-go]').onclick=()=>{v.close();if(page)page.close();setTimeout(f[6],60)};
+  if(inst){let t=AND?'and':'ios';const os=()=>{q('ol').innerHTML=etapes(t).map(x=>`<li><span>${x}</span></li>`).join('');v.querySelectorAll('.gs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===t));q('[data-i]').hidden=!(ask&&t==='and')};os();
+    q('.gs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){t=b.dataset.k;os()}};q('[data-i]').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice.catch(()=>{});ask=null;os()};
+    if(q('[data-c]'))q('[data-c]').onclick=()=>{v.close();if(page)page.close();U.cloud.login('new')}}}
+/* ---------- la page ---------- */
+const AMP='<svg viewBox="0 0 100 140" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="#fff" stroke-width="6"><path d="M50-14v-14M4 8L-7-3M-14 52h-15M96 8l11-11M114 52h15"/></g><path d="M34 96C33 82 12 74 12 47a38 38 0 0 1 76 0c0 27-21 35-22 49z" fill="#fffbe6"/><path d="M38 60l8 9 8-18 8 9M46 69v26M54 51v44" stroke-width="3.6"/><path d="M35 108h30M38 120h24M44 131h12"/></svg>';
+const CINQ=['pile','tirer','bulle','note','calendrier'],DITS=['Les albums que tu veux écouter depuis longtemps.','Un par jour. Bakus choisit, tu ne réfléchis plus.','En entier, sans zapper.','Une note, quelques mots, et c\'est à toi.','Tes albums s\'empilent, jour après jour.'],NOMS=['Remplis ta pile','Tire un album','Écoute-le','Note-le','Garde ta trace'];
+UZI.guide=async(at=0,quoi)=>{
+  const neuve=!ls.get('uziGuide',0);if(neuve&&!ls.get('uziGuideN',0)&&!ls.get('uziNeufD',''))ls.set('uziNeufD',jour());ls.set('uziGuide',1);
+  if(at<0){bulbs();return fiche('installer')}
+  await U.scenesPretes();const N0=neufs();let onglN=quoi?quoi==='neuf':!neuve&&inedit().length>0;
+  const v=U.sheet(`<div class="am"><header class="amh"><div class="aw"><h2>On<br>t'éclaire.</h2><p></p><div class="amb">${AMP}</div><div class="amo" role="group" aria-label="Que veux-tu voir ?"><button type="button" data-q="tout">Tout Bakus</button><button type="button" data-q="neuf">Nouveau${N0.length?`<u>${N0.length}</u>`:''}</button></div></div></header>${X}<div class="amr"></div></div>`,'full amp allume');v.setAttribute('aria-label','L\'ampoule : comment marche Bakus');
+  const q=s=>v.querySelector(s),B=q('.amr'),O=v.firstChild;let io=null,io2=null;
+  const tuile=k=>`<button type="button" data-f="${k}"${ferme(k)?' class="fer"':''}><div data-s="${k}"></div><b>${esc(F[k][1])}</b><small>${ferme(k)?`S'ouvre à ${F[k][7]} albums`:esc(F[k][2])}</small></button>`;
+  const TOUT=()=>`<section class="am5"><div class="aw"><h3>Bakus en<br>cinq gestes.</h3><ol>${CINQ.map((k,i)=>`<li><button type="button" data-f="${k}"><i>${i+1}</i><span><b>${NOMS[i]}</b>${DITS[i]}</span></button></li>`).join('')}</ol></div></section><nav class="amj" aria-label="Rubriques"><div>${R.map(([k,t])=>`<button type="button" data-j="${k}">${t}</button>`).join('')}</div></nav>${R.map(([r,t,d])=>{const l=Object.keys(F).filter(k=>F[k][0]===r&&peut(k));return l.length?`<section class="amc" data-r="${r}"><div class="aw"><h3>${t}.</h3><p>${d}</p><div class="amg">${l.map(tuile).join('')}</div></div></section>`:''}).join('')}<section class="amy"><div class="aw"><em>Bakus</em><h3>Pourquoi Bakus ?</h3><p>Bacchus, dieu du vin et de l'ivresse. Pour Nietzsche (philosophe), cette ivresse-là, c'était la musique.</p><p>Ici, on se sert un album par jour.</p></div></section>`;
+  const NOUV=()=>{const n=neufs(),o=vues(),j=jour();return n.length?`<section class="amn"><div class="aw">${n.map(([k,d])=>{const x=o[k+d]||[],r=JOURS-x.length-(x.includes(j)?0:1);return`<article><div data-s="${k}" data-g></div><h3>${esc(F[k][1])}.</h3><p>${esc(F[k][3])}</p><div>${ferme(k)?`<small>S'ouvre à ${F[k][7]} albums notés.</small>`:`<button type="button" class="b1" data-v="${k}">${esc(F[k][5])}</button>`}<small>${r>0?`Encore ${r} jour${r>1?'s':''} ici`:'Dernier jour ici'}</small></div></article>`}).join('')}<p class="amq">Une nouveauté reste ici trois jours, seulement les jours où tu passes. Après, tu la retrouves dans « Tout Bakus ».</p></div></section>`:`<section class="amz"><div class="aw"><h3>T'es à jour.</h3><p>Rien de neuf depuis ta dernière visite. Quand quelque chose arrive, l'ampoule s'allume sur l'accueil.</p><button type="button" class="b1" data-q="tout">Voir tout Bakus</button></div></section>`};
+  /* les scènes se dessinent juste avant d'arriver à l'écran, et ne bougent que quand on les regarde */
+  const monte=(n,bouge)=>{onglN=n;if(n){const h=NOUV();marque();bulbs();B.innerHTML=h}else B.innerHTML=TOUT();
+    q('.amh p').textContent=n?'Ce qui vient d\'arriver, à essayer tout de suite.':L.length?'Tout ce que tu peux faire ici, montré avec tes albums.':'Tout ce que tu peux faire ici. Touche une image pour savoir comment.';
+    v.querySelectorAll('.amo button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.q==='neuf')===n));
+    io&&io.disconnect();io2&&io2.disconnect();io=new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;const z=e.target;io.unobserve(z);z.innerHTML=U.scene(z.dataset.s,z.dataset.g!=null);U.scenePose(z)}),{root:O,rootMargin:'500px 0px'});B.querySelectorAll('[data-s]').forEach(z=>io.observe(z));
+    io2=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{root:O,threshold:.55});B.querySelectorAll('[data-g]').forEach(z=>io2.observe(z));
+    if(!n)suit();if(bouge)O.scrollTop=0};
+  const suit=()=>{const J=q('.amj');if(!J)return;const h=J.offsetHeight+60;let k='';B.querySelectorAll('[data-r]').forEach(s=>{if(s.getBoundingClientRect().top<h+O.getBoundingClientRect().top)k=s.dataset.r});J.querySelectorAll('button').forEach(b=>{const on=b.dataset.j===k;if(on!==b.classList.contains('on')){b.classList.toggle('on',on);if(on){const d=J.firstChild;d.scrollTo({left:b.offsetLeft-20,behavior:'smooth'})}}})};
+  let rf=0;O.addEventListener('scroll',()=>{if(!rf&&!onglN)rf=requestAnimationFrame(()=>{rf=0;suit()})},{passive:true});
+  v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.q&&(d.q==='neuf')!==onglN)return monte(d.q==='neuf',true);if(d.f)return fiche(d.f,v);if(d.v){v.close();return setTimeout(F[d.v][6],60)}
+    if(d.j){const s=B.querySelector(`[data-r="${d.j}"]`);if(s)O.scrollTo({top:s.getBoundingClientRect().top-O.getBoundingClientRect().top+O.scrollTop-q('.amj').offsetHeight+4,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+  bulbs();monte(onglN)};
+/* ---------- l'ampoule de l'accueil : elle brille tant que la page n'a pas été ouverte, ou qu'une nouveauté n'a jamais été vue.
+   Une bulle la montre ; la croix range la bulle pour de bon, l'ampoule continue de briller ---------- */
+const brille=()=>!ls.get('uziGuide',0)||inedit().length>0,rangee=()=>ls.get('uziGuide',0)?ls.get('uziAmpN','')===VN:ls.get('uziAmp',0);
+function bulbs(){const n=brille();document.querySelectorAll('.bulb').forEach(b=>b.classList.toggle('new',n));if(!n||rangee())document.querySelectorAll('.ampb').forEach(x=>x.remove())}
 function bulle(){
-  if((ls.get('uziGuide',0)&&vus())||rangee()||document.querySelector('.ampb')||document.documentElement.classList.contains('seuil'))return;
-  const b=[...document.querySelectorAll('.bulb')].find(x=>x.offsetParent);if(!b)return;const d=document.createElement('div');d.className='ampb';
-  d.innerHTML='<button type="button" class="abt">'+(ls.get('uziGuide',0)?'<b>Du nouveau !</b>Bakus est maintenant sur bakus.app. Touche l\'ampoule pour tout voir.':'<b>Nouveau ici ?</b>Touche l\'ampoule pour découvrir tout ce que Bakus sait faire.')+'</button><button type="button" class="abx" aria-label="Fermer la bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  if(!brille()||rangee()||document.querySelector('.ampb')||document.documentElement.classList.contains('seuil'))return;
+  const b=[...document.querySelectorAll('.bulb')].find(x=>x.offsetParent);if(!b)return;const d=document.createElement('div'),n=inedit();d.className='ampb';
+  d.innerHTML='<button type="button" class="abt">'+(ls.get('uziGuide',0)?`<b>Du nouveau !</b>${esc(F[n[0][0]][1])}${n.length>1?`, et ${n.length-1} autre${n.length>2?'s':''} nouveauté${n.length>2?'s':''}`:''}. Touche l'ampoule.`:'<b>Nouveau ici ?</b>Touche l\'ampoule, on t\'explique tout.')+'</button><button type="button" class="abx" aria-label="Fermer la bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   const p=b.parentNode;p.classList.add('avecb');p.appendChild(d);d.style.setProperty('--px',Math.round(b.getBoundingClientRect().left+b.offsetWidth/2-p.getBoundingClientRect().left-d.offsetLeft)+'px');
   d.querySelector('.abt').onclick=()=>UZI.guide();d.querySelector('.abx').onclick=()=>{if(ls.get('uziGuide',0))ls.set('uziAmpN',VN);else ls.set('uziAmp',1);bulbs()}}
-document.querySelectorAll('.bulb').forEach(b=>b.onclick=()=>UZI.guide());bulbs();
+document.querySelectorAll('.bulb').forEach(b=>b.onclick=()=>UZI.guide());
 /* une fois l'écran d'ouverture parti ; et juste après « Visiter d'abord » */
-U.data.then(()=>setTimeout(bulle,1500));U.bulleAmp=bulle;
+U.data.then(()=>{bulbs();setTimeout(bulle,1500)});U.bulleAmp=bulle;
 })();
