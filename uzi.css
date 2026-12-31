@@ -605,3 +605,6 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 .amv{margin:12px 0 0!important;font:600 14px/1.35 var(--sans)!important;opacity:.75}.amc .amv{margin-top:16px!important}
 .amx{margin:0;padding:26px 0;font:500 16px/1.4 var(--sans);text-wrap:pretty;border-bottom:1.5px solid var(--line)}.amx .aw{display:block}.amx b{display:block;font-weight:800;font-size:18px;letter-spacing:-.02em;margin-bottom:3px}
 .lz-bac .bcf:not(.av){-webkit-mask:linear-gradient(90deg,#0000,#000 16%,#000 84%,#0000);mask:linear-gradient(90deg,#0000,#000 16%,#000 84%,#0000)}
+.lzso span{display:block;overflow:hidden;aspect-ratio:1}.lzso span img{transform:scale(1.35)}
+/* la place de chaque scène est gardée avant qu'elle se dessine : sauter à une rubrique tombe juste */
+.amr [data-s]{aspect-ratio:5/4}
