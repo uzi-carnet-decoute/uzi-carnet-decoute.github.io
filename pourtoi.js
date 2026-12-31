@@ -15,18 +15,31 @@ async function bande(){
   b.onclick=()=>ouvre()}
 function ouvre(){
   let c=frais()||{d:jour(),l:[]},l=[...c.l],i=0,gardes=0,n0=l.length;
-  const v=U.sheet(`<div class="pt0">${X}<div class="ptc"></div></div>`,'full ptv'),z=v.querySelector('.ptc'),q=s=>z.querySelector(s);v.setAttribute('aria-label','Pour toi');v.onclose=()=>{vu=null;bande()};
-  const texte=()=>{const a=l[i];if(!a)return;const t=a.de.title,L=Math.max(9,[...t].length+3);
-    q('.pth').innerHTML=`<h2 style="--n:${Math.min(43,Math.max(27,43*22/Math.max(L,22))).toFixed(1)}px">T'as mis ${esc(fr(a.de.rating))}<br>à ${esc(t)}.</h2><p>${esc(a.pk)}</p>`;
-    q('.ptb').innerHTML=`<b>${esc(a.title)}</b><p>${esc(a.artist)}${a.year?`, ${esc(a.year)}`:''}${a.minutes?`, ${a.minutes} min`:''}</p><div><button type="button" class="b1" data-ok>Dans ma pile</button><button type="button" class="b3" data-no>Pas pour moi</button></div>${l.length>1?`<small>${i+1} sur ${l.length}. Glisse pour voir ${i<l.length-1?'le suivant':'le précédent'}.</small>`:''}`};
+  const v=U.sheet(`<div class="pt0">${X}<div class="ptc"></div></div>`,'full ptv'),z=v.querySelector('.ptc'),q=s=>z.querySelector(s);v.setAttribute('aria-label','Pour toi');const re=()=>{mesure();suit()};addEventListener('resize',re);v.onclose=()=>{vu=null;removeEventListener('resize',re);bande()};document.fonts&&document.fonts.ready.then(()=>v.isConnected&&re());
+  /* les textes de chaque album sont tous posés d'avance, l'un sur l'autre, dans une place qui ne change jamais : ils suivent le doigt, rien ne saute */
+  const titre=a=>{const t=a.de.title,L=Math.max(9,[...t].length+3);return`<div class="pti"><h2 style="--n:${Math.min(43,Math.max(27,43*19/Math.max(L,19))).toFixed(1)}px">T'as mis ${esc(fr(a.de.rating))}<br>à ${esc(t)}.</h2><p>${esc(a.pk).replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»')}</p></div>`};
+  const info=a=>`<div class="pti"><b>${esc(a.title)}</b><p>${esc(a.artist)}${a.year?`, ${esc(a.year)}`:''}${a.minutes?`, ${a.minutes} min`:''}</p></div>`;
+  let pas=1,rf=0,T1=[],T2=[];
+  const suit=()=>{rf=0;const r=q('.ptd');if(!r||!l.length)return;const p=Math.max(0,Math.min(l.length-1,r.scrollLeft/pas));
+    [T1,T2].forEach((T,z)=>T.forEach((e,k)=>{const d=k-p,o=Math.max(0,1-Math.abs(d)*2.1);e.style.opacity=o.toFixed(3);e.style.transform=`translate3d(${(d*(z?46:78)).toFixed(1)}px,0,0)`;e.style.visibility=o?'':'hidden'}));
+    const k=Math.round(p);if(k!==i){i=k;compte()}};
+  const compte=()=>{const e=q('.ptn');if(e)e.textContent=l.length>1?`${i+1} sur ${l.length}. Glisse pour voir ${i<l.length-1?'le suivant':'le précédent'}.`:'Le dernier du jour.'};
+  const mesure=()=>{const d=q('.ptd');if(!d||!l.length)return;pas=l.length>1?d.children[1].offsetLeft-d.children[0].offsetLeft:1;[['.pth',T1],['.ptt',T2]].forEach(([s,T])=>{q(s).style.height=Math.max(...T.map(e=>e.offsetHeight))+'px'})};
   const dessine=()=>{
     if(!l.length){const at=go;z.innerHTML=`<div class="ptf"><h2>${at?'Je cherche…':n0?'C\'est tout.':'Trois autres ?'}</h2><p>${at?'Je pars de tes albums préférés, ça prend quelques secondes.':ko?'Je n\'ai rien trouvé cette fois. Vérifie ta connexion et réessaie.':gardes?`${gardes} album${gardes>1?'s':''} dans ta pile.`:n0?'Rien gardé, pas grave.':'D\'après tes meilleures notes.'}</p>${at?'':'<button type="button" class="b1 w" data-re>Trois autres albums</button>'}</div>`;return}
-    i=Math.min(i,l.length-1);z.innerHTML=`<div class="pth" aria-live="polite"></div><div class="ptd">${l.map((a,k)=>`<div data-k="${k}">${img(a,600)}</div>`).join('')}</div><div class="ptb"></div>`;texte();
-    const r=q('.ptd');r.scrollLeft=r.children[i].offsetLeft-r.children[0].offsetLeft;
-    r.addEventListener('scroll',()=>{const p=l.length>1?r.children[1].offsetLeft-r.children[0].offsetLeft:1,k=r.scrollLeft>r.scrollWidth-r.clientWidth-4?l.length-1:Math.max(0,Math.min(l.length-1,Math.round(r.scrollLeft/p)));if(k!==i){i=k;texte()}},{passive:true})};
-  const suite=x=>{const e=q(`[data-k="${i}"]`);e.classList.add(x);setTimeout(()=>{l.splice(i,1);ls.set(K,{d:jour(),l});bloque=0;dessine()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)};
+    i=0;z.innerHTML=`<div class="pth">${l.map(titre).join('')}</div><div class="ptd">${l.map(a=>`<div data-k>${img(a,600)}</div>`).join('')}</div><div class="ptb"><div class="ptt">${l.map(info).join('')}</div><div class="ptk"><button type="button" class="b1" data-ok>Dans ma pile</button><button type="button" class="b3" data-no>Pas pour moi</button></div><small class="ptn" aria-live="polite"></small></div>`;
+    T1=[...q('.pth').children];T2=[...q('.ptt').children];mesure();suit();compte();
+    q('.ptd').addEventListener('scroll',()=>{if(!rf)rf=requestAnimationFrame(suit)},{passive:true})};
+  /* l'album choisi s'en va, les autres glissent à sa place */
+  const suite=x=>{const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,d=q('.ptd'),e=d.children[i],k=i,fini=()=>{
+      l.splice(k,1);ls.set(K,{d:jour(),l});bloque=0;if(!l.length)return dessine();
+      const p0=pas,der=k===l.length;e.remove();T1.splice(k,1)[0].remove();T2.splice(k,1)[0].remove();i=Math.min(k,l.length-1);d.style.scrollSnapType='none';d.scrollLeft=i*p0;
+      if(!calme)[...d.children].forEach((c,n)=>{if(der?n<=i:n>=k)c.animate([{transform:`translate3d(${der?-p0:p0}px,0,0)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.25,1)'})});
+      suit();compte();if(!calme)[T1[i],T2[i]].forEach(t=>t.animate([{opacity:0},{opacity:1}],{duration:260}));requestAnimationFrame(()=>{d.style.scrollSnapType=''})};
+    if(calme||!e.animate)return fini();[T1[i],T2[i]].forEach(t=>t.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));
+    e.animate([{transform:'none',opacity:1},{transform:x==='oui'?'translate3d(0,-70px,0) scale(.68)':'translate3d(0,90px,0) rotate(8deg)',opacity:0}],{duration:250,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).finished.then(fini,fini)};
   let bloque=0;
-  z.addEventListener('click',e=>{const s=e.target.closest('[data-k]');if(s&&+s.dataset.k!==i)return s.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  z.addEventListener('click',e=>{const s=e.target.closest('[data-k]');if(s){const n=[...s.parentNode.children].indexOf(s);if(n!==i)s.parentNode.scrollTo({left:n*pas,behavior:'smooth'});return}
     if(e.target.closest('[data-re]')){ko=false;cherche();n0=0;gardes=0;return dessine()}
     const b=e.target.closest('[data-ok],[data-no]');if(!b||bloque)return;bloque=1;const a=l[i];
     if(b.dataset.ok!=null){const{de,pk,...x}=a;gardes++;suite('oui');U.pile(x)}else{U.pasMoi(a);suite('non')}});

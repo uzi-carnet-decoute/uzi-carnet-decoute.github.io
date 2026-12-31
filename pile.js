@@ -178,7 +178,7 @@ U.trois=async(nb=3)=>{
   const src=[...mix(R.filter(a=>a.rating>=9)),...mix(R.filter(a=>a.rating>=8&&a.rating<9)),...mix(R.filter(a=>a.rating<8))].slice(0,12);
   /* un album parmi les trois plus aimés de l'artiste, avec le nom de tous ceux qui le signent */
   const un=async(id,name)=>{if(pris.has(sq(name))||!libre(name))return null;const non=await U.ecartes(name),l=mix((await albums(id,name)).filter(a=>a.cover&&!PASV.test(sobre(a.title))&&!non.includes(nq(a.title))&&keep(a)&&!la(a)).sort((p,q)=>q.fans-p.fans).slice(0,3));
-    for(const a of l){const c=await dz('album/'+a.dz).catch(()=>null);if(!c||(c.nb_tracks||9)<5)continue;const N=(c.contributors||[]).map(x=>x.name).filter(Boolean);if(N.some(n=>!libre(n)||pris.has(sq(n))))continue;
+    for(const a of l){const c=await dz('album/'+a.dz).catch(()=>null);if(!c||(c.nb_tracks||9)<5||(c.duration||1200)<1200)continue;const N=(c.contributors||[]).map(x=>x.name).filter(Boolean);if(N.some(n=>!libre(n)||pris.has(sq(n))))continue;
       if(N.length>1&&N.length<4&&N.some(n=>sq(n)===sq(name)))a.artist=N.slice(0,-1).join(', ')+' & '+N[N.length-1];return a}return null};
   const voies={
     async meme(a,P){for(const p of mix(P)){const x=await un(p.id,p.name);if(x)return[x,P.length>1?`On y retrouve ${p.name}.`:`Un autre album de ${p.name}.`]}},
