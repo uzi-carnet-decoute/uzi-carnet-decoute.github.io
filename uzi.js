@@ -117,7 +117,11 @@ const DZ='https://api.deezer.com/',APS=/iPhone|iPod/.test(navigator.userAgent)?[
 const itunes=p=>jsonp('https://itunes.apple.com'+APS[0]+p).catch(()=>jsonp('https://itunes.apple.com'+APS[1]+p));
 const uniq=l=>{const s=new Set();return l.filter(a=>{const k=nq(a.title)+'|'+nq(a.artist);if(s.has(k))return false;s.add(k);return true})};
 const strip=t=>sansM(t).replace(/ - (EP|Single)$/,'');
-const fromApple=r=>({id:r.collectionId,title:strip(r.collectionName),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''});
+/* ressorties : Apple et Deezer donnent la date d'arrivée sur les plateformes. Ici, la vraie, vérifiée : titre, artiste, année, date */
+const VRAIE=[['days before rodeo','travis scott',2014,'18 août 2014']];
+const sortie=a=>a&&a.title&&VRAIE.find(v=>core(a.title)===v[0]&&names(a.artist).some(n=>nq(n)===v[1])),
+juste=a=>{const v=sortie(a);return v&&(+a.year!==v[2]||(a.released&&a.released!==v[3]))?{...a,year:v[2],...(a.released?{released:v[3]}:{})}:a};
+const fromApple=r=>juste({id:r.collectionId,title:strip(r.collectionName),artist:r.artistName,artistId:r.artistId,year:+String(r.releaseDate).slice(0,4)||'',cover:big(r.artworkUrl100),apple:String(r.collectionViewUrl||'').split('?')[0],genre:r.primaryGenreName||''});
 const apple=q=>itunes(`search?media=music&entity=album&country=fr&limit=20&term=${encodeURIComponent(q)}`).then(d=>uniq((d.results||[]).filter(r=>r.collectionName&&r.trackCount>2).map(fromApple)));
 const deezer=q=>jsonp(`${DZ}search/album?limit=20&output=jsonp&q=${encodeURIComponent(q)}`).then(d=>{if(d.error)throw new Error('deezer');return uniq((d.data||[]).filter(r=>r.nb_tracks>2).map(r=>({dz:r.id,title:r.title,artist:r.artist.name,year:'',cover:r.cover_xl||r.cover_big||''})))});
 /* la première source qui a des résultats gagne ; Deezer part tout de suite si Apple échoue, sinon après 1,8 s */
@@ -134,13 +138,13 @@ async function search(q){
   const id=link(q);
   if(id){const d=await itunes(`lookup?country=fr&id=${id}`);return(d.results||[]).filter(r=>r.wrapperType==='collection').map(fromApple)}
   const z=/deezer\.com\/(?:\w+\/)?album\/(\d+)/.exec(q);
-  if(z){const r=await jsonp(`${DZ}album/${z[1]}?output=jsonp`);return r.title?[{dz:r.id,title:r.title,artist:r.artist.name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||''}]:[]}
+  if(z){const r=await jsonp(`${DZ}album/${z[1]}?output=jsonp`);return r.title?[juste({dz:r.id,title:r.title,artist:r.artist.name,year:+String(r.release_date).slice(0,4)||'',cover:r.cover_xl||''})]:[]}
   if(/^https?:\/\//i.test(q.trim()))throw LIEN();
   return relay(()=>apple(q),()=>deezer(q),r=>r.length>0);
 }
 const numA=garde(u=>(/\/(\d{6,})(?:\?|$)/.exec(u)||[])[1]||null),appleId=a=>a.dz?null:a.id||numA(a.apple);
 const hms=sec=>sec>=3600?`${Math.floor(sec/3600)}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-const day0=(o,v,a)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');if(m&&+m[1]){o.released=`${+m[3]} ${MO[+m[2]-1]} ${m[1]}`;o.year=a.year||+m[1]}};
+const day0=(o,v,a)=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v||'');if(m&&+m[1]){o.released=`${+m[3]} ${MO[+m[2]-1]} ${m[1]}`;o.year=a.year||+m[1];const v=sortie(a);if(v){o.year=v[2];o.released=v[3]}}};
 /* Apple range souvent les invités dans le nom d'artiste du son : on les remet dans le titre, en « feat. » */
 function withGuests(x,main){
   const t=x.trackName,who=x.artistName||'';if(!main||nq(who)===nq(main))return t;
@@ -324,7 +328,7 @@ function known(name,mine,o={}){
   d.vieux=Date.now()-c.t>WEEK||!tout(c)||(g?mode==='mien':c.x!==(o.sons||[]).length);return plusNeuf(name,mine,d)}
 /* les albums tout juste sortis, trouvés par l'accueil (nouv.js, plusieurs fois par jour) : sur la page de l'artiste sans attendre la semaine */
 const sortis=(name,mine)=>{const k=nq(name);return(UZI.live.get('uziNeuf',{}).A||[]).filter(a=>Date.now()-Date.parse(a.d)<31*864e5&&names(a.artist).some(x=>nq(x)===k)&&!mine.some(b=>same(a,b)||core(b.title)===core(a.title))).map(({title,artist,year,cover,apple,artistId,n,ep})=>({title,artist,year,cover,apple,artistId,n,ep}))};
-function plusNeuf(name,mine,d){const N=sortis(name,mine).filter(a=>!d.some(b=>core(b.title)===core(a.title)));if(!N.length)return d;
+function plusNeuf(name,mine,d){d.forEach((a,i)=>{d[i]=juste(a)});const N=sortis(name,mine).filter(a=>!d.some(b=>core(b.title)===core(a.title)));if(!N.length)return d;
   const r=[...d.filter(a=>a.up),...N,...d.filter(a=>!a.up)];r.sure=true;r.vieux=d.vieux;return r}
 /* les projets écartés d'un artiste du carnet : jamais proposés, même dans « Ajouter des albums » */
 /* ses vidéos sur Apple Music, à partir de son numéro à lui : pas d'homonyme possible. Gardées une semaine */
@@ -410,7 +414,7 @@ async function missing(name,mine,o={}){
       if(keep.some(b=>!b.live&&(b.c===x.c||b.c.startsWith(x.c+' '))&&b.i.t.length>x.i.t.length&&cov(x.i.t,b.s)>=.6))return no(x,'sa version longue est déjà proposée');x.plus=n.length;x.vu=cov(x.i.t,seen)>=.6;keep.push(x);n.forEach(t=>S.add(t))});
     D=[...[...ups.values()].map(x=>({...x.a,title:x.eq?x.a.title+' (version longue)':x.a.title,n:x.i.n,up:x.own.a.title,plus:x.neuf.length,mp:x.own.min?Math.max(0,x.i.min-x.own.min):0})),...keep.map(x=>({...x.a,...(mine.some(b=>nq(etq(b.title))===nq(etq(x.a.title)))?{title:x.a.title+' (version longue)'}:{}),n:x.i.n,...(x.plus?{plus:x.plus,vu:x.vu}:{})}))];
   }
-  D.sort((p,q)=>!!q.up-!!p.up||!!p.abs-!!q.abs||(q.year||0)-(p.year||0));D.sure=!!l.sure;
+  D=D.map(juste);D.sort((p,q)=>!!q.up-!!p.up||!!p.abs-!!q.abs||(q.year||0)-(p.year||0));D.sure=!!l.sure;
   if(ok){const M=memo();M[k]={t:Date.now(),x:(o.sons||[]).length,o:[...has],d:D,s:D.sure,...(D0.length?{r:D0.map(x=>x.a.dz)}:{})};const E=Object.entries(M);if(E.length>250){MM=Object.fromEntries(E.sort((p,q)=>q[1].t-p[1].t).slice(0,220));ls.set(DK,MM)}else ls.set(DK,M)}
   return plusNeuf(name,mine,D);
 }
@@ -449,7 +453,7 @@ function invites(a,f){
   return{...a,...(a.tracklist?{tracklist:T}:{}),...(a.fav_track?{fav_track:son(a.fav_track)}:{}),...(a.re?{re:a.re.map(r=>r.fav_track?{...r,fav_track:son(r.fav_track)}:r)}:{})};
 }
 /* deux fois le même album dans la pile, ajouté depuis deux artistes : même lien, même numéro, ou même titre et l'un des crédits contient l'autre */
-const doublon=(x,y)=>{const i=numA(x.apple),j=numA(y.apple);if(i&&i===j||x.dz&&x.dz===y.dz)return true;if((i&&j)||nq(etq(x.title))!==nq(etq(y.title))||(x.year&&y.year&&Math.abs(x.year-y.year)>1))return false;
+const doublon=(x,y)=>{const i=numA(x.apple),j=numA(y.apple);if(i&&i===j||x.dz&&x.dz===y.dz)return true;if((i&&j)||nq(etq(x.title))!==nq(etq(y.title))||(x.year&&y.year&&Math.abs(juste(x).year-juste(y).year)>1))return false;
   const X=names(x.artist).map(nq),Y=names(y.artist).map(nq);return X.every(n=>Y.includes(n))||Y.every(n=>X.includes(n))};
 /* on garde celui au crédit le plus complet, avec ce que l'autre savait en plus */
 function sansDoublon(l){const R=[];l.forEach(x=>{const i=R.findIndex(y=>doublon(x,y));if(i<0)return R.push(x);const y=R[i],[a,b]=names(x.artist).length>names(y.artist).length?[x,y]:[y,x];
@@ -482,7 +486,7 @@ async function compose(){
     const pe=ls.get('uziPerso',null)||[];L=[...b.L.map(a=>couche(a,pe)),...P].map(a=>{const r=re.filter(x=>same(x,a));return r.length?{...a,re:[...(a.re||[]),...r]}:a});
     const tous=[...b.Q,...b.L];Q=[...b.Q.filter(x=>!del.some(d=>same(d,x))),...add.filter(x=>!tous.some(y=>pareil(x,y)))].filter(x=>!P.some(p=>same(x,p)||(add.some(d=>same(d,x))&&doublon(x,p)))&&!(add.some(d=>same(d,x))&&b.L.some(y=>same(x,y))));
   }
-  Q=uneEdition(Q);if(mode!=='visite')suivre(Q);
+  L=L.map(juste);Q=Q.map(juste);Q=uneEdition(Q);if(mode!=='visite')suivre(Q);
   L=L.map(a=>invites(a,F[a.title]));
   L.forEach(a=>{if(!F[a.title]){const f=featsOf(a);if(f.length)F[a.title]=f}});
   Q.forEach(a=>{if(!F[a.title]&&a.feats&&a.feats.length)F[a.title]=a.feats});
@@ -599,7 +603,7 @@ async function titles(a){
 }
 const amLink=a=>a.apple||'https://music.apple.com/fr/search?term='+encodeURIComponent(a.title+' '+a.artist);
 
-window.UZI={ls,ecart,uneEdition,muets,lienSur,idLien,racine,editions,entier,secondes,esc,nq,nu,ecartes,reste,invites,same,jours,serie,danger,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
+window.UZI={juste,ls,ecart,uneEdition,muets,lienSur,idLien,racine,editions,entier,secondes,esc,nq,nu,ecartes,reste,invites,same,jours,serie,danger,record,dkey,pd,MO,fdate,hash,fr,names,thumb,gen,img,palette,search,disco,core,twin,missing,known,graine,refus,sortis,videos,videosLa,video,numeros,idDe,apple:ap,homonymes,appleLink,details,appleId,findable,data,db,vide,pousse,changes,message,markSent,toast,reload,copy,sheet,amLink,titles,featsOf,jsonp,welcome,
   get mode(){return mode},setMode(m){mode=m;if(m==='visite')tab.set('on',1);else{tab.del('on');ls.set('uziMode',m)}},get open(){return stack.length},
   name:()=>ls.get('uziName',''),
   /* en visite, l'album tiré et la bulle ne vivent que le temps de l'onglet : le vrai carnet de l'appareil n'est jamais touché */
