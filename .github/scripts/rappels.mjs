@@ -39,14 +39,24 @@ const base=()=>`projects/${SA.project_id}/databases/(default)/documents`;
 async function fs0(chemin,o={}){const r=await fetch('https://firestore.googleapis.com/v1/'+chemin,{...o,headers:{Authorization:'Bearer '+await acces(),'Content-Type':'application/json'}});if(r.status===404)return null;if(!r.ok)throw new Error('Firestore répond '+r.status);return r.json()}
 const lire=async p=>{const d=await fs0(base()+'/'+p);try{return d?JSON.parse(d.fields.s.stringValue):null}catch(e){return null}};
 const ecrire=(p,o)=>fs0(base()+'/'+p,{method:'PATCH',body:JSON.stringify({fields:{s:{stringValue:JSON.stringify(o)}}})});
-async function fiches(){const ref=x=>({referenceValue:base()+'/partages/'+x}),f=(op,x)=>({fieldFilter:{field:{fieldPath:'__name__'},op,value:ref(x)}});
-  const r=await fs0(base()+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'partages'}],select:{fields:[{fieldPath:'s'}]},where:{compositeFilter:{op:'AND',filters:[f('GREATER_THAN_OR_EQUAL',PREF),f('LESS_THAN',PREF+'~')]}}}})});
-  return(r||[]).filter(x=>x.document).map(x=>{const id=x.document.name.split('/').pop();try{return[id,JSON.parse(x.document.fields.s.stringValue)]}catch(e){return null}}).filter(x=>x&&bonne(x[1]))}
+/* un gros objet, coupé en morceaux (un document tient 1 Mo). Tout part d'un coup : jamais une moitié d'ancien et une moitié de neuf */
+const BOUT=300000;
+async function lireGros(p){const d=await fs0(base()+'/'+p);if(!d)return null;const n=+((d.fields.n||{}).integerValue||0);let s=d.fields.s.stringValue;
+  for(let i=1;i<=n;i++){const x=await fs0(base()+'/'+p+'-'+i);if(!x)return null;s+=x.fields.s.stringValue}try{return JSON.parse(s)}catch(e){return null}}
+async function ecrireGros(p,o){const s=JSON.stringify(o).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')),P=[];for(let i=0;i<s.length||!i;i+=BOUT)P.push(s.slice(i,i+BOUT));
+  const w=(nom,f)=>({update:{name:base()+'/'+nom,fields:f}});
+  await fs0(base()+':commit',{method:'POST',body:JSON.stringify({writes:[w(p,{s:{stringValue:P[0]},n:{integerValue:String(P.length-1)}}),...P.slice(1).map((x,i)=>w(p+'-'+(i+1),{s:{stringValue:x}}))]})})}
+const cherche=async where=>((await fs0(base()+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'partages'}],select:{fields:[{fieldPath:'s'}]},where}})}))||[])
+  .filter(x=>x.document).map(x=>{const id=x.document.name.split('/').pop();if(!id.startsWith(PREF))return null;try{return[id,JSON.parse(x.document.fields.s.stringValue)]}catch(e){return null}}).filter(x=>x&&bonne(x[1]));
+/* toutes les fiches : une lecture par appareil, donc une fois par jour seulement */
+const toutes=()=>{const f=(op,x)=>({fieldFilter:{field:{fieldPath:'__name__'},op,value:{referenceValue:base()+'/partages/'+x}}});return cherche({compositeFilter:{op:'AND',filters:[f('GREATER_THAN_OR_EQUAL',PREF),f('LESS_THAN',PREF+'~')]}})};
+/* seulement celles déposées depuis la dernière visite */
+const neuves=t=>cherche({fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:new Date(t).toISOString()}}});
 const bonne=o=>{try{return !!o&&o.v===1&&!!o.sub&&HOTES.test(new URL(o.sub.e).hostname)&&new URL(o.sub.e).protocol==='https:'}catch(e){return false}};
 
 /* ---------- les sorties du jour, demandées une fois par jour à Apple ---------- */
 async function sortiesDuJour(F){
-  const j=ici(Date.now(),'Europe/Paris');let c=await lire('prive/sorties')||{};const ids=[...new Set(F.filter(([,o])=>(o.h||{}).sortie).flatMap(([,o])=>(Array.isArray(o.a)?o.a:[]).filter(Number.isInteger).slice(0,200)))].slice(0,4000);
+  const j=ici(Date.now(),'Europe/Paris');let c=await lire('prive/sorties')||{};const ids=[...new Set(F.filter(([,o])=>(o.h||{}).sortie).flatMap(([,o])=>(Array.isArray(o.a)?o.a:[]).filter(Number.isInteger).slice(0,200)).concat(c.j===ici(Date.now(),'Europe/Paris').d&&Array.isArray(c.f)?c.f:[]))].slice(0,4000);
   const deja=c.j===j.d?new Set(c.ids||[]):new Set(),reste=ids.filter(i=>!deja.has(i));if(!ids.length||!reste.length||(j.m<300&&c.j!==j.d))return c.l||[];
   const l=c.j===j.d?c.l||[]:[],ok=new Set(deja);
   for(let i=0;i<reste.length;i+=25){const lot=reste.slice(i,i+25);
@@ -55,7 +65,7 @@ async function sortiesDuJour(F){
         const t=x.collectionName.replace(/ - EP$/,'');if(!l.some(y=>y.i===x.artistId&&y.t.toLowerCase()===t.toLowerCase()))l.push({i:x.artistId,d:j.d,t:txt(t),a:txt(x.artistName),ep:/ - EP$/.test(x.collectionName)||x.trackCount<7?1:0})}
       lot.forEach(k=>ok.add(k))}catch(e){console.log('Apple ne répond pas pour un lot, on réessaiera.');break}
     await dodo(3200)}
-  await ecrire('prive/sorties',{j:j.d,ids:[...ok],l});return l}
+  await ecrire('prive/sorties',{j:j.d,ids:[...ok],l,f:ids.filter(i=>!ok.has(i))});return l}
 
 /* ---------- le travail ---------- */
 async function main(){
@@ -66,16 +76,27 @@ async function main(){
   let av='';try{av=JSON.parse(fs.readFileSync('data/push.json','utf8')).k}catch(e){}
   if(av!==pub){fs.writeFileSync('data/push.json',JSON.stringify({k:pub})+'\n');console.log('Clé publique écrite.')}
   const wp=(await import('web-push')).default;wp.setVapidDetails('https://bakus.app/',pub,b64(priv));
-  const F=await fiches();console.log(F.length+' appareil(s) inscrit(s).');if(!F.length)return;
+  /* le sommaire : pour chaque appareil, ses heures, rien d'autre. On relit tout une fois par jour, puis seulement ce qui a bougé ; la fiche entière n'est lue qu'au moment d'écrire */
+  const t0=Date.now(),auj=ici(t0,'Europe/Paris');let X=await lireGros('prive/sommaire'),F;
+  const plein=!X||!X.f||!X.t||(X.j!==auj.d&&auj.m>=300);
+  if(plein){F=await toutes();X={j:auj.m>=300?auj.d:(X&&X.j)||'',f:{}}}
+  else{try{F=await neuves(X.t-15*6e4)}catch(e){console.log('Recherche par date refusée, on relit tout.');F=await toutes();X.f={}}}
+  for(const[id,o]of F)X.f[id]={tz:o.tz,h:o.h||{},c:o.c||{}};X.t=t0;
+  const ids=Object.keys(X.f);console.log(`${ids.length} appareil(s) inscrit(s), ${F.length} fiche(s) lue(s).`);
+  await ecrireGros('prive/sommaire',X);
+  if(!ids.length)return;
   let S=[];try{S=await sortiesDuJour(F)}catch(e){console.log('Sorties indisponibles.')}
-  const V=await lire('prive/envois')||{},der=await lire('prive/robot')||{},fil=Date.now()-(der.t||0)>30*6e4?FILS:FIL;await ecrire('prive/robot',{t:Date.now()});let n=0,rate=0;const vivants=new Set(F.map(x=>x[0]));for(const k in V)if(!vivants.has(k))delete V[k];
-  const envoi=async(id,o,k,a)=>{const m=phrase(k,o,a.d,Date.now(),S);(V[id]=V[id]||{})[k]=a.d+' '+a.h;if(!m)return;
+  const V=await lireGros('prive/envois')||{},der=await lire('prive/robot')||{},fil=Date.now()-(der.t||0)>30*6e4?FILS:FIL;await ecrire('prive/robot',{t:Date.now()});let n=0,rate=0;for(const k in V)if(!X.f[k])delete V[k];
+  /* la fiche est relue juste avant : album écouté, heure déplacée, rappels coupés entre-temps */
+  const envoi=async(id,k)=>{const o=await lire('partages/'+id);if(!o){delete X.f[id];delete V[id];return}if(!bonne(o))return;
+    const a=attente(k,o,Date.now(),(V[id]||{})[k]);if(!a||a.e>0)return;const m=phrase(k,o,a.d,Date.now(),S);(V[id]=V[id]||{})[k]=a.d+' '+a.h;if(!m)return;
     try{await wp.sendNotification({endpoint:o.sub.e,keys:{p256dh:o.sub.p,auth:o.sub.a}},JSON.stringify({k,t:m[0],b:m[1]}),{TTL:k==='serie'?5400:14400,urgency:'high',timeout:15000});n++}
-    catch(e){if(e.statusCode===404||e.statusCode===410){await fs0(base()+'/partages/'+id,{method:'DELETE'}).catch(()=>{});delete V[id]}else{rate++;if(V[id])delete V[id][k];/* la prochaine visite réessaie */console.log('Envoi refusé : '+(e.statusCode||'réseau'))}}};
+    catch(e){if(e.statusCode===404||e.statusCode===410){await fs0(base()+'/partages/'+id,{method:'DELETE'}).catch(()=>{});delete V[id];delete X.f[id]}else{rate++;if(V[id])delete V[id][k];/* la prochaine visite réessaie */console.log('Envoi refusé : '+(e.statusCode||'réseau'))}}};
+  /* vingt à la fois ; un appareil en panne n'arrête pas les autres */
+  const vague=async l=>{let i=0;await Promise.all(Array.from({length:Math.min(20,l.length)},async()=>{while(i<l.length){const[id,k]=l[i++];try{await envoi(id,k)}catch(e){rate++;console.log('Fiche illisible, on réessaiera.')}}}));if(l.length)await ecrireGros('prive/envois',V)};
   /* ce qui est dû, puis ce qui le sera d'ici la prochaine visite : on attend la bonne minute */
-  const suite=[];for(const[id,o]of F)for(const k of Object.keys(o.h||{})){const a=attente(k,o,Date.now(),(V[id]||{})[k]);if(!a)continue;if(a.e<=0)await envoi(id,o,k,a);else if(a.e<=fil)suite.push([(Math.floor(Date.now()/6e4)+a.e)*6e4,id,k])}
-  await ecrire('prive/envois',V);suite.sort((x,y)=>x[0]-y[0]);
-  for(const[t,id,k]of suite){const w=t-Date.now()+1500;if(w>0)await dodo(w);/* la fiche a pu changer entre-temps : album écouté, heure déplacée */
-    const o=await lire('partages/'+id).catch(()=>null);if(!bonne(o))continue;const a=attente(k,o,Date.now(),(V[id]||{})[k]);if(a&&a.e<=0){await envoi(id,o,k,a);await ecrire('prive/envois',V)}}
+  const du=[],suite=new Map();for(const id of ids)for(const k of Object.keys(X.f[id].h)){const a=attente(k,X.f[id],Date.now(),(V[id]||{})[k]);if(!a)continue;if(a.e<=0)du.push([id,k]);else if(a.e<=fil){const t=(Math.floor(Date.now()/6e4)+a.e)*6e4;(suite.get(t)||suite.set(t,[]).get(t)).push([id,k])}}
+  await vague(du);
+  for(const[t,l]of[...suite].sort((x,y)=>x[0]-y[0])){const w=t-Date.now()+1500;if(w>0)await dodo(w);await vague(l)}
   await ecrire('prive/robot',{t:Date.now()});console.log(`${n} envoi(s), ${rate} refus.`)}
 if(process.argv[1]&&process.argv[1].endsWith('rappels.mjs'))main().catch(e=>{console.log('::warning::Arrêt : '+String(e.message||e).slice(0,120))});

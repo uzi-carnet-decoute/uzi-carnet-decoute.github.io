@@ -48,12 +48,19 @@ async function token(){
 const fsGet=async p=>{try{return await call(FS+DB+'/'+p,{headers:{Authorization:'Bearer '+await token()},cache:'no-store'})}catch(e){if(e.http===404)return null;throw e}};
 const commit=async w=>{const body=JSON.stringify({writes:w});return call(FS+DB+':commit',{method:'POST',keepalive:body.length<50000,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body})};
 const path=()=>'carnets/'+me.uid;
+/* le numéro de la dernière version vue en ligne, lié à la copie locale (uziBase). S'ils correspondent encore, inutile de tout retélécharger */
+const marque=(rev,ok)=>{if(ok&&rev&&me)set0('uziRev',{u:me.uid,r:rev,h:U.hash(JSON.stringify(ls.get('uziBase',null)))});else del0('uziRev')};
+const connue=()=>{const v=ls.get('uziRev',null),b=ls.get('uziBase',null);return v&&b&&me&&v.u===me.uid&&v.h===U.hash(JSON.stringify(b))?{r:v.r,b}:null};
 async function pull(){
+  const c=connue();
+  if(c){let h;try{h=await fsGet(path()+'?mask.fieldPaths=rev&mask.fieldPaths=n')}catch(e){if(e.http!==400)throw e;h={}}/* refusé : on lit tout, comme avant */
+    if(!h)return{d:null,at:null,n:0};
+    if(h.fields&&h.fields.rev&&h.fields.n&&h.fields.rev.stringValue===c.r)return{d:c.b,at:h.updateTime,n:+h.fields.n.integerValue,rev:c.r}}
   for(let k=0;k<3;k++){
     const h=await fsGet(path());if(!h)return{d:null,at:null,n:0};
     const f=h.fields,n=+f.n.integerValue,rev=f.rev.stringValue;let s=f.s.stringValue||'';
     const P=await Promise.all(Array.from({length:n},(_,i)=>fsGet(path()+'/p/'+(i+1))));
-    if(P.every(p=>p&&p.fields.rev.stringValue===rev)){P.forEach(p=>s+=p.fields.s.stringValue);return{d:JSON.parse(s),at:h.updateTime,n}}
+    if(P.every(p=>p&&p.fields.rev.stringValue===rev)){P.forEach(p=>s+=p.fields.s.stringValue);return{d:JSON.parse(s),at:h.updateTime,n,rev}}
   }
   throw new Error('LECTURE');
 }
@@ -64,6 +71,7 @@ async function push(d,r){
   await commit([{update:{name:nm(''),fields:{rev:{stringValue:rev},n:{integerValue:String(n)},s:{stringValue:part[0]}}},currentDocument:r.at?{updateTime:r.at}:{exists:false}},
     ...part.slice(1).map((x,i)=>({update:{name:nm('/p/'+(i+1)),fields:{rev:{stringValue:rev},s:{stringValue:x}}}})),
     ...Array.from({length:Math.max(0,r.n-n)},(_,i)=>({delete:nm('/p/'+(n+1+i))}))]);
+  return rev;
 }
 
 /* ---------- fusion à trois : dernière version commune, ici, en ligne ---------- */
@@ -104,11 +112,11 @@ async function round(){
     /* une copie absente en ligne, ou une liste illisible ici, ne veut pas dire « tout a été retiré » */
     const B=r.d?{...(B0||{})}:{};LISTS.forEach(q=>{if(L[q]==null)B[q]=null});/* une copie faite par une ancienne version ne connaît pas les vidéos vues : ce n'est pas un effacement */for(const q of['uziVids','uziDos','uziVoix','uziPerso'])if(R[q]==null)B[q]=null;const M=merge(B,L,R);
     if(setOf(M)!==setOf(L)){for(const q of KEYS)if(!eq(M[q],L[q])&&M[q]!=null&&!set0(q,M[q])&&!(U.vide(),set0(q,M[q]))){for(const z of KEYS)L[z]==null?del0(z):set0(z,L[z]);throw Object.assign(new Error('PLEIN'),{code:'PLEIN'})}changed=true}
-    set0('uziBase',R);
+    marque(r.rev,set0('uziBase',R));
     M.mode=R.mode||(U.mode==='visite'?null:U.mode);
     if(r.d&&setOf(M)===setOf(R)&&(M.mode||null)===(R.mode||null))return changed;
     if(!r.d&&!M.mode)return changed;
-    try{await push(M,r);if(me&&me.uid===uid)set0('uziBase',M);return changed}
+    try{const rev=await push(M,r);if(me&&me.uid===uid)marque(rev,set0('uziBase',M));return changed}
     catch(e){if(/ABORTED|ALREADY_EXISTS|FAILED_PRECONDITION/.test(e.st)||e.http===409)continue;throw e}
   }
   throw new Error('OCCUPE');
@@ -133,7 +141,7 @@ const lien={
     ls.set('uziLien',l);try{await lienMaj(true)}catch(e){if(!av.id)ls.set('uziLien',{...l,id:''});else ls.set('uziLien',av);throw e}return l},
   async coupe(){const l=lien.get();if(!l)return;await commit([{delete:PT+l.id}]);ls.set('uziLien',{...l,id:''});del0('uziLienH')}};
 /* tout ce qui appartient à la personne quitte l'appareil */
-function vider(){KEYS.forEach(del0);if(U.sauve)U.sauve.vide();['uziLienH','uziBase','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart','uziVidQ','uziPod','uziPT','uziNeufs'].forEach(del0);
+function vider(){KEYS.forEach(del0);if(U.sauve)U.sauve.vide();['uziLienH','uziBase','uziRev','uziLast','uziBulle','uziMode','uziVu','uziNon','uziNeuf','uziCpt','uziDepart','uziVidQ','uziPod','uziPT','uziNeufs'].forEach(del0);
   try{Object.keys(localStorage).filter(k=>k.startsWith('uziDraft:')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 const sale=()=>!eq(local(),pickB())&&setOf(local())!==setOf(pickB());
 const soon=()=>{if(me&&!me.off){clearTimeout(timer);timer=setTimeout(auto,900)}};
@@ -157,7 +165,7 @@ const say=e=>SAY[e.code]||'Ça n\'a pas marché. Réessaie dans un instant.';
 async function enter(kind,email,password){
   const j=await auth(kind==='new'?'signUp':'signInWithPassword',{email,password,returnSecureToken:true}),was=ls.get('uziLast',null);
   if(was&&was!==j.localId){vider();U.setMode('visite')}
-  if(was!==j.localId)del0('uziBase');
+  if(was!==j.localId){del0('uziBase');del0('uziRev')}
   me={uid:j.localId,email:j.email,id:j.idToken,ref:j.refreshToken,exp:Date.now()+j.expiresIn*1000};keep();set0('uziLast',me.uid);
   if(busy)await busy;await sync();
   if(state!=='ok')throw Object.assign(new Error(state),{code:state==='net'?'NET':'SYNC'});
