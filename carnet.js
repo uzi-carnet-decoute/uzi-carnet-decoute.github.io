@@ -152,7 +152,8 @@ addEventListener('click',e=>{
   if(e.target.closest('a'))return;
   const f=e.target.closest('#inner');if(f){f.classList.toggle('on');kick();return}
   const t=e.target.closest('.tabs button');if(t){per=t.dataset.p;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));recap();return}
-  const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i,true)});
+  /* un vrai bouton seulement : les traits de l'empreinte n'ouvrent pas de fiche */
+  const b=e.target.closest('button[data-i]');if(b)show(+b.dataset.i,true)});
 addEventListener('keydown',e=>{
   if(UZI.open||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(e.target.id==='inner'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.classList.toggle('on');kick();return}

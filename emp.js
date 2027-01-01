@@ -4,7 +4,7 @@
 const U=UZI,{esc,img,ls}=U,$=id=>document.getElementById(id),K='uziEmp2',MIN=30;
 let L=[],CO=U.live.get(K,null)||{},TMP={},tm;
 const cle=a=>a.cover||U.nq(a.title);
-const annees=()=>DOIGT.annees(L),{traits,taille}=DOIGT,co=a=>CO[cle(a)]||TMP[cle(a)]||'#b84a72',dess=(T,an)=>DOIGT.dess(T,co,(i,n)=>` data-i="${i}"${an?` style="--k:${(i/n).toFixed(3)}"`:''}`);
+const annees=()=>DOIGT.annees(L),{traits,taille}=DOIGT,co=a=>CO[cle(a)]||TMP[cle(a)]||'#b84a72',dess=(T,an)=>DOIGT.dess(T,co,(i,n)=>`${an?` style="--k:${(i/n).toFixed(3)}"`:''}`);
 /* les couleurs sont prises une fois sur chaque pochette, puis gardées */
 const teinte=a=>DOIGT.teinte(a.cover&&U.thumb(a.cover,200),a.cover);
 async function couleurs(l,maj){const M=l.filter(a=>!CO[cle(a)]&&!TMP[cle(a)]);for(let i=0;i<M.length;i+=8){await Promise.all(M.slice(i,i+8).map(a=>teinte(a).then(c=>{CO[cle(a)]=c},()=>U.palette(a).then(p=>{TMP[cle(a)]=p.acc})).catch(()=>{})));maj()}
