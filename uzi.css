@@ -611,3 +611,11 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 /* le disque qui sort du film : le même que dans film.js, étiquette comprise. Il tourne sur lui-même, l'étiquette avec */
 .lzfi .d>div{position:relative;height:100%}.lzfi .d span{position:absolute;inset:32.5%;border-radius:50%;background:radial-gradient(circle,#141414 0 5.5%,#0000 6.5%),#9e1649;display:grid;place-items:center;color:#fff;font:900 2.7cqw/1 var(--sans)}.lzfi .d em{transform:translateY(-190%)}.on .lzfi .d span{animation:flt 1.8s linear infinite}
 .on .lzim>div{animation:lzim 6s cubic-bezier(.3,1,.4,1) infinite}@keyframes lzim{0%{transform:translateY(3cqw)}14%,86%{transform:translateX(calc(var(--k)*14.5cqw)) translateY(calc(var(--k)*var(--k)*1.5cqw)) rotate(calc(var(--k)*7deg))}100%{transform:translateY(3cqw)}}
+/* vient de sortir : toute la liste d'un côté, « Replier » toujours sous le pouce de l'autre */
+.neu .tt{width:100%;min-height:52px;margin-top:10px;justify-content:center;color:inherit;border-color:currentColor;font-weight:700}
+.neu .nrp{position:sticky;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 34px);z-index:3;display:flex;justify-content:center;padding-top:14px;pointer-events:none}.neu .nrp .b1{pointer-events:auto;min-height:50px;padding:0 24px;background:#9e1649;color:#f6f3ea;box-shadow:0 4px 16px #0005}
+/* l'accueil sur téléphone : bordeaux en haut, puis une seule page crème jusqu'au badge */
+@media(max-width:999px){
+#neuS,#memS,#stage{background:#f6f3ea;color:#141313}#stage{--hink:#141313;--mute:#141313b3}#timeS{padding-bottom:46px}#neuS{padding:54px 0 40px}#memS{padding-top:26px}#stage .hero{padding-top:30px}
+#neuS h2,#memS h2{letter-spacing:-.045em}#neuS .nl{border-top-color:#14131326}#neuS .una .b1{background:#9e1649;color:#f6f3ea}#neuS .una .b3,#memS .b3{color:#141313;border-color:#14131366}#memS .memc,#memS .mk{color:#141313}
+#stage .nav button{background:#f6f3ea}#neuS .une *{box-shadow:none}}

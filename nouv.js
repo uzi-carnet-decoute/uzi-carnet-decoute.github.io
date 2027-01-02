@@ -48,8 +48,9 @@ function montre(){
   const V0=U.clipsNeufs(((c&&c.V)||[]).filter(v=>frais(v.r.d))),V=[...V0,...U.tubesNeufs(artistes().map(x=>x.n),frais).filter(x=>!V0.some(v=>v.k===x.k||nq(v.n)===nq(x.n)&&nq(v.c.t)===nq(x.c.t)))].sort((p,q)=>q.c.d<p.c.d?-1:q.c.d>p.c.d?1:0);
   if((!A.length&&!V.length)||(!L.length&&!Q.length)){S.hidden=true;S.innerHTML='';return}
   const une=A[0]||null,uv=une?null:V[0],ra=A.slice(une?1:0).map(a=>({a})),rv=V.slice(uv?1:0).map(v=>({v})),
-    /* les 5 premières lignes mélangent : des albums, mais toujours 2 clips ou interviews s'il y en a */
-    na=Math.max(3,5-rv.length),R=[...ra.slice(0,na),...rv.slice(0,Math.max(2,5-ra.length)),...ra.slice(na),...rv.slice(Math.max(2,5-ra.length))],k=plus?R.length:R.length>6?5:R.length;
+    /* repliée, la page en montre trois (cinq s'il y en a vraiment beaucoup), toujours avec au moins un clip quand il y en a */
+    cap=ra.length+rv.length>=10?4:2,nc=Math.min(rv.length,Math.max(cap/2,cap-ra.length)),na=cap-nc,
+    R=[...ra.slice(0,na),...rv.slice(0,nc),...ra.slice(na),...rv.slice(nc)],repli=R.length>cap+1,k=plus||!repli?R.length:cap;
   const genre=v=>v.c.iv?'interview':'clip',nom=v=>v.c.iv?v.n:v.c.c?v.c.c+' avec '+v.n:[v.n,v.c.g].filter(Boolean).join(', ');
   const ligne=x=>x.a?`<button type="button" class="nl" data-al="${A.indexOf(x.a)}"><span class="p sq">${img(x.a,200,'loading="lazy"')}</span><span><b>${esc(x.a.title)}</b><small>${esc(x.a.artist)}, ${x.a.ep?'EP':'album'}, ${quand(x.a.d)}</small></span></button>`
     :`<button type="button" class="nl" data-clip="${esc(x.v.k)}"><span class="p">${x.v.im}${PLAY}</span><span><b>${esc(x.v.c.t)}</b><small>${esc(nom(x.v))}, ${genre(x.v)}, ${quand(x.v.c.d)}</small></span></button>`;
@@ -58,10 +59,12 @@ function montre(){
   +(une?`<div class="une"><button type="button" class="cvb" data-al="0" aria-label="Voir ${esc(une.title)}">${img(une,600)}</button><div><b>${esc(une.title)}</b><small>${esc(une.artist)}<br>${une.ep?'Nouvel EP':'Nouvel album'}, ${quand(une.d)}</small></div></div>
     <div class="una">${p?'<button type="button" class="b1" data-jour>L\'écouter aujourd\'hui</button>':'<button type="button" class="b1" data-pile>Mettre dans ma pile</button>'}${U.mus(p||une,{c:'b3'})}</div>`
   :`<button type="button" class="unv" data-clip="${esc(uv.k)}"><span class="p">${uv.im}${PLAY}</span><b>${esc(uv.c.t)}</b><small>${esc(nom(uv))}, ${genre(uv)}, ${quand(uv.c.d)}</small></button>`)
-  +R.slice(0,k).map(ligne).join('')+(R.length>k?`<button type="button" class="lk" data-tout>Voir les ${R.length-k} autres</button>`:'')+'</div>';
+  +R.slice(0,k).map(ligne).join('')+(!repli?'':plus?'<div class="nrp"><button type="button" class="b1" data-repli>Replier la liste</button></div>':`<button type="button" class="b3 tt" data-tout>Voir toutes les nouveautés (${R.length+1})</button>`)+'</div>';
   S.hidden=false;
   S.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.tout!=null){plus=true;return montre()}
+    /* on replie, et on remonte au titre : la page ne saute pas ailleurs */
+    if(b.dataset.repli!=null){plus=false;montre();return S.scrollIntoView({block:'start',behavior:'instant'})}
     if(b.dataset.al!=null){const a=A[+b.dataset.al];return U.album(pile(a)||a)}
     if(b.dataset.jour!=null)return vis()?U.invite():U.today(p);
     if(b.dataset.pile!=null){if(vis())return U.invite();const{d,ep,e:x,n,...a}=une;U.pile(a);montre()}};
