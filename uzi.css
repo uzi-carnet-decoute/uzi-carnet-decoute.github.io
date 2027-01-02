@@ -614,8 +614,10 @@ input[type=range].nn{opacity:.6}.gn .lk{display:inline;margin:0;padding:0 2px;mi
 /* vient de sortir : toute la liste d'un côté, « Replier » toujours sous le pouce de l'autre */
 .neu .tt{width:100%;min-height:52px;margin-top:10px;justify-content:center;color:inherit;border-color:currentColor;font-weight:700}
 .neu .nrp{position:sticky;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 34px);z-index:3;display:flex;justify-content:center;padding-top:14px;pointer-events:none}.neu .nrp .b1{pointer-events:auto;min-height:50px;padding:0 24px;background:#9e1649;color:#f6f3ea;box-shadow:0 4px 16px #0005}
-/* l'accueil sur téléphone : bordeaux en haut, puis une seule page crème jusqu'au badge */
+/* l'accueil sur téléphone : un seul bordeaux qui fonce doucement jusqu'au badge, tout est centré. Chaque bloc reprend la couleur où l'autre s'arrête, même s'il en manque un */
 @media(max-width:999px){
-#neuS,#memS,#stage{background:#f6f3ea;color:#141313}#stage{--hink:#141313;--mute:#141313b3}#timeS{padding-bottom:46px}#neuS{padding:54px 0 40px}#memS{padding-top:26px}#stage .hero{padding-top:30px}
-#neuS h2,#memS h2{letter-spacing:-.045em}#neuS .nl{border-top-color:#14131326}#neuS .una .b1{background:#9e1649;color:#f6f3ea}#neuS .una .b3,#memS .b3{color:#141313;border-color:#14131366}#memS .memc,#memS .mk{color:#141313}
-#stage .nav button{background:#f6f3ea}#neuS .une *{box-shadow:none}}
+#neuS,#memS,#stage{--ha:#9e1649;background:linear-gradient(var(--ha),var(--ba));color:#f6f3ea}#neuS{--ba:#6b0e31}#memS{--ha:#6b0e31;--ba:#4e0a24}#stage{--ha:#4e0a24;--ba:#310617;--hink:#f6f3ea;--mute:#f6f3eab3}
+#neuS[hidden]+#memS{--ha:#9e1649}#memS[hidden]~#stage{--ha:#6b0e31}#neuS[hidden]+#memS[hidden]~#stage{--ha:#9e1649}
+#timeS h2,#neuS h2,#neuS .sb,#memS h2,#memS .memt,#memS .mk{text-align:center}#neuS h2,#memS h2{letter-spacing:-.045em}#memS .memc{width:100%}#memS .mk{display:block}
+#neuS .unv,#neuS .une{text-align:center}#neuS .une>div{position:relative;z-index:1}#neuS .une{grid-template-columns:1fr;justify-items:center}#neuS .une .cvb,#neuS .une img{width:220px;height:220px}#neuS .una{justify-content:center}
+#neuS .nrp .b1{background:#f6f3ea;color:#141313}#stage .nav button{background:#4e0a24}}
