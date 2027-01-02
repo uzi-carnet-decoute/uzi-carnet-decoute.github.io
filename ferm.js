@@ -1,5 +1,5 @@
 /* Bakus · la fermeture éclair. Quatre images 3D (le tissu, deux dents, le curseur) et une courbe : le tissu glisse par tranches, les dents suivent le bord.
-   Elle sert à deux choses : régler « J'ai … minutes » (home.js) et découvrir un nouveau podium (classement.js). */
+   Elle sert à découvrir un nouveau podium (classement.js). Plus bas : le mètre ruban de « J'ai … minutes » (home.js). */
 (()=>{
 const U=UZI,{ls,esc}=U,PXU=72,calme=matchMedia('(prefers-reduced-motion: reduce)');
 let IM=null;const images=()=>IM||(IM=Promise.all(['tissu','dentG','dentD','cur'].map(n=>new Promise((ok,ko)=>{const i=new Image();i.dataset.ko=1;i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>ok([n,i]));i.onerror=ko;i.src='fermeture/'+n+'.webp'}))).then(Object.fromEntries).catch(e=>{IM=null;throw e}));
@@ -48,28 +48,34 @@ function ressort(lit,pose,fin=.1){let raf=0,but=0,v=0,t0=0,cb=null,doigt=false;
   return{suit(x){doigt=true;cb=null;but=x;part()},vers(x,f,v0){doigt=false;but=x;cb=f||null;if(v0!=null)v=v0;if(calme.matches){v=0;pose(x);const g=cb;cb=null;g&&g();return}part()},stop(){cancelAnimationFrame(raf);raf=0;v=0;cb=null},get actif(){return!!raf}}}
 const pres=(el,f)=>{if(!('IntersectionObserver'in window))return f();const o=new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)){o.disconnect();f()}},{rootMargin:'500px'});o.observe(el)};
 
-/* ---------- j'ai … minutes : la fermeture est le curseur, la cassette est dedans ---------- */
-const MIN=15,MAX=90,R=[20,30,40,50,60,90];
+/* ---------- j'ai … minutes : un mètre ruban qu'on fait glisser sous deux repères, le même geste que pour tirer un album ---------- */
+const MIN=15,MAX=90,PAS=11,BOUT=46,LR=(MAX-MIN)*PAS+2*BOUT,clou=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* le ruban est dessiné une fois, ensuite il ne fait que glisser. Son encre prend la couleur de la page */
+const RUBAN=()=>{let t='';for(let k=MIN;k<=MAX;k++){const x=BOUT+(k-MIN)*PAS,g=k%5===0;t+=`<path d="M${x} 9v${g?19:10}M${x} 103v${g?-19:-10}" stroke-width="${g?3:1.7}"/>`}
+  return`<div class="rbs" style="width:${LR}px"><svg viewBox="0 0 ${LR} 112" width="${LR}" height="112" aria-hidden="true"><path class="rbc" d="M8 5H${LR-8}M8 107H${LR-8}"/><g stroke="currentColor" fill="none">${t}</g></svg><i></i><i></i>${Array.from({length:(MAX-MIN)/5+1},(_,n)=>`<b style="left:${BOUT+n*5*PAS}px">${MIN+n*5}</b>`).join('')}</div>`};
 function minutes(el,change){
-  if(el.fermeture)return;
-  el.className='fmz';el.removeAttribute('role');el.removeAttribute('aria-label');
-  el.innerHTML=`<div class="fmi"><div class="fmd"><div class="k7" aria-hidden="true"><u></u><u></u><img src="fermeture/bobine.webp" alt="" data-ko="1"><img src="fermeture/bobine.webp" alt="" data-ko="1"><img class="kc" src="fermeture/cassette.webp" alt="" data-ko="1"><b></b></div></div><canvas></canvas><span class="fmt">tire, selon ton temps</span></div>
-  <div class="fmr">${R.map(m=>`<button type="button" tabindex="-1" data-m="${m}" aria-label="${m} minutes">${m}</button>`).join('')}${Array.from({length:16},()=>'<i></i>').join('')}</div>`;
-  const D=el.querySelector('.fmi'),c=el.querySelector('canvas'),z=new Zip(c,{u:33,A:215,L:262,nez:.95}),k=el.querySelector('.k7'),[p1,p2]=k.querySelectorAll('u'),[b1,b2]=k.querySelectorAll('img'),nom=k.querySelector('b'),B=[...el.querySelectorAll('.fmr button')];
-  let m=MIN,dit=0,s0=0,lu=0;const X=v=>31+(v-MIN)/(MAX-MIN)*(z.H-101),V=x=>MIN+(x-31)/(z.H-101)*(MAX-MIN);
-  Object.assign(D,{tabIndex:0});D.setAttribute('role','slider');D.setAttribute('aria-label','J\'ai combien de minutes ?');D.setAttribute('aria-valuemin',MIN);D.setAttribute('aria-valuemax',MAX);
-  const pose=v=>{m=Math.max(MIN-3,Math.min(MAX+3,v));if(!z.H)return;z.s=X(m);z.dessine();const q=(m-MIN)/(MAX-MIN),r=(m-MIN)*26;
-    b1.style.transform=`rotate(${r}deg)`;b2.style.transform=`rotate(${r*1.25+17}deg)`;p1.style.transform=`scale(${1-.5*q})`;p2.style.transform=`scale(${.5+.5*q})`;
-    const n=Math.round(Math.max(MIN,Math.min(MAX,m)));if(n===lu&&(!dit||n===dit))return;lu=n;D.setAttribute('aria-valuenow',n);D.setAttribute('aria-valuetext',n+' minutes');if(dit){if(dit<0)D.classList.add('vu');nom.textContent=n+' min';B.forEach(b=>b.classList.toggle('on',+b.dataset.m<=n));dit=n;change(n)}};
-  const sp=ressort(()=>m,pose,.02),prend=()=>{sp.stop();if(!dit)dit=-1;ls.get('uziFermG',0)||ls.set('uziFermG',1)};
-  tire(D,1,{debut(){prend();s0=X(m)},bouge(dx){sp.suit(Math.max(MIN-2,Math.min(MAX+2,V(s0+dx))))},fin(){sp.vers(Math.round(Math.max(MIN,Math.min(MAX,m))))},touche(e){prend();sp.vers(Math.round(Math.max(MIN,Math.min(MAX,V(e.clientX-D.getBoundingClientRect().left)))))}});
-  el.querySelector('.fmr').onclick=e=>{const b=e.target.closest('button');if(b){prend();sp.vers(+b.dataset.m)}};
-  D.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(!d)return;e.preventDefault();prend();pose(Math.max(MIN,Math.min(MAX,Math.round(m)+d)))};
-  const regle=()=>{if(!z.taille())return;B.forEach(b=>b.style.left=X(+b.dataset.m)+'px');el.querySelectorAll('.fmr i').forEach((i,n)=>i.style.left=X(MIN+n*5)+'px');pose(m)};
-  new ResizeObserver(regle).observe(D);regle();el.fermeture=true;
-  pres(D,()=>images().then(I=>{z.I=I;D.classList.add('pret');regle();
-    /* deux petits coups, tant qu'on ne l'a jamais tirée */
-    if(ls.get('uziFermG',0)||calme.matches||!('IntersectionObserver'in window))return;let n=0;const o=new IntersectionObserver(l=>{if(!l.some(x=>x.isIntersecting)||n>1||dit)return;n++;setTimeout(()=>{if(!dit)sp.vers(23,()=>{if(!dit)sp.vers(MIN)})},700)},{threshold:.9});o.observe(D)}).catch(()=>{}))}
+  if(el.ruban)return;el.ruban=true;
+  el.className='rbn';el.removeAttribute('role');el.removeAttribute('aria-label');
+  el.innerHTML=`<div class="rbz">${RUBAN()}</div><span class="rbt">fais glisser, selon ton temps</span>`;
+  const D=el.querySelector('.rbz'),R=el.querySelector('.rbs'),B=[...R.querySelectorAll('b')];
+  /* au repos, il est posé au milieu : 15 comme 90 sont à un geste */
+  let m=45,dit=0,m0=0,lu=0,lg=null;
+  D.tabIndex=0;D.setAttribute('role','slider');D.setAttribute('aria-label','J\'ai combien de minutes ?');D.setAttribute('aria-valuemin',MIN);D.setAttribute('aria-valuemax',MAX);
+  const pose=v=>{m=v;R.style.transform=`translate3d(${(-BOUT-(m-MIN)*PAS).toFixed(2)}px,0,0)`;
+    const g=B[Math.round((clou(m,MIN,MAX)-MIN)/5)],p=Math.abs(m-g.textContent)<1.3?g:null;if(p!==lg){lg&&lg.classList.remove('on');p&&p.classList.add('on');lg=p}
+    const n=Math.round(clou(m,MIN,MAX));if(n===lu&&(!dit||n===dit))return;lu=n;D.setAttribute('aria-valuenow',n);D.setAttribute('aria-valuetext',n+' minutes');if(dit){if(dit<0)el.classList.add('vu');dit=n;change(n)}};
+  const sp=ressort(()=>m,pose,.02),prend=()=>{sp.stop();if(!dit)dit=-1;ls.get('uziRubG',0)||ls.set('uziRubG',1)},
+    /* au bout du ruban, ça résiste un peu */
+    mou=v=>v<MIN?MIN-Math.min(4,(MIN-v)*.3):v>MAX?MAX+Math.min(4,(v-MAX)*.3):v;
+  tire(D,-1,{debut(){prend();m0=m},bouge(dx){sp.suit(mou(m0+dx/PAS))},
+    /* lancé, il file et s'arrête sur un multiple de 5. Posé doucement, à la minute près */
+    fin(v){const q=m+v*.3/PAS;sp.vers(clou(Math.abs(v)>160?Math.round(q/5)*5:Math.round(m),MIN,MAX),null,v/PAS*.5)},
+    touche(e){const r=D.getBoundingClientRect();prend();sp.vers(clou(Math.round((m+(e.clientX-r.left-r.width/2)/PAS)/5)*5,MIN,MAX))}});
+  D.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(!d&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();prend();pose(e.key==='Home'?MIN:e.key==='End'?MAX:clou(Math.round(m)+d,MIN,MAX))};
+  pose(m);
+  /* un petit va-et-vient, tant qu'on ne l'a jamais fait glisser */
+  if(ls.get('uziRubG',0)||calme.matches||!('IntersectionObserver'in window))return;
+  let n=0;const o=new IntersectionObserver(l=>{if(n>1||dit){o.disconnect();return}if(!l.some(x=>x.isIntersecting))return;n++;setTimeout(()=>{if(!dit)sp.vers(51,()=>{if(!dit)sp.vers(45)})},700)},{threshold:.9});o.observe(D)}
 
 /* ---------- le podium : fermé quand il a changé, on tire vers la gauche et le premier arrive en dernier ---------- */
 function podium(s,pod,titre,ouvert){
@@ -83,7 +89,7 @@ function podium(s,pod,titre,ouvert){
   d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fin()}};
   const place=()=>{const a=s.getBoundingClientRect(),b=pod.getBoundingClientRect();if(!b.height)return;d.style.top=b.top-a.top-14+'px';d.style.height=b.height+25+'px';if(z.taille()){z.o.A=z.W*.86;z.o.L=z.H*1.1}pose(x)},o=new ResizeObserver(()=>{if(d.isConnected)place();else o.disconnect()});o.observe(pod);o.observe(s);place();
   pres(d,()=>images().then(I=>{z.I=I;d.classList.add('pret');pose(x)}).catch(()=>fin()))}
-/* la même, dessinée seule pour l'ampoule (scenes.js) : rend une fonction qui la tire jusqu'à m minutes (60 au bout) */
-const dessin=async c=>{const I=await images(),z=new Zip(c,{u:33,A:215,L:262,nez:.95});if(!z.taille())return null;z.I=I;return m=>{z.s=40+(m-MIN)*7.5;z.dessine()}};
+/* le même ruban, seul, pour l'ampoule (scenes.js) : rend une fonction qui le pose à m minutes */
+const dessin=e=>{e.innerHTML=RUBAN();const R=e.firstChild,B=[...R.querySelectorAll('b')];return m=>{R.style.transform=`translate3d(${-BOUT-(m-MIN)*PAS}px,0,0)`;B.forEach(b=>b.classList.toggle('on',Math.abs(m-b.textContent)<1.3))}};
 U.ferm={minutes,podium,dessin};
 })();

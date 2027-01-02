@@ -34,7 +34,7 @@ const S={
 tirer:[P0,()=>`${fleche}<div class="lzre">${[0,1,2,3,4,5,6].map(i=>im(i)).join('')}</div><b class="lzbt">Tirer un album</b>`],
 bulle:['#7a3b2e',()=>`<div class="lzbu">${im(0,'',400)}<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/><circle class="k" cx="50" cy="50" r="48" pathLength="100"/></svg></div>`],
 film:[C,()=>`<div class="lzfi"><div class="d"><div><img src="disque.webp?v=1" alt="" data-ko="1"><span><em>Face A</em></span></div></div><div class="p">${im(1,'',400)}<img class="f f1" src="film-1.webp?v=2" alt="" data-ko="1"><img class="f f2" src="film-2.webp?v=2" alt="" data-ko="1"></div>${doigt}</div>`],
-minutes:[P0,()=>`<b class="lzmi">J'ai <u>42</u> minutes</b>${vrai(393,0,-88,`<div class="lzfz"><div class="fmi pret"><div class="fmd"><div class="k7"><u></u><u></u><img src="fermeture/bobine.webp" alt="" data-ko="1"><img src="fermeture/bobine.webp" alt="" data-ko="1"><img class="kc" src="fermeture/cassette.webp" alt="" data-ko="1"><b>42 min</b></div></div><canvas data-zip></canvas></div></div>`)}`],
+minutes:[P0,()=>`<b class="lzmi">J'ai <u>40</u> minutes</b>${vrai(393,0,-96,`<div class="rbn lzrb"><div class="rbz" data-rub></div></div>`)}`],
 badge:['#7a3b2e',()=>vrai(620,-114,-2,`<div class="badge lzbd"><img class="mousq ar" src="badge/mousqueton.webp" alt="" data-ko="1"><img class="mousq av" src="badge/mousqueton.webp" alt="" data-ko="1"><div class="inner"><div class="sleeve front"><article class="card"><div class="top"><h2 class="big">Album<br>du jour.</h2><span class="no">N° ${String(Math.max(1,L.length)).padStart(3,'0')}.</span></div><div class="rule"></div><p class="sub">${t(0)}<br>${esc(a(0).artist)}${a(0).year?', '+esc(a(0).year):''}</p><div class="photo">${im(0,'',400)}</div></article><div class="plast"><img class="p-haut" src="badge/haut.webp" alt="" data-ko="1"><img class="p-milieu" src="badge/milieu.webp" alt="" data-ko="1"></div></div></div></div>`)],
 sorties:[G0,()=>`<div class="lzso"><div>${ex('survie',400)}<b>Survie</b><small>Zola, 20 nov. 2020</small></div><div><span><img src="https://i.ytimg.com/vi/zJ_tj4hjpuQ/hqdefault.jpg" alt="" referrerpolicy="no-referrer" data-ko="1"></span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><b>Papillon</b><small>Zola, le clip</small></div></div>`],
 retro:['#3a201b',()=>`<div class="lzrt">${im(3,'',400)}<b>Il y a un mois</b></div>`],
@@ -70,15 +70,14 @@ U.scene=(k,grand)=>{const s=S[k];return s?`<div class="lz lz-${k}${grand?' g':''
 /* les vrais morceaux de l'appli, mis à la taille de leur scène */
 const taille=z=>z.querySelectorAll('.lzv').forEach(e=>{const w=e.parentNode.clientWidth;if(!w)return;const k=w/e.dataset.l;e.style.transform=`translate(${-e.dataset.x*k}px,${-e.dataset.y*k}px) scale(${k})`});
 addEventListener('resize',()=>taille(document));
-/* la vraie fermeture éclair (ferm.js) : fixe en vignette, elle s'ouvre et se ferme quand la scène est regardée */
-const M0=12,M1=57;
-function zip(z){z.querySelectorAll('canvas[data-zip]').forEach(async c=>{delete c.dataset.zip;const f=U.ferm&&U.ferm.dessin&&await U.ferm.dessin(c).catch(()=>null);if(!f||!c.isConnected)return;
-  const S=c.closest('.lz'),n=S.querySelector('.lzmi u'),k=S.querySelector('.k7'),[p1,p2]=k.querySelectorAll('u'),[b1,b2]=k.querySelectorAll('img'),nb=k.querySelector('b');let lu=42;
-  const va=m=>{f(m);const q=(m-15)/75;b1.style.transform=`rotate(${(m-15)*26}deg)`;b2.style.transform=`rotate(${(m-15)*32}deg)`;p1.style.transform=`scale(${1-.5*q})`;p2.style.transform=`scale(${.5+.5*q})`;const r=Math.round(m);if(r!==lu){lu=r;n.textContent=r;nb.textContent=r+' min'}};
-  va(42);if(!S.classList.contains('g')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+/* le vrai mètre ruban (ferm.js) : fixe en vignette, il glisse quand la scène est regardée */
+const M0=13,M1=75;
+function zip(z){z.querySelectorAll('[data-rub]').forEach(c=>{delete c.dataset.rub;if(!U.ferm||!U.ferm.dessin)return;const f=U.ferm.dessin(c),S=c.closest('.lz'),n=S.querySelector('.lzmi u');let lu=40;
+  const va=m=>{f(m);const r=Math.round(m);if(r!==lu){lu=r;n.textContent=r}};
+  va(40);if(!S.classList.contains('g')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   let t0=0,vu=0;const pas=t=>{if(!c.isConnected)return;const on=S.closest('.on');if(!on){t0=0;vu=0;setTimeout(()=>requestAnimationFrame(pas),200);return}if(!vu){vu=1;t0=t}
-    /* elle part de 42, va jusqu'au bout, revient, avec une pause à chaque fois */
-    const T=[[42,M1,1500],[M1,M1,700],[M1,M0+7,2300],[M0+7,M0+7,500],[M0+7,42,1300],[42,42,1500]];let x=(t-t0)%7800;for(const[a,b,d]of T){if(x<d){if(a!==b){const e=x/d;va(a+(b-a)*(e<.5?2*e*e:1-2*(1-e)*(1-e)))}else if(lu!==Math.round(a))va(a);break}x-=d}requestAnimationFrame(pas)};requestAnimationFrame(pas)})}
+    /* il part de 40, file, revient, avec une pause à chaque fois */
+    const T=[[40,M1,1500],[M1,M1,700],[M1,M0+7,2300],[M0+7,M0+7,500],[M0+7,40,1300],[40,40,1500]];let x=(t-t0)%7800;for(const[a,b,d]of T){if(x<d){if(a!==b){const e=x/d;va(a+(b-a)*(e<.5?2*e*e:1-2*(1-e)*(1-e)))}else if(lu!==Math.round(a))va(a);break}x-=d}requestAnimationFrame(pas)};requestAnimationFrame(pas)})}
 /* le partage : les cinq images que Bakus crée vraiment, avec un album noté et commenté (un exemple quand le carnet est vide) */
 const part=z=>z.querySelectorAll('[data-part]').forEach(async e=>{delete e.dataset.part;if(!U.partApercu)return;const x=L.find(x=>x.rating>=8&&x.note&&x.fav_track)||L.find(x=>x.rating!=null&&x.note)||L[0]||a(0),d=new Date();
   const ab={...x,rating:x.rating!=null?x.rating:9,note:(x.note||'').trim()||'Une claque, du premier au dernier son.',date:x.date||[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};

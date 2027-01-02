@@ -100,11 +100,11 @@ function palette(a){
   const k=a.cover||'',id=k+'|'+(a.vif||'')+(k?'':a.title);if(PC[id])return PC[id];
   // un album peut imposer le rouge UZI avec "vif" dans sa fiche (Don Dada)
   const red=!!a.vif,back=()=>tones([hexL(a.accent)||[.5,.12,hash(String(a.title||'?').toUpperCase())%360]],red);
-  return PC[id]=new Promise(res=>{if(!k)return res(back());const im=new Image();im.dataset.ko=1;if(/^https?:/.test(k))im.crossOrigin='anonymous';
+  return PC[id]=new Promise(res=>{if(!k)return res(back());const im=new Image(),v=thumb(k,200);im.dataset.ko=1;/* une pochette de l'appli peut venir de chez Apple en mieux : c'est l'adresse finale qui compte, sinon ses couleurs sont illisibles */if(/^https?:/.test(v))im.crossOrigin='anonymous';
     im.onload=()=>{try{const c=document.createElement('canvas'),n=40;c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data,P=[];
       for(let i=0;i<d.length;i+=4)P.push(lch(d[i],d[i+1],d[i+2]));res(tones(P,red))}catch(e){res(back())}};
     /* pas de réseau : la couleur sera redemandée la prochaine fois */
-    im.onerror=()=>{delete PC[id];res(back())};im.src=thumb(k,200)});
+    im.onerror=()=>{if(v!==k&&!/^https?:/.test(k)&&!im.local){im.local=1;im.removeAttribute('crossorigin');im.src=k;return}delete PC[id];res(back())};im.src=v});
 }
 
 /* ---------- recherche iTunes (JSONP) ---------- */
