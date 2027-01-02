@@ -98,6 +98,7 @@ function show(k,scroll){
 /* la fiche se cale pour qu'on voie la date en haut et la pochette entière. Si c'est déjà le cas, rien ne bouge */
 function cadre(){
   const p=document.querySelector('#badge .front .photo'),n=document.querySelector('#stage .nav');if(!p||!n||!n.offsetParent)return;
+  if(matchMedia('(min-width:1000px)').matches){n.closest('#stage').scrollTop=0;return}/* sur ordinateur, le badge reste toujours à l'écran */
   let y=p.offsetHeight;for(let e=p;e;e=e.offsetParent)y+=e.offsetTop;/* sans la rotation du badge qui se balance */
   const bar=document.querySelector('.tabbar'),st=parseFloat(getComputedStyle(document.querySelector('.hero0')||n).paddingTop)||0,h=n.parentNode,haut=h.getBoundingClientRect().top+scrollY+parseFloat(getComputedStyle(h).paddingTop)-st-12,bas=y-(innerHeight-(bar?bar.offsetHeight:0))-4;
   const c=bas>haut?bas:Math.max(bas,Math.min(haut,scrollY));

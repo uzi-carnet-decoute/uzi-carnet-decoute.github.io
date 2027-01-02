@@ -1,0 +1,78 @@
+/* Bakus sur ordinateur. Chargé seulement à partir de 1000 px de large : rien ici ne touche le téléphone */
+:root{--tabh:0px;--rail:216px}
+body{padding-left:var(--rail);padding-bottom:0}
+
+/* le menu passe à gauche */
+.tabbar{top:0;right:auto;bottom:0;width:var(--rail);padding:26px 14px 22px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:1px 0 0 var(--line)}
+.tabbar::before{content:"Bakus";font:400 58px/.8 Bakus,var(--sans);color:var(--ink);padding:0 10px;margin-bottom:38px}
+.tabbar nav{flex:1;max-width:none;width:100%;height:auto;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.tab{height:50px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 12px;border-radius:12px;font:700 16px/1 var(--sans)}
+.tab::after{display:none}
+.tab[aria-current=page]{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.tab[aria-current=page] svg{transform:none}
+.send{order:9;margin-top:auto;height:56px;flex-direction:row;align-items:center;justify-content:center;gap:10px;border-radius:99px;background:#9e1649;color:#f6f3ea;transition:background-color .15s,transform .15s}
+.send .bt{width:24px;height:24px;margin:0;background:none;box-shadow:none}.send .bt svg{width:24px;height:24px;margin:0}
+.tabbar .send span:last-child{margin:0;font:800 17px/1 var(--sans);letter-spacing:-.01em;text-transform:none;color:inherit}
+.send:active{transform:scale(.97)}.send:active .bt{transform:none}
+body.tfil #fil{left:var(--rail);bottom:0}
+.toast,.maj{left:calc(50% + var(--rail)/2)}
+
+/* aujourd'hui : l'album du soir à gauche, ton dernier badge toujours visible à droite */
+.htop .uzi{display:none}
+.view.on[data-v=today]:has(>#stage:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,33vw,500px);align-items:start}
+.view[data-v=today]>*{grid-column:1;min-width:0}
+.view[data-v=today]>#stage{grid-column:2;grid-row:1/span 99;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none}
+#stage::-webkit-scrollbar{display:none}
+.hero0{min-height:max(100vh,640px);box-sizing:border-box}
+.home h1{font-size:clamp(56px,6vw,92px)}
+.home h1.t{font-size:clamp(40px,4.4vw,64px)}
+.view[data-v=today] .wrap,.htop{padding-left:36px;padding-right:36px}
+.hero .nav{position:static;background:none}
+
+/* carnet : le mois à gauche, toutes ses cases d'un seul coup d'œil */
+.view[data-v=carnet] .band>.wrap{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,calc((100vh - 200px)*1.17));justify-content:space-between;gap:0 48px;align-items:start}
+.view[data-v=carnet] .band .mhead{grid-column:1;flex-direction:column;align-items:flex-start;gap:22px;margin:22px 0 20px}
+.view[data-v=carnet] .band .mhead h3{font-size:clamp(40px,4.2vw,60px);line-height:.95}
+.view[data-v=carnet] #cal{grid-column:2;grid-row:1/span 9;width:100%}
+.view[data-v=carnet] .band .legend{grid-column:1}
+
+/* fouille : deux portes côte à côte, le fil et le bac */
+.exs{display:flex;gap:12px}.exs>#exAdd,.exs>#exFill{width:auto;flex:none;margin:0;min-height:52px;border-radius:99px}.exs>#exAdd{padding:0 30px}.exs>#exFill{padding:0 26px}
+.view.on[data-v=explore]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.view[data-v=explore]>*{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box}
+.view[data-v=explore]:has(>#exB:not([hidden]))>#exFil{grid-column:1;grid-row:3}
+.view[data-v=explore]>#exB:not([hidden]){grid-column:2;grid-row:3}
+#exFil{display:flex;flex-direction:column;padding:26px 0 30px}#exFil .fdt{width:100%;box-sizing:border-box;padding:0 36px}#exFil #fdC{flex:1;min-height:0;height:auto}#exFil .b1{align-self:center}
+#exFil .fdt b{font-size:clamp(64px,7vw,104px)}
+.az{right:14px}.azf{right:58px}
+.avecaz #exQ{width:100%}.avecaz .exm{margin-right:0}.avecaz #exL{padding-right:44px}
+
+.view{overflow-x:clip}.dm{margin:0 calc(50% - (100vw - var(--rail))/2)}
+
+/* moi : ton compte à gauche, ce que tu partages à droite */
+.trav>.wrap{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:0 64px;align-items:start}
+.trav>.wrap>*{grid-column:1}.trav>.wrap>.blt{grid-column:2;grid-row:1/span 2;margin-top:18px}.trav>.wrap>.qrb{grid-column:2}
+.trav>.wrap>#trL{grid-row:3/span 3}
+#clst .ban{padding:0 max(18px,calc((100vw - var(--rail) - 1204px)/2))}#clst .bn{padding-left:0}
+
+/* la fiche d'un album s'ouvre en grand : la pochette reste à gauche pendant qu'on lit */
+.ov.paper:has(.alb>.acv)>.ovc{--ah:min(640px,90vh);width:min(1000px,calc(100vw - 80px));height:var(--ah);max-height:none;scrollbar-width:thin}
+.alb:has(>.acv){padding:0 34px 34px 0;min-height:100%;box-sizing:border-box}
+.alb>.acv{float:left;position:sticky;top:0;width:calc(50% + 17px);height:var(--ah);margin:0;z-index:1}
+.alb>.acv .tn,.alb>.acv .fa,.alb>.acv .do{height:100%}.alb>.acv img{height:100%;max-height:none}
+.alb>.acv .nt{right:22px;bottom:22px}.alb>.acv .tnb{bottom:22px;left:22px}
+.alb:has(>.acv)>:not(.acv,.x){margin-left:calc(50% + 51px)}.alb:has(>.acv)>.hh{padding-top:34px;padding-right:48px}
+.alb:has(>.acv)>.x:first-child{top:18px;margin:18px -16px -62px 0}
+
+/* la page d'un artiste : le nom s'aligne sur la suite */
+.art header{padding-left:max(18px,calc((100vw - 864px)/2));padding-right:max(18px,calc((100vw - 864px)/2))}
+
+/* la souris : chaque chose qui se touche répond */
+@media(hover:hover){
+  .tab:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+  .send:hover{background:#b81e58}
+  .b1:hover{filter:brightness(.93)}.b2:hover,.b3:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+  .day.has img,#exL button img,#clst .bl button{transition:transform .25s}
+  .day.has:hover img{transform:scale(1.06)}#clst .bl button:hover{transform:translateY(-4px)}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--vif);outline-offset:3px}
+}
